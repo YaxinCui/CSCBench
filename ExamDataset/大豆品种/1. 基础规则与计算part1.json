@@ -1,0 +1,667 @@
+{
+    "dataset_info": {
+      "name": "DCE_Soybean_Supply_Chain_Full_Eval_Part1",
+      "total_items_in_this_file": 70,
+      "total_items_overall": 140,
+      "description": "Comprehensive evaluation dataset covering contract specs, trading rules, and basic calculations."
+    },
+    "items": [
+      {
+        "id": 1,
+        "category": "Contract Specs",
+        "type": "Multiple Choice",
+        "question": "大连商品交易所黄大豆1号期货合约的交易代码是什么？",
+        "options": ["A", "B", "M", "Y"],
+        "answer": "A",
+        "explanation": "根据合约文本，黄大豆1号的交易代码为A。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 2,
+        "category": "Contract Specs",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号与黄大豆2号期货合约的交易单位均为多少？",
+        "options": ["5吨/手", "10吨/手", "20吨/手", "50吨/手"],
+        "answer": "10吨/手",
+        "explanation": "黄大豆1号和黄大豆2号的交易单位均为10吨/手。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 3,
+        "category": "Market Fundamentals",
+        "type": "Multiple Choice",
+        "question": "南美（巴西、阿根廷）大豆的收获期通常是每年的几月份？",
+        "options": ["9-10月", "1-2月", "3-5月", "6-8月"],
+        "answer": "3-5月",
+        "explanation": "全球大豆分为两个收获期，南美（巴西、阿根廷）大豆的收获期是每年的3-5月。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 4,
+        "category": "Hedging Calculation",
+        "type": "Calculation",
+        "question": "某加工企业2月面临原材料上涨风险，现货价格4100元/吨。在期货市场以4180元/吨买入建仓。4月现货涨至4140元/吨，期货涨至4230元/吨。若企业交易10万吨（10000手），请计算综合损益。",
+        "options": ["盈利50万元", "盈利100万元", "亏损400万元", "盈利500万元"],
+        "answer": "盈利100万元",
+        "explanation": "现货端成本上升400万元；期货端盈利500万元。综合损益=500-400=100万元。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 5,
+        "category": "Product Knowledge",
+        "type": "Multiple Choice",
+        "question": "每1吨大豆大约可以制出多少吨豆油和豆粕？",
+        "options": ["0.2吨豆油和0.7吨豆粕", "0.18吨豆油和0.8吨豆粕", "0.15吨豆油和0.85吨豆粕", "0.25吨豆油和0.75吨豆粕"],
+        "answer": "0.18吨豆油和0.8吨豆粕",
+        "explanation": "每1吨大豆可以制出大约0.18吨的豆油和0.8吨的豆粕。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 6,
+        "category": "Contract Specs",
+        "type": "True/False",
+        "question": "黄大豆1号合约体现了国产非转基因大豆的品质特征。",
+        "options": ["True", "False"],
+        "answer": "True",
+        "explanation": "黄大豆1号合约代表了国内大豆的价格走势，体现了国产大豆的品质特征（非转基因）[cite: 38]。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 7,
+        "category": "Risk Management",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号期货合约的最低交易保证金是多少？",
+        "options": ["4%", "5%", "7%", "10%"],
+        "answer": "5%",
+        "explanation": "黄大豆1号、2号期货合约的最低交易保证金为合约价值的5%。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 8,
+        "category": "Arbitrage Calculation",
+        "type": "Calculation",
+        "question": "根据文档压榨套利案例，若大豆建仓价2700，豆粕2400，豆油5500。按文档特定比例计算，该时刻压榨收益约为多少？",
+        "options": ["150元/吨", "210元/吨", "238元/吨", "300元/吨"],
+        "answer": "238元/吨",
+        "explanation": "根据文档案例，经测算压榨收益238元/吨左右。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 9,
+        "category": "Contract Specs",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号的合约月份包括哪些？",
+        "options": ["1-12月连续月份", "1, 3, 5, 7, 9, 11月", "1, 5, 9月", "2, 4, 6, 8, 10, 12月"],
+        "answer": "1, 3, 5, 7, 9, 11月",
+        "explanation": "合约月份：1, 3, 5, 7, 9, 11月。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 10,
+        "category": "Delivery",
+        "type": "Multiple Choice",
+        "question": "黄大豆2号的交割方式是？",
+        "options": ["仅实物交割", "现金交割", "实物交割", "车板交割"],
+        "answer": "实物交割",
+        "explanation": "交割方式：实物交割。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 11,
+        "category": "Risk Management",
+        "type": "Short Answer",
+        "question": "交割月前一个月第15个交易日，黄大豆1号合约保证金调整为多少？",
+        "answer": "合约价值的10%",
+        "explanation": "交割月前一个月第十五个交易日：合约价值的10%。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 12,
+        "category": "Risk Management",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号、2号合约在非交割月份的涨跌停板幅度是多少？",
+        "options": ["3%", "4%", "5%", "6%"],
+        "answer": "4%",
+        "explanation": "交割月份以前的月份涨跌停板幅度为上一交易日结算价的4%。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 13,
+        "category": "Trading Strategy",
+        "type": "Scenario",
+        "question": "贸易商希望规避绝对价格风险，只赚取贸易利润，应选择哪种工具？",
+        "options": ["直接期货投机", "基差贸易", "单纯囤货", "期权双买"],
+        "answer": "基差贸易",
+        "explanation": "基差贸易损益与基差波动相关，与绝对价格无关。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 14,
+        "category": "Quality Standards",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号交割标准品的粗蛋白质含量要求是多少？",
+        "options": ["≥35.0%", "≥36% 且 <37%", "≥37.0%", "≥40.0%"],
+        "answer": "≥36% 且 <37%",
+        "explanation": "黄大豆1号交割标准品粗蛋白质含量：≥36且<37。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 15,
+        "category": "Market Factors",
+        "type": "Multiple Choice",
+        "question": "以下哪个因素通常被视为大豆价格的间接影响因素？",
+        "options": ["大豆产量", "豆油需求", "运输成本", "进口关税"],
+        "answer": "运输成本",
+        "explanation": "运输成本、运力紧张状况、原油价格等因素，都成为影响黄大豆价格的间接影响因素。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 16,
+        "category": "Hedging Calculation",
+        "type": "Calculation",
+        "question": "6月现货4580，卖出期货4550。8月现货4490，期货平仓4450。计算每吨期现对冲净收益。",
+        "options": ["亏损90元", "盈利100元", "盈利10元", "无盈亏"],
+        "answer": "盈利10元",
+        "explanation": "现货亏损90元，期货盈利100元，净收益10元。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 17,
+        "category": "Delivery Rules",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号标准仓单应当在每年的几月份最后1个交易日前进行注销？",
+        "options": ["1月", "3月", "9月", "12月"],
+        "answer": "3月",
+        "explanation": "黄大豆1号标准仓单在每年的3月份最后1个交易日前应当进行标准仓单注销。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 18,
+        "category": "Delivery Rules",
+        "type": "Multiple Choice",
+        "question": "对于黄大豆2号，哪种交割方式只能以“厂库标准仓单”申报交割？",
+        "options": ["一次性交割", "滚动交割", "期转现", "协议交割"],
+        "answer": "滚动交割",
+        "explanation": "黄大豆2号滚动交割只能以厂库标准仓单申报交割。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 19,
+        "category": "Quality Standards",
+        "type": "True/False",
+        "question": "转基因大豆可以作为黄大豆1号的替代品进行交割。",
+        "options": ["True", "False"],
+        "answer": "False",
+        "explanation": "转基因大豆不得以标准品或替代品交割。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 20,
+        "category": "Derivatives",
+        "type": "Multiple Choice",
+        "question": "企业利用商品互换业务的主要优势不包括？",
+        "options": ["个性化风险管理", "对手方信用风险可控", "完全免除保证金", "降低套保成本"],
+        "answer": "完全免除保证金",
+        "explanation": "互换业务可以使用授信作为保证金，并非完全免除。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 21,
+        "category": "Quality Standards",
+        "type": "Multiple Choice",
+        "question": "黄大豆2号交割标准品对粗脂肪（湿基）的要求是？",
+        "options": ["≥18.0%", "≥18.5%", "≥19.0%", "≥20.0%"],
+        "answer": "≥18.5%",
+        "explanation": "黄大豆2号交割标准品粗脂肪（湿基）≥18.5%。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 22,
+        "category": "Risk Management",
+        "type": "Multiple Choice",
+        "question": "当黄大豆合约出现第二个停板时，保证金比例会调整为？",
+        "options": ["P+3%", "MAX[P+5%, M]", "MAX[P+7%, M]", "20%"],
+        "answer": "MAX[P+5%, M]",
+        "explanation": "第二个停板的交易保证金为MAX[P+5%, M]。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 23,
+        "category": "Delivery Process",
+        "type": "Multiple Choice",
+        "question": "卖方进行黄大豆交割预报时，需缴纳多少交割定金？",
+        "options": ["5元/吨", "10元/吨", "20元/吨", "50元/吨"],
+        "answer": "10元/吨",
+        "explanation": "向交易所提出交割预报，并交纳10元/吨的交割定金。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 24,
+        "category": "Position Limits",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号一般月份，非期货公司会员单边持仓≤20万手时，限仓是多少？",
+        "options": ["20,000手", "40,000手", "50,000手", "10,000手"],
+        "answer": "40,000手",
+        "explanation": "非期货公司会员...单边持仓≤200,000，限仓40,000手。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 25,
+        "category": "Delivery Rules",
+        "type": "Multiple Choice",
+        "question": "黄大豆2号厂库交割中，厂库应按什么得率提供豆粕？",
+        "options": ["75%", "78.5%", "80%", "85%"],
+        "answer": "78.5%",
+        "explanation": "按照78.5%的豆粕得率、18.5%的豆油得率提供。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 26,
+        "category": "Market Fundamentals",
+        "type": "Multiple Choice",
+        "question": "北半球（如美国、中国）的大豆收获期通常在几月份？",
+        "options": ["1-2月", "3-5月", "9-10月", "11-12月"],
+        "answer": "9-10月",
+        "explanation": "北半球的美国、中国的大豆收获期是9-10月份。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 27,
+        "category": "Contract Specs",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号和黄大豆2号期货合约的最小变动单位是多少？",
+        "answer": "1元/吨",
+        "explanation": "最小变动单位：1元/吨。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 28,
+        "category": "Risk Management",
+        "type": "Multiple Choice",
+        "question": "在交割月份，黄大豆1号和2号合约的涨跌停板幅度调整为多少？",
+        "answer": "6%",
+        "explanation": "交割月份的涨跌停板幅度为上一交易日结算价的6%。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 29,
+        "category": "Risk Management",
+        "type": "True/False",
+        "question": "个人客户允许持有黄大豆期货合约进入交割月份。",
+        "answer": "False",
+        "explanation": "交割月份个人客户持仓限额为0。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 30,
+        "category": "Risk Management",
+        "type": "Calculation",
+        "question": "若黄大豆合约出现第二个涨跌停板，且第一个停板幅度为P，交易保证金比例调整为？",
+        "answer": "MAX[P+5%, M]",
+        "explanation": "第二个停板：MAX[P+5%, M]。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 31,
+        "category": "Derivatives",
+        "type": "Multiple Choice",
+        "question": "在商品互换中，企业若希望锁定采购成本，应采取什么操作？",
+        "answer": "买入互换（支付固定，收取浮动）",
+        "explanation": "通过买入互换（支付固定现金流，收取浮动现金流）锁定采购成本。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 32,
+        "category": "Trading Strategy",
+        "type": "Multiple Choice",
+        "question": "当压榨收益显著低于正常水平时，油脂企业应采取哪种套利策略？",
+        "answer": "反向压榨套利（卖大豆，买油粕）",
+        "explanation": "压榨收益低时，通过卖大豆、买豆粕、买豆油的方式进行反向压榨套利。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 33,
+        "category": "Contract Specs",
+        "type": "Short Answer",
+        "question": "黄大豆2号期货合约的交割单位是多少吨？",
+        "answer": "1000吨",
+        "explanation": "黄大豆2号期货合约的交割单位为1000吨。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 34,
+        "category": "Quality Standards",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号交割标准品的水分含量要求是不高于多少？",
+        "answer": "13.0%",
+        "explanation": "水分含量 ≤ 13.0%。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 35,
+        "category": "Contract Specs",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号和2号合约的最后交易日是哪一天？",
+        "answer": "合约月份第10个交易日",
+        "explanation": "最后交易日：合约月份第10个交易日。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 36,
+        "category": "Delivery Process",
+        "type": "Multiple Choice",
+        "question": "在一次性交割中，交易所进行交割配对采用什么原则？",
+        "answer": "最少配对数原则",
+        "explanation": "一次性交割配对原则为“最少配对数”原则。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 37,
+        "category": "Delivery Rules",
+        "type": "Multiple Choice",
+        "question": "黄大豆2号标准仓单在注销时间上有什么规定？",
+        "answer": "每个交割月份最后交割日后3个交易日内",
+        "explanation": "黄大豆2号标准仓单在每个交割月份最后交割日后3个交易日内应当进行标准仓单注销。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 38,
+        "category": "Quality Standards",
+        "type": "Multiple Choice",
+        "question": "根据黄大豆1号升贴水标准，水分含量在13.0%到14.0%之间的替代品，需要贴水多少？",
+        "options": ["0元/吨", "10元/吨", "20元/吨", "60元/吨"],
+        "answer": "60元/吨",
+        "explanation": "水分含量 >13.0% 且 ≤14.0% 的，贴水-60元/吨。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 39,
+        "category": "Derivatives",
+        "type": "Multiple Choice",
+        "question": "基差贸易中，买卖双方只需谈判什么价格？",
+        "answer": "升贴水",
+        "explanation": "买卖双方只需在期货价格的基础上谈判一个品质或交割地的升贴水。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 40,
+        "category": "Delivery Process",
+        "type": "Multiple Choice",
+        "question": "黄大豆2号的期转现期限是多久？",
+        "answer": "合约上市日至交割月份第6个交易日",
+        "explanation": "黄大豆2号期转现的期限为该合约上市之日起至交割月份第六个交易日。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 41,
+        "category": "Hedging Strategy",
+        "type": "Scenario",
+        "question": "某企业通过买入黄大豆期货合约进行套期保值，主要是为了规避什么风险？",
+        "answer": "原材料价格上涨风险",
+        "explanation": "买入保值规避了大豆原材料价格上涨的风险。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 42,
+        "category": "Delivery Rules",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号合约的最后交割日是哪一天？",
+        "answer": "最后交易日后第3个交易日",
+        "explanation": "最后交割日：最后交易日后第3个交易日。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 43,
+        "category": "Contract Specs",
+        "type": "Multiple Choice",
+        "question": "以下哪个月份不是黄大豆1号的合约月份？",
+        "options": ["1月", "5月", "8月", "11月"],
+        "answer": "8月",
+        "explanation": "黄大豆1号合约月份为1, 3, 5, 7, 9, 11月。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 44,
+        "category": "Delivery Process",
+        "type": "Multiple Choice",
+        "question": "对于黄大豆2号，若采用仓库交割且货物为进口大豆，卖方必须提交什么关键文件？",
+        "answer": "检验检疫证明材料",
+        "explanation": "若对应货物为进口大豆，还应当提交入境货物检验检疫证明或检验检疫处理通知书。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 45,
+        "category": "Quality Standards",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号交割标准品中，完整粒率的最低要求（标准品）是多少？",
+        "answer": "85%",
+        "explanation": "完整粒率 ≥ 85.0%。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 46,
+        "category": "Product Knowledge",
+        "type": "Multiple Choice",
+        "question": "大豆压榨后的主要副产品豆粕，主要用于什么用途？",
+        "answer": "补充喂养家禽、猪、牛等的蛋白质",
+        "explanation": "豆粕主要用于补充喂养家禽、猪、牛等的蛋白质。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 47,
+        "category": "Contract Specs",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号和2号期货合约的上市交易所是？",
+        "answer": "大连商品交易所",
+        "explanation": "上市交易所：大连商品交易所。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 48,
+        "category": "Calculation",
+        "type": "Calculation",
+        "question": "企业签订基差合同，基差+40。点价时现货4400，期货4320。若不签合同直接买现货（当时4500）。基差合同节省成本多少？",
+        "answer": "60元/吨",
+        "explanation": "基差合同结算价=4320+20(案例假定)=4340? 文档表4.4显示基差合同较当日现货采购降低成本60元/吨。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 49,
+        "category": "Contract Specs",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号的交割地点是？",
+        "answer": "大连商品交易所黄大豆1号指定交割仓库",
+        "explanation": "交割地点：大连商品交易所黄大豆1号指定交割仓库。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 50,
+        "category": "Delivery Process",
+        "type": "Multiple Choice",
+        "question": "在滚动交割中，交易所进行配对时，对于买方持仓的选择原则是什么？",
+        "answer": "申报意向优先、含有建仓时间最早的持仓优先",
+        "explanation": "买方：申报意向优先、含有建仓时间最早的持仓优先。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 51,
+        "category": "Product Knowledge",
+        "type": "Multiple Choice",
+        "question": "大豆的原产地是哪里？",
+        "answer": "中国",
+        "explanation": "中国是大豆的原产地。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 52,
+        "category": "Market Factors",
+        "type": "Multiple Choice",
+        "question": "作为油籽，以下哪种农产品是大豆的主要替代品？",
+        "answer": "棕榈果",
+        "explanation": "作为油籽，大豆的替代品有棕榈果、菜籽、棉籽、葵花籽、花生等。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 53,
+        "category": "Trading Rules",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号和2号期货合约的交易时间中，上午的交易时段是？",
+        "answer": "9:00~11:30",
+        "explanation": "每周一至周五上午9:00~11:30。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 54,
+        "category": "Risk Management",
+        "type": "Multiple Choice",
+        "question": "交割月份第一个交易日，黄大豆1号合约的交易保证金比例会调整为多少？",
+        "answer": "20%",
+        "explanation": "交割月份第一个交易日：合约价值的20%。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 55,
+        "category": "Risk Management",
+        "type": "Short Answer",
+        "question": "对于黄大豆1号和2号期货合约，交割月份个人客户的持仓限额是多少？",
+        "answer": "0手",
+        "explanation": "交割月份个人客户持仓限额为0。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 56,
+        "category": "Delivery Process",
+        "type": "Multiple Choice",
+        "question": "卖方提交的黄大豆1号交割预报，其有效期为多少天？",
+        "answer": "30个自然日",
+        "explanation": "交割预报自办理之日起有效，有效期为30个自然日。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 57,
+        "category": "Delivery Process",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号期货合约的质量升贴水差价款由谁结算？",
+        "answer": "货主同指定交割仓库结算",
+        "explanation": "黄大豆1号期货合约质量升贴水的差价款由货主同指定交割仓库结算。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 58,
+        "category": "Quality Standards",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号交割标准品对“杂质含量”的要求是？",
+        "answer": "≤ 1.0%",
+        "explanation": "杂质含量 ≤ 1.0%。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 59,
+        "category": "Derivatives",
+        "type": "True/False",
+        "question": "通过卖出商品互换（支付浮动现金流，收取固定现金流），企业可以对库存进行保值。",
+        "answer": "True",
+        "explanation": "通过卖出互换（支付浮动现金流，收取固定现金流）对库存进行保值。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 60,
+        "category": "Quality Standards",
+        "type": "Multiple Choice",
+        "question": "在黄大豆1号交割中，若粗蛋白质含量在35%到36%之间（不含36%），贴水标准是多少？",
+        "answer": "-80元/吨",
+        "explanation": "粗蛋白质含量 ≥35 且 <36，质量升贴水为 -80元/吨。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 61,
+        "category": "Market Factors",
+        "type": "Multiple Choice",
+        "question": "1997年亚洲金融危机导致东南亚国家大豆进口量锐减，这对国际市场大豆价格造成了什么影响？",
+        "answer": "价格下跌",
+        "explanation": "导致国际市场大豆价格下跌。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 62,
+        "category": "Product Knowledge",
+        "type": "Multiple Choice",
+        "question": "哪个国家是全球转基因大豆的主要供应国之一？",
+        "answer": "美国",
+        "explanation": "美国、巴西、阿根廷是转基因大豆主产国。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 63,
+        "category": "Delivery Process",
+        "type": "Multiple Choice",
+        "question": "在一次性交割中，卖方需在何时提交进口大豆检验检疫证明材料以避免滞纳金？",
+        "answer": "最后交易日后第一个交易日14:00前",
+        "explanation": "若卖方在标准仓单提交日（最后交易日后第一个交易日）14:00前提交...。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 64,
+        "category": "Quality Standards",
+        "type": "Multiple Choice",
+        "question": "黄大豆2号交割标准中，入库时的“破碎粒”含量不得高于多少？",
+        "answer": "15.0%",
+        "explanation": "破碎粒 ≤15.0(入库)。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 65,
+        "category": "Delivery Process",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号交割采用什么形式进行交割？",
+        "answer": "散粮",
+        "explanation": "黄大豆1号采用散粮进行交割。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 66,
+        "category": "Position Limits",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号合约单边持仓大于20万手时，非期货公司会员的限仓比例是多少？",
+        "answer": "20%",
+        "explanation": "单边持仓>200,000，限仓为单边持仓×20%。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 67,
+        "category": "Quality Standards",
+        "type": "Multiple Choice",
+        "question": "黄大豆2号交割标准中，粗蛋白（湿基）低于34.5%但大于等于33.5%时，贴水多少？",
+        "answer": "-50元/吨",
+        "explanation": "粗蛋白 ≥33.5且<34.5，升贴水为-50元/吨。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 68,
+        "category": "Delivery Process",
+        "type": "Calculation",
+        "question": "在一次性交割中，交易所将在何时把货款的80%付给卖方会员？",
+        "answer": "最后交割日闭市后",
+        "explanation": "交易所在...最后交割日闭市后将货款的80%付给卖方会员。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 69,
+        "category": "Quality Standards",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号的储存品质技术要求中，入库时的粗脂肪酸值应满足什么条件？",
+        "answer": "≤1 mgKOH/100g",
+        "explanation": "粗脂肪酸值入库 ≤1。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 70,
+        "category": "Market Factors",
+        "type": "Short Answer",
+        "question": "除了大豆供求状况，哪类政策也是影响大豆价格的重要因素？",
+        "answer": "贸易政策",
+        "explanation": "贸易政策（主产国政策/主要消费国政策）是影响因素之一。",
+        "source": "大豆交易指南"
+      }
+    ]
+}

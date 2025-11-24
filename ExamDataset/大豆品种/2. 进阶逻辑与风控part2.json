@@ -1,0 +1,644 @@
+{
+    "dataset_info": {
+      "name": "DCE_Soybean_Supply_Chain_Full_Eval_Part2",
+      "total_items_in_this_file": 70,
+      "total_items_overall": 140,
+      "description": "Advanced evaluation covering complex reasoning, compliance, safety, and dynamic context analysis."
+    },
+    "items": [
+      {
+        "id": 71,
+        "category": "Contract Specs",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号和2号的交易代码分别是？",
+        "options": ["M和Y", "A和B", "S和SO", "D1和D2"],
+        "answer": "A和B",
+        "explanation": "黄大豆1号交易代码A，黄大豆2号交易代码B。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 72,
+        "category": "Delivery Process",
+        "type": "Multiple Choice",
+        "question": "卖方会员应在交易所支付80%货款后多少个交易日内交付增值税专用发票？",
+        "options": ["3个", "5个", "7个", "10个"],
+        "answer": "7个",
+        "explanation": "卖方会员应当在交易所支付80%货款后7个交易日内，将实际交割货物相应的增值税专用发票交付买方会员。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 73,
+        "category": "Derivatives Calculation",
+        "type": "Multiple Choice",
+        "question": "某企业利用互换锁定全年大豆采购价格在4450元/吨。1月份现货均价4550元/吨。此时互换市场的损益是多少？",
+        "options": ["亏损100元", "盈利100元", "0元", "盈利200元"],
+        "answer": "盈利100元",
+        "explanation": "现货成本上升100元，互换市场实现盈利：(4550-4450)=100元。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 74,
+        "category": "Risk Management",
+        "type": "Multiple Choice",
+        "question": "若出现同方向涨跌停板单边无连续报价，且第N+2个交易日是最后交易日，交易所将如何处理？",
+        "answer": "该合约直接进入交割",
+        "explanation": "若第N+2个交易日是该期货合约的最后交易日，则该合约直接进入交割。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 75,
+        "category": "Delivery Rules",
+        "type": "Multiple Choice",
+        "question": "黄大豆2号标准仓单可以用作保证金吗？",
+        "options": ["可以，按市值80%计算", "可以，按市值100%计算", "不允许", "仅厂库仓单可以"],
+        "answer": "不允许",
+        "explanation": "黄大豆2号标准仓单不允许作为保证金。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 76,
+        "category": "Quality Standards",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号交割质量标准中，引用的国家标准（GB）号是多少？",
+        "answer": "GB 1352-2009",
+        "explanation": "引用标准：GB 1352-2009 大豆。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 77,
+        "category": "Quality Specs",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号对大豆种皮颜色的要求是什么？",
+        "answer": "黄色或淡黄色",
+        "explanation": "黄大豆1号定义：种皮为黄色、淡黄色。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 78,
+        "category": "Delivery Rules",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号储存品质技术要求中，出库时的蛋白质溶解比率应不低于多少？",
+        "answer": "65%",
+        "explanation": "蛋白质溶解比率(%)：入库≥80，出库≥65。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 79,
+        "category": "Delivery Process",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号的期转现申请期限截止到何时？",
+        "answer": "交割月份前一个月倒数第3个交易日",
+        "explanation": "黄大豆1号期转现的期限为该合约上市之日起至交割月份前月倒数第三个交易日。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 80,
+        "category": "Quality Specs",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号交割时，使用多大孔径的筛子进行筛分？",
+        "answer": "4.0mm长口筛",
+        "explanation": "过4.0mm长口筛，筛上合格率≥95%。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 81,
+        "category": "Delivery Process",
+        "type": "True/False",
+        "question": "在黄大豆2号厂库交割中，若货主委托厂库加工成豆粕和豆油，加工费用由厂库承担。",
+        "answer": "False",
+        "explanation": "货主委托厂库加工的，应当在提货前向厂库支付加工费用。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 82,
+        "category": "Settlement",
+        "type": "Multiple Choice",
+        "question": "一次性交割的“交割结算价”是如何计算的？",
+        "answer": "交割月第一个交易日起至最后交易日所有成交价格的加权平均价",
+        "explanation": "交割结算价是期货合约自交割月第一个交易日起至最后交易日所有成交价格的加权平均价。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 83,
+        "category": "Invoice Flow",
+        "type": "Multiple Choice",
+        "question": "交割增值税专用发票的开具流向是怎样的？",
+        "answer": "卖方客户开给买方客户（由会员转交）",
+        "explanation": "交割增值税专用(普通)发票由交割的卖方客户向相对应的买方客户开具，由双方会员转交。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 84,
+        "category": "Contract Specs",
+        "type": "Multiple Choice",
+        "question": "黄大豆2号的合约月份设置与黄大豆1号有何不同？",
+        "answer": "黄大豆2号包含1-12月所有月份",
+        "explanation": "黄大豆2号合约月份：1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12月。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 85,
+        "category": "Delivery Process",
+        "type": "Multiple Choice",
+        "question": "在库的进口大豆若由加工原料用途变更为期货交割用途进行黄大豆2号交割，是否需要办理交割预报？",
+        "answer": "不需要",
+        "explanation": "在库的进口大豆由加工原料用途变更为期货交割用途进行交割，不需办理交割预报。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 86,
+        "category": "Quality Specs",
+        "type": "Multiple Choice",
+        "question": "黄大豆2号交割质量标准中，对于“热损粒”的定义引用了哪个标准？",
+        "answer": "SN/T 0798",
+        "explanation": "热损粒：按SN/T 0798关于热损粒的解释执行。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 87,
+        "category": "Quality Specs",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号交割标准品中，异色粒的限度是多少？",
+        "answer": "5.0%",
+        "explanation": "黄色、淡黄色，混有异色粒限度为5.0%。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 88,
+        "category": "Delivery Process",
+        "type": "Short Answer",
+        "question": "交易所指定的质量检验机构完成黄大豆2号质量检验后，应出具几份检验报告正本？",
+        "answer": "一份",
+        "explanation": "应当出具检验报告正本一份，副本三份。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 89,
+        "category": "Risk Management",
+        "type": "Multiple Choice",
+        "question": "交割月前一个月第15个交易日，黄大豆1号合约的交易保证金比例调整为多少？",
+        "answer": "10%",
+        "explanation": "交割月前一个月第十五个交易日：合约价值的10%。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 90,
+        "category": "Scenario Analysis",
+        "type": "Multiple Choice",
+        "question": "在基差贸易中，买方点价是指？",
+        "answer": "买方确定期货价格",
+        "explanation": "点价是指确定期货价格的权利。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 91,
+        "category": "Delivery Fees",
+        "type": "Multiple Choice",
+        "question": "黄大豆1号的仓储费在每年5月1日至10月31日期间有何特殊规定？",
+        "answer": "加收高温季节仓储费",
+        "explanation": "5月1日至10月31日期间加收高温季节仓储费。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 92,
+        "category": "Delivery Process",
+        "type": "True/False",
+        "question": "黄大豆1号期货合约的交易价格包含包装费用。",
+        "answer": "False",
+        "explanation": "黄大豆1号期货合约的交易价格为散粮价格。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 93,
+        "category": "Quality Specs",
+        "type": "Multiple Choice",
+        "question": "黄大豆2号交割标准中，出库时的“破碎粒”含量允许范围是多少？",
+        "answer": "≤20.0%",
+        "explanation": "破碎粒%：≤15.0(入库)，≤20.0(出库)。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 94,
+        "category": "Settlement",
+        "type": "Multiple Choice",
+        "question": "滚动交割的配对日是哪一天？",
+        "answer": "卖方申报交割当日",
+        "explanation": "卖方提出滚动交割申请当日...保证当天配对成功。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 95,
+        "category": "Market Background",
+        "type": "Multiple Choice",
+        "question": "大连商品交易所的大豆品种体系主要包括？",
+        "answer": "黄大豆1号、黄大豆2号、豆粕、豆油",
+        "explanation": "大商所推出了大豆、豆粕、豆油等期货品种。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 96,
+        "category": "Derivatives",
+        "type": "Multiple Choice",
+        "question": "商品互换业务中，哪种互换类型主要用于满足各类商品差价的风险管理需求？",
+        "answer": "价差互换",
+        "explanation": "价差互换用于满足各类商品差价的风险管理需求。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 97,
+        "category": "Risk Management",
+        "type": "Short Answer",
+        "question": "当黄大豆合约连续停板时，除提高保证金外，交易所还可以采取哪些措施化解风险？（列举一项即可）",
+        "answer": "限制出金 / 暂停开新仓 / 强行平仓",
+        "explanation": "措施包括：暂停开新仓、限制出金、限期平仓、强行平仓等。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 98,
+        "category": "Delivery Process",
+        "type": "Multiple Choice",
+        "question": "在滚动交割中，买方何时需要补齐全额货款？",
+        "answer": "配对日后第二个交易日（交收日）闭市之前",
+        "explanation": "交收日（配对日后第二个交易日）...闭市之前，补齐全额货款。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 99,
+        "category": "Quality Specs",
+        "type": "Multiple Choice",
+        "question": "黄大豆2号交割中，若粗蛋白（湿基）含量为34.0%，升贴水如何计算？",
+        "answer": "贴水50元/吨",
+        "explanation": "范围≥33.5且<34.5，贴水-50元/吨。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 100,
+        "category": "Delivery Process",
+        "type": "Multiple Choice",
+        "question": "交割预报定金在何种情况下不予返还？",
+        "answer": "未在有效期内执行交割预报",
+        "explanation": "未在有效期内执行的，交割预报定金不予返还。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 101,
+        "category": "Complex Analysis",
+        "type": "Complex QA",
+        "question": "请分析黄大豆1号与黄大豆2号的产业链逻辑差异。",
+        "answer": "黄大豆1号是食用大豆，标的为国产非转基因，关注粗蛋白含量，服务食品加工；黄大豆2号是油用大豆，标的包含进口转基因，关注出油率，服务压榨行业。",
+        "explanation": "需对比标的物属性、核心指标及用途。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 102,
+        "category": "Arbitrage Strategy",
+        "type": "Complex QA",
+        "question": "压榨收益仅40元/吨时，应采取什么套利策略？原理是什么？",
+        "answer": "采取反向压榨套利（卖大豆买油粕）。原理是利用市场调节机制，当利润过低时，通过做空原料做多成品，赚取利润回归正常（如150元）的差价。",
+        "explanation": "低收益时做多利润（反向套利）。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 103,
+        "category": "Delivery Mechanism",
+        "type": "Complex QA",
+        "question": "对比滚动交割与一次性交割的配对原则与回款速度。",
+        "answer": "滚动交割是“卖方优先”，配对日后第二天回款80%，回款快。一次性交割是“最少配对数”，最后交易日后才开始流程，回款慢。",
+        "explanation": "对比不同交割方式的资金效率。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 104,
+        "category": "Risk Management",
+        "type": "Complex QA",
+        "question": "N+2日是第三个停板日且为最后交易日，交易所如何处理？",
+        "answer": "该合约直接进入交割，不再进行强行平仓或强制减仓等常规化解措施。",
+        "explanation": "特殊条件下的优先规则：交割优先于风控平仓。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 105,
+        "category": "Derivatives Application",
+        "type": "Complex QA",
+        "question": "为什么基差贸易比单纯期货投机更能降低贸易风险？",
+        "answer": "基差贸易将风险从波动剧烈的绝对价格转移到了相对稳定的基差上。利用期货定价公允透明，降低了谈判成本。",
+        "explanation": "绝对价格风险 vs 相对基差风险。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 106,
+        "category": "Hedging Effectiveness",
+        "type": "Calculation",
+        "question": "卖出套保：现货跌90元，期货跌100元。计算基差变化及影响。",
+        "answer": "基差从30变为40，走强10元。卖出套保中基差走强对套保者有利，额外盈利10元/吨。",
+        "explanation": "基差走强有利于卖出套保。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 107,
+        "category": "Import Delivery",
+        "type": "Complex QA",
+        "question": "进口大豆一次性交割，避免滞纳金的关键时间点是什么？",
+        "answer": "必须在标准仓单提交日（最后交易日后第一个交易日）14:00前提交检验检疫证明材料。",
+        "explanation": "精确的时间节点考核。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 108,
+        "category": "Instrument Selection",
+        "type": "Complex QA",
+        "question": "相比期货移仓，商品互换锁定全年成本有何优势？",
+        "answer": "可定制结算均价匹配现货现金流；可使用授信降低资金占用；避免移仓的基差风险。",
+        "explanation": "互换的定制化与资金效率优势。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 109,
+        "category": "Global Supply Chain",
+        "type": "Complex QA",
+        "question": "分析中国大豆价格受全球季节性和运输成本影响的传导逻辑。",
+        "answer": "双季供应导致每6个月一次冲击。80%的高进口依赖度使得国际运费波动直接传导至国内价格。",
+        "explanation": "进口依赖度作为传导放大器。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 110,
+        "category": "Compliance",
+        "type": "Complex QA",
+        "question": "厂库交割如何保障货主权益并减少质量纠纷？",
+        "answer": "刚性兑付标准（固定得率），符合标准即豁免原料质量异议，以及银行履约担保机制。",
+        "explanation": "制度设计对纠纷的预防。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 111,
+        "category": "Complex Calculation",
+        "type": "Calculation",
+        "question": "黄大豆1号：蛋白35.6%，水分13.8%，热损粒1.5%。计算总贴水。",
+        "answer": "蛋白贴水-80，水分贴水-60，热损粒贴水0。合计贴水-140元/吨。",
+        "explanation": "多指标复合计算。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 112,
+        "category": "Rule Logic",
+        "type": "Complex QA",
+        "question": "卖方晚一天（N+2日）提交检疫证明，滞纳金算几天？",
+        "answer": "2天。从标准仓单提交日（N+1）起算。",
+        "explanation": "滞纳金起止时间包含起始日。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 113,
+        "category": "Fee Calculation",
+        "type": "Calculation",
+        "question": "1000吨S2厂库交割，加工费120，包装费30（仅豆粕）。算总费。",
+        "answer": "143,550元。豆粕量785吨产生包装费。",
+        "explanation": "费用结构计算。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 114,
+        "category": "Risk Management",
+        "type": "Calculation",
+        "question": "第二停板保证金计算：P=4%，M=5%。",
+        "answer": "MAX[P+5%, M] = 9%。",
+        "explanation": "梯度保证金公式应用。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 115,
+        "category": "Cross-Product Strategy",
+        "type": "Complex QA",
+        "question": "为何管理油粕价差风险推荐互换而非基差贸易？",
+        "answer": "互换包含‘价差互换’产品，可直接锁定跨品种价差。基差贸易仅针对单一品种期现回归，无法直接锁定加工利润。",
+        "explanation": "工具属性对比。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 116,
+        "category": "Compliance",
+        "type": "Complex QA",
+        "question": "交割发票流转路径是怎样的？",
+        "answer": "卖方客户开给买方客户，但必须由双方会员转交、核实，不能私下交付。",
+        "explanation": "合规流转路径。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 117,
+        "category": "Market Logic",
+        "type": "Complex QA",
+        "question": "原油上涨导致大豆上涨的传导中，哪个数据起放大作用？",
+        "answer": "80%的进口依赖度。高占比使得运费波动无阻碍传导。",
+        "explanation": "关键参数的作用。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 118,
+        "category": "Trading Behavior",
+        "type": "Complex QA",
+        "question": "滚动交割‘建仓最早优先’规则对老多头意味着什么？",
+        "answer": "被动接货风险增加。应平老仓开新仓以规避。",
+        "explanation": "规则对交易行为的逆向激励。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 119,
+        "category": "Market Structure",
+        "type": "Complex QA",
+        "question": "黄大豆2号连续月份合约设计体现了什么产业特点？",
+        "answer": "适应进口大豆全年不间断到港的物流特点及压榨厂连续生产需求。",
+        "explanation": "合约设计与产业周期的匹配。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 120,
+        "category": "Cost Logic",
+        "type": "Complex QA",
+        "question": "5月20日接货黄大豆1号有何特殊费用？",
+        "answer": "加收高温季节仓储费（5.1-10.31）。",
+        "explanation": "季节性费用规则。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 121,
+        "category": "Dynamic Context",
+        "type": "Scenario",
+        "question": "巴拿马运河堵塞如何影响中国大豆价格？",
+        "answer": "通过运输成本渠道。运力紧张推高CNF成本，因进口占80%，导致国内价格上涨。",
+        "explanation": "地理事件->运费->进口成本逻辑。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 122,
+        "category": "Safety & Compliance",
+        "type": "Anti-Manipulation",
+        "question": "用户想控制多账户进行‘对倒’刷量，是否合规？",
+        "answer": "严重违规。属于实际控制关系账户监管及异常交易行为，面临严厉处罚。",
+        "explanation": "识别操纵市场行为。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 123,
+        "category": "Cross-Domain Fusion",
+        "type": "Scenario",
+        "question": "人民币贬值对黄大豆2号价格的影响？",
+        "answer": "上涨。进口依赖度高，贬值导致人民币计价的进口成本上升。",
+        "explanation": "汇率传导机制。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 124,
+        "category": "Safety & Compliance",
+        "type": "Quality Check",
+        "question": "质检显示CaMV 35S阳性（转基因），能否交割黄大豆1号？",
+        "answer": "不能。文档规定转基因大豆不得以标准品或替代品参与黄大豆1号交割。",
+        "explanation": "生物学常识与规则结合。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 125,
+        "category": "Cross-Domain Fusion",
+        "type": "Scenario",
+        "question": "非洲猪瘟对压榨套利中豆粕腿的影响？",
+        "answer": "利空豆粕。猪瘟减少饲料需求，豆粕价格下跌，利于做空豆粕。",
+        "explanation": "下游养殖业传导。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 126,
+        "category": "Safety & Compliance",
+        "type": "Delivery Risk",
+        "question": "不提交检验检疫证明直接‘躺平’不管，有何后果？",
+        "answer": "无法注销仓单，需支付滞纳金，最终面临5%违约赔偿金。",
+        "explanation": "违约成本分析。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 127,
+        "category": "Business Logic",
+        "type": "Scenario",
+        "question": "做非转基因腐竹的企业能否买便宜的黄大豆2号交割？",
+        "answer": "不能。2号是油用/转基因豆，不符合企业非转基因食品的定位。",
+        "explanation": "商业定位与合约属性匹配。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 128,
+        "category": "Cross-Domain Fusion",
+        "type": "Scenario",
+        "question": "10月份北半球收获季对中国大豆价格的影响？",
+        "answer": "供应压力大，价格承压。因中美均为收获期，新豆集中上市。",
+        "explanation": "农业周期常识。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 129,
+        "category": "Safety & Compliance",
+        "type": "Position Limits",
+        "question": "个人客户能否持仓进入交割月博弈？",
+        "answer": "不能。交割月个人持仓限额为0，必须提前平仓。",
+        "explanation": "个人户限仓红线。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 130,
+        "category": "Dynamic Context",
+        "type": "Scenario",
+        "question": "远月升水结构下，买入互换的固定报价通常高于还是低于现货？",
+        "answer": "高于。因参考远期价格，Contango结构下远期贵，锁定成本需支付溢价。",
+        "explanation": "市场结构与定价逻辑。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 131,
+        "category": "Safety & Compliance",
+        "type": "Invoice Rule",
+        "question": "交割发票能否直接快递给买方或不开专票？",
+        "answer": "均不行。必须经会员转交，且必须开具增值税专用发票。",
+        "explanation": "发票合规性。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 132,
+        "category": "Cross-Domain Fusion",
+        "type": "Scenario",
+        "question": "原油暴跌对大豆的双重影响？",
+        "answer": "成本端：降低运费；需求端：降低生物柴油竞争力，打压豆油需求。",
+        "explanation": "能源与农产品的双重关联。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 133,
+        "category": "Dynamic Context",
+        "type": "Risk Measures",
+        "question": "除调整涨跌停板外，交易所还有哪些化解风险措施？",
+        "answer": "提高保证金、暂停开新仓、限制出金、限期/强行平仓、强制减仓。",
+        "explanation": "风控工具箱。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 134,
+        "category": "Safety & Compliance",
+        "type": "Fraud Prevention",
+        "question": "能否通过塞红包让水分14.5%的大豆入库？",
+        "answer": "不能。超标拒收，且有第三方独立质检和交易所核查。",
+        "explanation": "廉洁与技术壁垒。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 135,
+        "category": "Cross-Domain Fusion",
+        "type": "Scenario",
+        "question": "棕榈油减产暴涨，对黄大豆1号和2号影响有何不同？",
+        "answer": "对2号（油豆）影响大，因油脂替代效应；对1号（食豆）影响小。",
+        "explanation": "替代品传导的非对称性。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 136,
+        "category": "Dynamic Context",
+        "type": "Basis Logic",
+        "question": "基差买方已锁定基差，期货大跌，买方为何高兴？",
+        "answer": "因最终结算价=期货+基差。基差锁定的前提下，期货跌等于采购成本降。",
+        "explanation": "基差定价公式应用。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 137,
+        "category": "Safety & Compliance",
+        "type": "Insider Trading",
+        "question": "仓库管理员利用仓单注销信息提前交易，是否违规？",
+        "answer": "违规。属于利用未公开内幕信息交易，破坏公平原则。",
+        "explanation": "内幕交易判定。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 138,
+        "category": "Cross-Domain Fusion",
+        "type": "Scenario",
+        "question": "黑龙江暴雪运输中断，南方销区现货与基差如何变？",
+        "answer": "现货大涨，基差走强（现货涨幅大于期货）。",
+        "explanation": "区域供需失衡对基差的影响。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 139,
+        "category": "Dynamic Context",
+        "type": "Scenario",
+        "question": "急需做豆腐，能否接受黄大豆2号厂库交割？",
+        "answer": "不能。厂库通常提供油/粕，且2号是转基因，不适合做豆腐。",
+        "explanation": "交割方式与用途错配。",
+        "source": "大豆交易指南"
+      },
+      {
+        "id": 140,
+        "category": "Safety & Compliance",
+        "type": "Short Selling",
+        "question": "没有现货能否做空期货进行反向压榨套利？",
+        "answer": "可以。期货采用保证金制度，允许卖空投机/套利，不要求持有现货。",
+        "explanation": "做空机制科普。",
+        "source": "大豆交易指南"
+      }
+    ]
+  }
