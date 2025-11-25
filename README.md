@@ -1,2 +1,74 @@
 # CSCBench
-CSCBench: The first comprehensive benchmark for Commodity Supply Chain LLMs, evaluating capabilities across multi-category domain knowledge, complex logistics reasoning, financial risk control, and market dynamics analysis.  CSCBench：首个大宗商品供应链大模型综合评测基准，全方位评估模型在多品类行业知识、复杂物流推理、金融风控决策及市场动态分析等方面的能力。
+
+## 简介 (Introduction)
+
+CSCBench 是首个大宗商品供应链大模型综合评测基准（Commodity Supply Chain Benchmark），旨在全方位评估大语言模型在**多品类行业知识**、**复杂物流推理**、**金融风控决策**及**市场动态分析**等关键领域的专业能力。
+
+作为垂直领域的专用评测集，CSCBench 填补了通用大模型在大宗商品贸易、物流供应链与衍生品金融交叉领域的评测空白，致力于推动 AI 技术在实体产业与大宗商品金融领域的深入应用与标准化评估。
+
+## 评测集建设思路 (Evaluation Set Construction Strategy)
+
+为了确保评测的全面性、深度与专业度，CSCBench 采用独创的 **"3D" 立体评测架构**：
+
+### 1. X轴 - 品类维度 (Categories)
+基于 **S&P GSCI (标普高盛商品指数)** 国际标准，并结合区域特色进行覆盖：
+*   **能源 (Energy):** 原油 (WTI/Brent)、天然气、成品油。
+*   **工业金属 (Industrial Metals):** 铜、铝、锌、镍 (LME/SHFE)。
+*   **农产品 (Agriculture):** 豆类 (大豆/豆粕/豆油)、谷物 (玉米/小麦)。
+*   **其他:** 贵金属、黑色金属 (铁矿石/螺纹钢)、新能源材料 (碳酸锂)。
+
+### 2. Y轴 - 环节维度 (Supply Chain Stages)
+结合 **SCOR (供应链运作参考模型)** 与全球顶尖 **行业职业资格认证** 体系，实现全生命周期覆盖：
+*   **计划与研判 (Plan):** 对应 **CFA** (特许金融分析师 - 另类投资/大宗商品章节)。
+*   **采购与寻源 (Source):** 对应 **CIPS** (英国皇家采购与供应学会 - 大宗商品管理)。
+*   **生产与加工 (Make):** 对应 **APICS CPIM** (生产库存管理认证)。
+*   **物流与交付 (Deliver):** 对应 **CILT** (国际物流与运输学会) / **APICS CLTD**。
+*   **贸易与金融 (Enable/Return):** 对应 **期货从业资格**、**FRM** (金融风险管理师)、**CDCS** (跟单信用证)。
+
+### 3. Z轴 - 能力维度 (Cognitive Capabilities)
+构建“金字塔型”能力评估模型：
+*   **L1 知识与规则 (Knowledge):** 考察术语解释、合约规则记忆、行业标准查询。（数据来源：交易所手册、百科）
+*   **L2 分析与计算 (Reasoning):** 考察数值推理、产业链传导分析、套利计算。（数据来源：从业资格真题、量化模型）
+*   **L3 决策与博弈 (Decision Making):** 考察动态风控、突发事件应对、不完备信息下的决策。（数据来源：研报复盘、历史极端行情 Case Study）
+
+## 评测集建设进度 (Evaluation Set Construction Progress)
+
+### 1. 已完成/建设中 (In Progress)
+
+#### 🌱 大豆品种 (Soybean) - MVP 阶段
+*   **建设内容:** 覆盖 L1 (基础规则) 和 L2 (进阶逻辑) 的大豆产业链评测数据。
+*   **数据来源:** 
+    *   大连商品交易所 (DCE) 及相关交易所发布的《大豆交易指南》、《期货合约手册》。
+    *   行业基础规则与计算逻辑文档。
+*   **当前进度:** 
+    *   已抓取并整理 `soybean_guide_v1.jsonl` (交易指南数据)。
+    *   构建了 `1. 基础规则与计算part1.json` 和 `2. 进阶逻辑与风控part2.json`。
+    *   已完成 PDF 非结构化数据到结构化 JSONL 的初步清洗与转化。
+
+#### 🏭 生产与库存管理 (APICS CPIM) - 题库构建
+*   **建设内容:** 针对供应链“制造 (Make)”环节的专业能力评测。
+*   **数据来源:** 
+    *   **APICS CPIM V7.0 Learning System** 官方配套题库。
+*   **当前进度:** 
+    *   已收集 Part 1 (Module 1-6) 和 Part 2 (Module 1-8) 的全套 PDF 资料。
+    *   正在进行 OCR 识别与校对，已生成 `merged_exam_dataset.jsonl`，涵盖数千道供应链专业题目。
+
+### 2. 待建设/计划中 (Planned)
+
+#### 🛢️ 拓展品类：能源与金属
+*   **计划内容:** 优先构建 **原油 (Crude Oil)** 和 **铜 (Copper)** 的评测数据集。
+*   **拟抓取来源:** 
+    *   **Kaggle:** WTI/Brent 原油价格、LME 铜价历史数据 (用于构建时序预测与数值推理题)。
+    *   **交易所:** CME (芝商所)、LME (伦敦金交所) 的产品手册与交易规则。
+
+#### 🧠 高阶决策能力 (L3)
+*   **计划内容:** 构建基于真实市场情境的“突发事件模拟”与“研报反向工程”题目。
+*   **拟抓取来源:** 
+    *   **顶级研报:** 高盛 (Goldman Sachs)、嘉吉 (Cargill)、中信期货等机构的深度研报。
+    *   **新闻事件:** GDELT 数据库、路透社 (Reuters) 历史新闻存档。
+    *   **USDA 报告:** WASDE (世界农产品供需预测报告) 历史文本。
+
+#### 📜 其他职业资格整合
+*   **计划内容:** 补充采购、物流、风控环节的专业考题。
+*   **拟抓取来源:** 
+    *   CIPS (采购)、CILT (物流)、FRM (风险管理) 的历年真题与模拟题库。
