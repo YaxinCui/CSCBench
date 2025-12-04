@@ -30,12 +30,23 @@ CSCBench 是首个大宗商品供应链大模型综合评测基准（Commodity S
 *   **L1 知识与规则 (Knowledge):** 考察术语解释、合约规则记忆、行业标准查询。（数据来源：交易所手册、百科）
 *   **L2 分析与计算 (Reasoning):** 考察数值推理、产业链传导分析、套利计算。（数据来源：从业资格真题、量化模型）
 *   **L3 决策与博弈 (Decision Making):** 考察动态风控、突发事件应对、不完备信息下的决策。（数据来源：研报复盘、历史极端行情 Case Study）
+### 4. "1+2" 核心代表性样本 (Core Representative Sample)
+为了在有限的样本中覆盖最大的评估维度差异性，我们确立了 **"1+2"** 核心品类策略：
+
+*   **1个主要品类：铁矿石 (Iron Ore) —— 宏观代理 (Macro Proxy)**
+    *   **角色**: 宏观分析师 & CRO。
+    *   **核心逻辑**: 作为“开放系统”样本，考察宏观传导（美联储政策 -> 大宗商品价格）、系统性风险（钢厂利润传导）及基差风险。
+*   **2个次要品类：大豆 + 物流 (Soybeans + Logistics) —— 精准闭环 (Precision Loop)**
+    *   **角色**: 垂直专家 & 精算师。
+    *   **核心逻辑**: 作为“闭环系统”样本，考察全生命周期计算（压榨利润、进口完税成本）、季节性市场归因及基差交易实战。
 
 ## 评测集建设进度 (Evaluation Set Construction Progress)
 
 | 纬度 (Dimension) | 纬度子项 (Dimension Sub-item) | 可采取数据来源 (Potential Data Source) | 是否完成数据采集 (Data Collection Completed?) |
 | :--- | :--- | :--- | :--- |
-| **X轴 - 品类** | **农产品 - 大豆 (Soybean)** | 大连商品交易所 (DCE) 交易指南、期货合约手册 | ✅ 是 (已完成 MVP 构建，已转 JSONL) |
+| **X轴 - 品类 (1+2核心)** | **黑色金属 - 铁矿石 (Iron Ore)** | SGX TSI 指数, 普氏能源资讯, 钢联数据 (Mysteel) | 🔄 进行中 (宏观/价差逻辑构建中) |
+| **X轴 - 品类 (1+2核心)** | **农产品 - 大豆 (Soybean)** | 大连商品交易所 (DCE) 交易指南、期货合约手册 | ✅ 是 (已完成 MVP 构建，已转 JSONL) |
+| **X轴 - 品类 (1+2核心)** | **物流 - 干散货 (Dry Bulk Logistics)** | 波罗的海交易所 (Baltic Exchange), USDA 运费数据 | 🔄 进行中 (成本模型构建中) |
 | **X轴 - 品类** | **农产品 - 谷物 (Corn, Wheat)** | CBOT (芝加哥期货交易所) 手册, USDA 报告 | ❌ 否 (计划中) |
 | **X轴 - 品类** | **农产品 - 软商品 (Sugar, Cotton, Coffee)** | ICE (洲际交易所) 手册, 行业协会数据 | ❌ 否 (计划中) |
 | **X轴 - 品类** | **能源 - 原油 (Crude Oil: WTI/Brent)** | Kaggle (WTI/Brent 历史数据), CME 芝商所产品手册 | ❌ 否 (计划中) |
