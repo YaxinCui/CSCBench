@@ -8,7 +8,7 @@ The Commodity Supply Chain (CSC) is the backbone of the global economy, orchestr
 
 However, the development of "Industrial AI" for commodities is currently hindered by the lack of a rigorous evaluation standard. Existing benchmarks generally fall into three categories, none of which adequately cover the CSC domain:
 1.  **General Knowledge Benchmarks** (e.g., MMLU, C-Eval) test broad world knowledge but lack the depth to distinguish between specific industrial grades (e.g., *Pilbara Blend* vs. *Carajas Fines* iron ore) or understand the nuances of Incoterms.
-2.  **Financial Benchmarks** (e.g., FinEval, CFP-Exam) focus on corporate finance, accounting, and securities, treating commodities merely as asset classes while ignoring the physical constraints (e.g., storage degradation, port congestion) that drive real-world pricing.
+2.  **Financial Benchmarks** (e.g., FinEval) focus on corporate finance, accounting, and securities, treating commodities merely as asset classes while ignoring the physical constraints (e.g., storage degradation, port congestion) that drive real-world pricing.
 3.  **Operations Research Datasets** focus on numerical optimization (e.g., vehicle routing) rather than the semantic reasoning required to interpret unstructured market intelligence (e.g., "How does a La Niña event affect global soybean basis?").
 
 To bridge this gap, we introduce **CSCBench**, the world's first multi-dimensional benchmark dedicated to the Commodity Supply Chain. CSCBench is designed not just as a test set, but as a diagnostic framework to measure the **breadth, specificity, and depth** of an LLM's industrial cognition, instantiated through our **PVC (Process–Variety–Cognition) 3D Evaluation Framework**.
@@ -28,16 +28,16 @@ Our key contributions are:
 Early evaluation efforts focused on broad coverage across many academic subjects. MMLU [1] and C-Eval [2] are representative multi-discipline suites that test general knowledge and reasoning across dozens of fields. While influential, these benchmarks organize tasks primarily by **discipline labels** (e.g., economics, law, physics) rather than by **industry-standard process models**. They do not explicitly align questions with end-to-end operational frameworks such as SCOR, nor do they capture the coupled evolution of physical flows and financial positions that define real-world commodity supply chains.
 
 ### 2.2 Vertical Domain Benchmarks
-As LLMs began to be deployed in high-stakes domains, several **vertical benchmarks** emerged. In medicine, MedBench [3] and PubMedQA [4] evaluate models on clinical reasoning and biomedical question answering; in law, LawBench [5] and LegalBench [6] test statutory interpretation and case reasoning; in the natural sciences, SciBench [14] measures college-level problem solving. SeedBench [7] extends this line to agricultural and seed-science tasks. These works share two properties: they focus on **static domain knowledge** (e.g., guidelines, textbooks, scientific facts), and they rarely involve **event-driven, time-variant market dynamics**. By contrast, CSCBench targets a domain where knowledge is continuously perturbed by policy shocks, weather events, and geopolitical disruptions.
+As LLMs began to be deployed in high-stakes domains, several **vertical benchmarks** emerged. In medicine, MedBench [3] and PubMedQA [4] evaluate models on clinical reasoning and biomedical question answering; in law, LawBench [5] and LegalBench [6] test statutory interpretation and case reasoning; in the natural sciences, SciBench [13] measures college-level problem solving. These works share two properties: they focus on **static domain knowledge** (e.g., guidelines, textbooks, scientific facts), and they rarely involve **event-driven, time-variant market dynamics**. By contrast, CSCBench targets a domain where knowledge is continuously perturbed by policy shocks, weather events, and geopolitical disruptions.
 
 ### 2.3 Financial and Business Evaluation
-Financial benchmarks such as FinEval [8], BizBench [9], and CFP-Exam [10] assess LLMs on corporate finance, accounting, and retail investment advice. They are largely grounded in certification syllabi (e.g., CFA, CFP) and regulatory documents, which makes them strong tests of **financial literacy** in the service sector. However, they typically treat commodities as abstract asset classes, dissociated from the **physical constraints**—quality specifications, logistics bottlenecks, storage degradation—that govern real-world pricing and risk. CSCBench complements these efforts by integrating materials from industrial certifications (APICS CPIM/CSCP/CLTD, CIPS, CILT) and exchange rulebooks, thereby elevating the focus from purely financial capital to **industrial capital and operations**.
+Financial benchmarks such as FinEval [7] and BizBench [8] assess LLMs on corporate finance, accounting, and retail investment advice. They are largely grounded in certification syllabi (e.g., CFA, CFP) and regulatory documents, which makes them strong tests of **financial literacy** in the service sector. However, they typically treat commodities as abstract asset classes, dissociated from the **physical constraints**—quality specifications, logistics bottlenecks, storage degradation—that govern real-world pricing and risk. CSCBench complements these efforts by integrating materials from industrial certifications (APICS CPIM/CSCP/CLTD, CIPS, CILT) and exchange rulebooks, thereby elevating the focus from purely financial capital to **industrial capital and operations**.
 
 ### 2.4 Supply Chain, Operations Research, and Reasoning Benchmarks
-In supply chain management and operations research, classic works such as Simchi-Levi et al. [11] and numerous VRP/inventory datasets study optimization problems over numerical matrices (demands, costs, capacities). These settings are ideal for testing solvers and heuristics, but they do not evaluate whether a language model can **understand, explain, and reason about** disruptions and strategies using natural language. On the other hand, generic reasoning benchmarks like GSM8K [15], Big-Bench Hard [16], and StrategyQA [17] focus on mathematical or commonsense reasoning detached from domain-specific constraints. They cannot distinguish answers that are logically valid but **industrially nonsensical** (e.g., suggesting infeasible shipping routes or ignoring quality penalties). CSCBench bridges this gap by requiring **domain-grounded causal reasoning**: models must follow multi-step chains such as “policy shock → steel demand → iron ore grade spreads → freight demand,” while respecting both physical and financial constraints.
+In supply chain management and operations research, classic works such as Simchi-Levi et al. [9] and numerous VRP/inventory datasets study optimization problems over numerical matrices (demands, costs, capacities). These settings are ideal for testing solvers and heuristics, but they do not evaluate whether a language model can **understand, explain, and reason about** disruptions and strategies using natural language. On the other hand, generic reasoning benchmarks like GSM8K [13], Big-Bench Hard [14], and StrategyQA [15] focus on mathematical or commonsense reasoning detached from domain-specific constraints. They cannot distinguish answers that are logically valid but **industrially nonsensical** (e.g., suggesting infeasible shipping routes or ignoring quality penalties). CSCBench bridges this gap by requiring **domain-grounded causal reasoning**: models must follow multi-step chains such as “policy shock → steel demand → iron ore grade spreads → freight demand,” while respecting both physical and financial constraints.
 
 ### 2.5 Multilingual and Cross-Market Evaluation
-Multilingual evaluation suites such as XQuAD [18] and TyDi QA [19] test cross-lingual generalization by translating or parallelizing question–answer pairs across many languages. These benchmarks are crucial for assessing linguistic coverage, but the underlying tasks typically remain **language-invariant**: a physics or history question has the same semantics in every language. In contrast, the commodity supply chain is inherently **cross-market and cross-lingual**: Chinese documents often encode demand, policy, and regulatory perspectives, while English sources (e.g., exchange rulebooks, shipping reports) reflect supply and logistics. CSCBench is, to our knowledge, the first benchmark that requires LLMs to fuse **asymmetric, multi-lingual market narratives** within a single domain, rather than merely solving translated instances of the same task.
+Multilingual evaluation suites such as XQuAD [16] and TyDi QA [17] test cross-lingual generalization by translating or parallelizing question–answer pairs across many languages. These benchmarks are crucial for assessing linguistic coverage, but the underlying tasks typically remain **language-invariant**: a physics or history question has the same semantics in every language. In contrast, the commodity supply chain is inherently **cross-market and cross-lingual**: Chinese documents often encode demand, policy, and regulatory perspectives, while English sources (e.g., exchange rulebooks, shipping reports) reflect supply and logistics. CSCBench is, to our knowledge, the first benchmark that requires LLMs to fuse **asymmetric, multi-lingual market narratives** within a single domain, rather than merely solving translated instances of the same task.
 
 ## 3. The PVC 3D Evaluation Framework
 
@@ -45,7 +45,7 @@ To comprehensively evaluate LLMs in the highly specialized commodity domain, we 
 
 ### 3.1 X-Axis: SCOR-Aligned End-to-End Process
 
-Most existing benchmarks organize tasks by subject or document source, but rarely by a formal **process model**. For the X-axis, we adopt the **Supply Chain Operations Reference (SCOR) model** [12] as the backbone and specialize each stage to commodity trading and risk management:
+Most existing benchmarks organize tasks by subject or document source, but rarely by a formal **process model**. For the X-axis, we adopt the **Supply Chain Operations Reference (SCOR) model** [10] as the backbone and specialize each stage to commodity trading and risk management:
 
 *   **Plan (Market Analysis & Balance Sheet)**  
     Tasks at this stage focus on **supply–demand balancing and macro interpretation**. Models must, for example, infer inventory tightness from production, import, and consumption data, or reason about how a stimulus package in China affects iron ore demand.
@@ -83,7 +83,7 @@ This hierarchical taxonomy allows CSCBench to differentiate between models that 
 
 ### 3.3 Z-Axis: Cognitive Capability Pyramid
 
-The Z-axis measures **cognitive depth**, moving from rote recall to strategic decision-making. We ground this hierarchy in **Bloom’s Revised Taxonomy** [13], adapting it to the commodity supply chain context:
+The Z-axis measures **cognitive depth**, moving from rote recall to strategic decision-making. We ground this hierarchy in **Bloom’s Revised Taxonomy** [11], adapting it to the commodity supply chain context:
 
 *   **L1 – Remember & Understand (Knowledge Retrieval)**  
     Tasks require recalling static facts, definitions, and contract specifications, such as standard delivery grades, lot sizes, or basic Incoterms. Example: “What is the standard Fe content for the DCE iron ore futures contract?”
@@ -261,22 +261,20 @@ CSCBench is not without limitations. Our current focus is on text-only, single-t
 
 ## 8. References
 
-[1] Hendrycks, D., et al. (2021). "Measuring Massive Multitask Language Understanding." *ICLR*.
-[2] Huang, Y., et al. (2023). "C-Eval: A Multi-Level Multi-Discipline Chinese Evaluation Suite for Foundation Models." *NeurIPS*.
-[3] Cai, Z., et al. (2024). "MedBench: A Large-Scale Multi-Turn Benchmark for Medical LLMs." *arXiv preprint*.
-[4] Jin, Q., et al. (2019). "PubMedQA: A Dataset for Biomedical Research Question Answering." *EMNLP*.
-[5] Fei, Z., et al. (2023). "LawBench: Benchmarking Legal Knowledge of Large Language Models." *arXiv preprint*.
-[6] Guha, N., et al. (2023). "LegalBench: A Collaboratively Built Benchmark for Legal Reasoning in Large Language Models." *NeurIPS*.
-[7] Li, B., et al. (2023). "SeedBench: A Multimodal Benchmark for Generative AI." *arXiv preprint*.
-[8] Zhang, L., et al. (2023). "FinEval: A Chinese Financial Domain Knowledge Evaluation Benchmark for Large Language Models." *arXiv preprint*.
-[9] Konno, R., et al. (2023). "BizBench: A Benchmark for Business Domain Knowledge." *arXiv preprint*.
-[10] Li, Y., et al. (2024). "CFP-Exam: Benchmarking LLMs on Certified Financial Planner Exams." *arXiv preprint*.
-[11] Simchi-Levi, D., et al. (2004). "Managing the Supply Chain: The Definitive Guide for the Business Professional." *McGraw-Hill Education*.
-[12] Supply Chain Council. (2012). "Supply Chain Operations Reference (SCOR) Model, Version 11.0."
-[13] Anderson, L. W., & Krathwohl, D. R. (2001). "A Taxonomy for Learning, Teaching, and Assessing: A Revision of Bloom's Taxonomy of Educational Objectives." *Longman*.
-[14] Wang, X., et al. (2023). "SciBench: Evaluating College-Level Scientific Problem-Solving Capability of Large Language Models." *arXiv preprint*.
-[15] Cobbe, K., et al. (2021). "Training Verifiers to Solve Math Word Problems." *arXiv preprint* (GSM8K).
-[16] Suzgun, M., et al. (2022). "Challenging BIG-Bench Tasks and Whether Chain-of-Thought Can Solve Them." *arXiv preprint* (Big-Bench Hard).
-[17] Geva, M., et al. (2021). "Did Aristotle Use a Laptop? A Question Answering Benchmark with Implicit Reasoning Strategies." *TACL* (StrategyQA).
-[18] Artetxe, M., et al. (2020). "On the Cross-lingual Transferability of Monolingual Representations." *ACL* (XQuAD).
-[19] Clark, J. H., et al. (2020). "TyDi QA: A Benchmark for Information-Seeking Question Answering in Typologically Diverse Languages." *TACL*.
+[1] Hendrycks, D., et al. (2021). Measuring Massive Multitask Language Understanding. *ICLR*.
+[2] Huang, Y., et al. (2023). C-Eval: A Multi-Level Multi-Discipline Chinese Evaluation Suite for Foundation Models. *NeurIPS*.
+[3] Cai, Z., et al. (2024). MedBench: A Large-Scale Multi-Turn Benchmark for Medical LLMs. *arXiv preprint*.
+[4] Jin, Q., et al. (2019). PubMedQA: A Dataset for Biomedical Research Question Answering. In *EMNLP*.
+[5] Fei, Z., et al. (2023). LawBench: Benchmarking Legal Knowledge of Large Language Models. *arXiv preprint*.
+[6] Guha, N., et al. (2023). LegalBench: A Collaboratively Built Benchmark for Legal Reasoning in Large Language Models. In *NeurIPS*.
+[7] Zhang, L., et al. (2023). FinEval: A Chinese Financial Domain Knowledge Evaluation Benchmark for Large Language Models. *arXiv preprint*.
+[8] Konno, R., et al. (2023). BizBench: A Benchmark for Business Domain Knowledge. *arXiv preprint*.
+[9] Simchi-Levi, D., et al. (2004). Managing the Supply Chain: The Definitive Guide for the Business Professional. *McGraw-Hill Education*.
+[10] Supply Chain Council. (2012). Supply Chain Operations Reference (SCOR) Model, Version 11.0.
+[11] Anderson, L. W., & Krathwohl, D. R. (2001). A Taxonomy for Learning, Teaching, and Assessing: A Revision of Bloom's Taxonomy of Educational Objectives. *Longman*.
+[12] Wang, X., et al. (2023). SciBench: Evaluating College-Level Scientific Problem-Solving Capability of Large Language Models. *arXiv preprint*.
+[13] Cobbe, K., et al. (2021). Training Verifiers to Solve Math Word Problems. *arXiv preprint* (GSM8K).
+[14] Suzgun, M., et al. (2022). Challenging BIG-Bench Tasks and Whether Chain-of-Thought Can Solve Them. *arXiv preprint* (Big-Bench Hard).
+[15] Geva, M., et al. (2021). Did Aristotle Use a Laptop? A Question Answering Benchmark with Implicit Reasoning Strategies. *TACL* (StrategyQA).
+[16] Artetxe, M., et al. (2020). On the Cross-lingual Transferability of Monolingual Representations. In *ACL* (XQuAD).
+[17] Clark, J. H., et al. (2020). TyDi QA: A Benchmark for Information-Seeking Question Answering in Typologically Diverse Languages. *TACL*.

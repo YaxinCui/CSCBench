@@ -14,3 +14,10 @@
 [12] Supply Chain Council. (2012). "Supply Chain Operations Reference (SCOR) Model, Version 11.0."
 [13] Anderson, L. W., & Krathwohl, D. R. (2001). "A Taxonomy for Learning, Teaching, and Assessing: A Revision of Bloom's Taxonomy of Educational Objectives." *Longman*.
 
+
+
+
+
+
+
+
