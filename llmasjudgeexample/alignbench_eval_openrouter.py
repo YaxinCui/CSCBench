@@ -69,47 +69,166 @@ def load_jsonl(path: str) -> List[Dict[str, Any]]:
     return data
 
 
-def extract_score_and_reason(text: str) -> Tuple[Optional[int], Optional[str]]:
+def _parse_json_maybe(x: Any) -> Any:
+    """尽量把 judge_prompt 解析成 dict；失败则原样返回。"""
+    if isinstance(x, dict):
+        return x
+    if not isinstance(x, str):
+        return x
+    s = x.strip()
+    if not s:
+        return x
+    try:
+        return json.loads(s)
+    except Exception:
+        return x
+
+
+def _extract_last_json_obj(text: str) -> Optional[dict]:
+    """从任意文本里提取最后一个 {...} JSON 对象。"""
     if not text:
-        return None, None
-    # 优先从 JSON 抽
+        return None
     m = re.search(r"\{[\s\S]*\}(?![\s\S]*\{)", text)
-    if m:
+    if not m:
+        return None
+    try:
+        obj = json.loads(m.group(0))
+        return obj if isinstance(obj, dict) else None
+    except Exception:
+        return None
+
+
+def extract_score_and_reason(
+    text: str,
+    score_min: int = 0,
+    score_max: int = 5,
+) -> Tuple[Optional[float], Optional[int], Optional[str]]:
+    """返回 (score, band, reason)。
+
+    - score: 0~marks_available（可为 float，便于 mean 聚合）
+    - band: rubric 分档（通常是 1/3/5）
+    """
+    if not text:
+        return None, None, None
+
+    obj = _extract_last_json_obj(text)
+    if obj:
+        reason = obj.get("reason")
+        reason = reason if isinstance(reason, str) else None
+
+        score = obj.get("score")
+        band = obj.get("band")
+
+        # score 优先（允许 int/float/str）
         try:
-            obj = json.loads(m.group(0))
-            s = int(obj.get("score"))
-            if 1 <= s <= 5:
-                reason = obj.get("reason")
-                return s, reason if isinstance(reason, str) else None
+            if score is not None and score != "":
+                score_f = float(score)
+                if score_min <= score_f <= score_max:
+                    band_i = None
+                    try:
+                        if band is not None and band != "":
+                            band_i = int(band)
+                    except Exception:
+                        band_i = None
+                    return score_f, band_i, reason
         except Exception:
             pass
-    # 兜底 regex
-    m2 = re.search(r"[\"']score[\"']\s*:\s*([1-5])", text)
+
+        # 没有 score 就尝试 band
+        try:
+            if band is not None and band != "":
+                band_i = int(band)
+                return None, band_i, reason
+        except Exception:
+            pass
+
+    # regex 兜底：score / band
+    m2 = re.search(r"[\"']score[\"']\s*:\s*([0-9]+(\.[0-9]+)?)", text)
     if m2:
-        return int(m2.group(1)), None
-    return None, None
+        try:
+            score_f = float(m2.group(1))
+            if score_min <= score_f <= score_max:
+                return score_f, None, None
+        except Exception:
+            pass
+    m3 = re.search(r"[\"']band[\"']\s*:\s*([0-9]+)", text)
+    if m3:
+        try:
+            return None, int(m3.group(1)), None
+        except Exception:
+            pass
+
+    return None, None, None
 
 
 def build_judge_prompt(item: Dict[str, Any], answer: str) -> str:
+    # judge_prompt 通常是一个 JSON 字符串，里面可能有：
+    # - command_word
+    # - marks_available（总分）
+    # - rubric（分档描述）
+    judge_spec = _parse_json_maybe(item.get("judge_prompt", ""))
+    marks_available = 5
+    rubric = None
+    command_word = None
+    if isinstance(judge_spec, dict):
+        command_word = judge_spec.get("command_word")
+        marks_available = int(judge_spec.get("marks_available", 5) or 5)
+        rubric = judge_spec.get("rubric")
+
+    def _truncate(s: str, max_chars: int, label: str) -> str:
+        if max_chars <= 0:
+            return s
+        if len(s) <= max_chars:
+            return s
+        head = max(0, max_chars - 200)
+        return (
+            s[:head]
+            + f"\n\n[...已截断 {label}，原始长度 {len(s)} chars，仅保留前 {head} chars...]\n"
+        )
+
+    # rubric 的 key（例如 1/3/5）用于 band，便于 judge 先选档位再给分
+    rubric_text = ""
+    if isinstance(rubric, dict) and rubric:
+        # 保持 key 顺序（若 key 可转 int，则按 int 排序）
+        def _k(x):
+            try:
+                return int(x)
+            except Exception:
+                return 10**9
+        items = sorted(rubric.items(), key=lambda kv: _k(kv[0]))
+        rubric_text = "\n".join([f"- {k}: {v}" for k, v in items])
+    else:
+        rubric_text = str(item.get("judge_prompt", ""))
+
+    cw_line = f"命令词/题型：{command_word}\n" if command_word else ""
+
+    # 为了适配不同模型的上下文长度，这里做一个“字符级”保护性截断（不依赖 tokenizer）。
+    # 上限由 TRUNC_LIMITS 在 main() 中通过 CLI 覆盖。
+    question = _truncate(str(item.get("question", "")), TRUNC_LIMITS["question_chars"], "题目")
+    reference = _truncate(str(item.get("reference", "")), TRUNC_LIMITS["reference_chars"], "参考答案")
+    rubric_text = _truncate(str(rubric_text), TRUNC_LIMITS["rubric_chars"], "rubric")
+    answer = _truncate(str(answer), TRUNC_LIMITS["answer_in_judge_chars"], "模型回答")
+
     return (
         "你是一个严格、公正的评分员。\n"
         "你将收到：题目、参考答案/评分要点、评分标准(rubric)以及“模型回答”。\n"
         "请根据 rubric 对“模型回答”打分，并给出简要理由。\n\n"
         "### 题目\n"
-        f"{item.get('question','')}\n\n"
+        f"{question}\n\n"
         "### 参考答案/评分要点（reference）\n"
-        f"{item.get('reference','')}\n\n"
-        "### 评分标准（rubric，JSON）\n"
-        "```json\n"
-        f"{item.get('judge_prompt','')}\n"
-        "```\n\n"
+        f"{reference}\n\n"
+        "### 评分标准（rubric）\n"
+        f"{cw_line}"
+        f"总分：{marks_available}\n"
+        f"{rubric_text}\n\n"
         "### 模型回答（Response）\n"
         f"{answer}\n\n"
         "### 输出要求\n"
         "- 只输出一个 JSON（不要输出多余文本、不要用 Markdown 代码块）\n"
-        "- score 必须是 1~5 的整数\n\n"
+        f"- score 必须是 0~{marks_available} 的数字（允许小数，但建议整数）\n"
+        "- band（可选）如果 rubric 有档位，请输出你选择的档位（例如 1/3/5）\n\n"
         "输出格式：\n"
-        "{\"score\": 4, \"reason\": \"...\"}\n"
+        f"{{\"score\": 20, \"band\": 5, \"reason\": \"...\"}}\n"
     )
 
 
@@ -129,6 +248,30 @@ def _is_region_block_error(e: Exception) -> bool:
     )
 
 
+# ======== 大模型上下文/输出默认参数（可通过 CLI 覆盖）========
+# 说明：
+# - max_*_tokens 控制输出长度（API 的 max_tokens，属于“生成长度”，不是上下文窗口）
+# - max_*_chars 控制输入 prompt 组成部分的字符上限（粗略限制上下文体量，避免超长导致 400）
+#
+# 你提到的大模型（Qwen3 / Gemini 2.5 Pro 等）上下文可到 100w、有效 10w。
+# 这里把“输入截断上限”调到更接近 10w 级别，默认尽量不截断。
+# 注意：不同 provider/路由可能仍有更小上限；如遇 400/413，请用环境变量或 CLI 下调。
+DEFAULT_MAX_ANSWER_TOKENS = int(os.getenv("OC_MAX_ANSWER_TOKENS", "8192"))
+DEFAULT_MAX_JUDGE_TOKENS = int(os.getenv("OC_MAX_JUDGE_TOKENS", "2048"))
+DEFAULT_MAX_QUESTION_CHARS = int(os.getenv("OC_MAX_QUESTION_CHARS", "200000"))
+DEFAULT_MAX_REFERENCE_CHARS = int(os.getenv("OC_MAX_REFERENCE_CHARS", "300000"))
+DEFAULT_MAX_RUBRIC_CHARS = int(os.getenv("OC_MAX_RUBRIC_CHARS", "120000"))
+DEFAULT_MAX_ANSWER_IN_JUDGE_CHARS = int(os.getenv("OC_MAX_ANSWER_IN_JUDGE_CHARS", "200000"))
+
+# 运行时可变的截断配置（通过 CLI 覆盖；避免在函数内使用 global 声明）
+TRUNC_LIMITS = {
+    "question_chars": DEFAULT_MAX_QUESTION_CHARS,
+    "reference_chars": DEFAULT_MAX_REFERENCE_CHARS,
+    "rubric_chars": DEFAULT_MAX_RUBRIC_CHARS,
+    "answer_in_judge_chars": DEFAULT_MAX_ANSWER_IN_JUDGE_CHARS,
+}
+
+
 async def main():
     ap = argparse.ArgumentParser()
     # 默认文件名只写 basename，避免从子目录运行时拼错路径
@@ -139,7 +282,7 @@ async def main():
     # 默认把 OpenAI 放到后面，避免部分地区被 OpenAI provider 拦截导致整个评测中断
     ap.add_argument(
         "--judge-model",
-        default="openai/gpt-5.2-chat,google/gemini-2.5-pro,z-ai/glm-4.6,deepseek/deepseek-chat,openai/gpt-4o-2024-11-20",
+        default="google/gemini-2.5-pro,z-ai/glm-4.6",
         help="逗号分隔的 judge 模型列表。默认顺序从更可能可用的 provider 到 OpenAI。",
     )
     ap.add_argument(
@@ -155,15 +298,38 @@ async def main():
         help="当 judge-mode=all 时如何得到最终 score：first_ok=取列表里第一个成功的分数；mean=对所有成功 judge 的分数取平均。",
     )
     ap.add_argument("--max-concurrency", type=int, default=3)
-    ap.add_argument("--max-answer-tokens", type=int, default=1024)
-    ap.add_argument("--max-judge-tokens", type=int, default=256)
+    # 生成与裁判输出的默认 token 上限：更贴近大模型评测场景，减少截断导致的“无分数”
+    ap.add_argument("--max-answer-tokens", type=int, default=DEFAULT_MAX_ANSWER_TOKENS)
+    ap.add_argument("--max-judge-tokens", type=int, default=DEFAULT_MAX_JUDGE_TOKENS)
+    # 输入 prompt 的字符级保护上限（不依赖 tokenizer，可粗略控制上下文体量）
+    ap.add_argument("--max-question-chars", type=int, default=DEFAULT_MAX_QUESTION_CHARS)
+    ap.add_argument("--max-reference-chars", type=int, default=DEFAULT_MAX_REFERENCE_CHARS)
+    ap.add_argument("--max-rubric-chars", type=int, default=DEFAULT_MAX_RUBRIC_CHARS)
+    ap.add_argument("--max-answer-in-judge-chars", type=int, default=DEFAULT_MAX_ANSWER_IN_JUDGE_CHARS)
     ap.add_argument("--max-samples", type=int, default=0)
     ap.add_argument(
         "--keep-judge-prompt",
         action="store_true",
         help="把构造后的 judge prompt 写进输出，便于调试（会增大结果文件）。",
     )
+    ap.add_argument(
+        "--judge-repair",
+        action="store_true",
+        default=True,
+        help="当 judge 输出无法解析/为空时，自动发起一次修复追问以拿到合法 JSON（默认开启）。",
+    )
+    ap.add_argument(
+        "--no-judge-repair",
+        action="store_false",
+        dest="judge_repair",
+        help="关闭 judge repair。",
+    )
     args = ap.parse_args()
+    # 将 CLI 覆盖写回截断配置，供 build_judge_prompt() 使用
+    TRUNC_LIMITS["question_chars"] = args.max_question_chars
+    TRUNC_LIMITS["reference_chars"] = args.max_reference_chars
+    TRUNC_LIMITS["rubric_chars"] = args.max_rubric_chars
+    TRUNC_LIMITS["answer_in_judge_chars"] = args.max_answer_in_judge_chars
 
     if not API_KEY:
         raise SystemExit(
@@ -222,6 +388,22 @@ async def main():
 
         judge_prompt = build_judge_prompt(item, answer)
         judge_attempts: List[Dict[str, Any]] = []
+        judge_spec = _parse_json_maybe(item.get("judge_prompt", ""))
+        marks_available = 5
+        rubric_keys: List[int] = []
+        if isinstance(judge_spec, dict):
+            try:
+                marks_available = int(judge_spec.get("marks_available", 5) or 5)
+            except Exception:
+                marks_available = 5
+            rubric = judge_spec.get("rubric")
+            if isinstance(rubric, dict):
+                for k in rubric.keys():
+                    try:
+                        rubric_keys.append(int(k))
+                    except Exception:
+                        pass
+        band_max = max(rubric_keys) if rubric_keys else 5
 
         async def _judge_with_model(jm: str) -> Dict[str, Any]:
             jt0 = time.time()
@@ -236,12 +418,54 @@ async def main():
                         )
                     )
                 raw = (j.choices[0].message.content or "").strip()
-                s, r = extract_score_and_reason(raw)
+                s, band, reason = extract_score_and_reason(
+                    raw,
+                    score_min=0,
+                    score_max=marks_available,
+                )
+
+                # 如果只给了 band，则线性映射到总分（保证通用性）
+                if s is None and band is not None and band_max > 0:
+                    s = round((band / band_max) * marks_available, 4)
+
+                # repair：输出为空/被截断/解析失败时，追问一次只输出 JSON
+                if args.judge_repair and (raw.strip() == "" or (s is None and band is None)):
+                    repair_prompt = (
+                        "你刚才的输出无法被解析成 JSON 评分结果。\n"
+                        "请严格只输出一个 JSON（不要 Markdown 代码块、不要多余文字）：\n"
+                        f"{{\"score\": 0~{marks_available} 的数字, \"band\": 可选(若 rubric 有档位则输出档位), \"reason\": \"...\"}}\n\n"
+                        "请基于以下 rubric 与回答重新给分：\n\n"
+                        f"{judge_prompt}\n\n"
+                        "你刚才的原始输出如下（供你参考）：\n"
+                        f"{raw[:800]}\n"
+                    )
+                    async with sem:
+                        j2 = await _with_retry(
+                            lambda: client.chat.completions.create(
+                                model=jm,
+                                messages=[{"role": "user", "content": repair_prompt}],
+                                temperature=0.0,
+                                max_tokens=args.max_judge_tokens,
+                            )
+                        )
+                    raw2 = (j2.choices[0].message.content or "").strip()
+                    s2, band2, reason2 = extract_score_and_reason(
+                        raw2,
+                        score_min=0,
+                        score_max=marks_available,
+                    )
+                    if s2 is None and band2 is not None and band_max > 0:
+                        s2 = round((band2 / band_max) * marks_available, 4)
+                    if s2 is not None or band2 is not None:
+                        raw = raw2
+                        s, band, reason = s2, band2, reason2
+
                 return {
                     "model": jm,
                     "ok": s is not None,
                     "score": s,
-                    "reason": r,
+                    "band": band,
+                    "reason": reason,
                     "judge_raw": raw,
                     "latency_sec": round(time.time() - jt0, 3),
                 }
@@ -272,7 +496,7 @@ async def main():
             if not any(a.get("ok") for a in judge_attempts):
                 raise last_err or RuntimeError("all judge models failed")
 
-        ok_scores = [a["score"] for a in judge_attempts if a.get("ok") and isinstance(a.get("score"), int)]
+        ok_scores = [a["score"] for a in judge_attempts if a.get("ok") and isinstance(a.get("score"), (int, float))]
         used_judge_model = next((a["model"] for a in judge_attempts if a.get("ok")), None)
         used_judge_raw = next((a.get("judge_raw") for a in judge_attempts if a.get("ok")), "")
         used_reason = next((a.get("reason") for a in judge_attempts if a.get("ok")), None)
@@ -287,12 +511,14 @@ async def main():
             "capability": item.get("capability", "unknown"),
             "candidate_model": args.candidate_model,
             "judge_model": used_judge_model,
+            "marks_available": marks_available,
             "question": item.get("question", ""),
             "answer": answer,
             "judge_raw": used_judge_raw,
             "judge_reason": used_reason,
             "judge_attempts": judge_attempts,
             "score": score,
+            "score_norm": (score / marks_available) if isinstance(score, (int, float)) and marks_available else None,
             "latency_sec": round(time.time() - t0, 3),
             **({"judge_prompt_built": judge_prompt} if args.keep_judge_prompt else {}),
         }
@@ -308,17 +534,24 @@ async def main():
             f.flush()
 
     # 汇总
-    scored = [r["score"] for r in results if isinstance(r.get("score"), int)]
+    scored = [r["score"] for r in results if isinstance(r.get("score"), (int, float))]
+    scored_norm = [r["score_norm"] for r in results if isinstance(r.get("score_norm"), (int, float))]
     by_cap: Dict[str, List[int]] = {}
+    by_cap_norm: Dict[str, List[float]] = {}
     for r in results:
         s = r.get("score")
-        if isinstance(s, int):
-            by_cap.setdefault(r.get("capability", "unknown"), []).append(s)
+        if isinstance(s, (int, float)):
+            by_cap.setdefault(r.get("capability", "unknown"), []).append(float(s))
+        sn = r.get("score_norm")
+        if isinstance(sn, (int, float)):
+            by_cap_norm.setdefault(r.get("capability", "unknown"), []).append(float(sn))
     summary = {
         "n_total": len(results),
         "n_scored": len(scored),
-        "avg_score_1to5": (sum(scored) / len(scored) if scored else None),
+        "avg_score": (sum(scored) / len(scored) if scored else None),
+        "avg_score_norm": (sum(scored_norm) / len(scored_norm) if scored_norm else None),
         "avg_by_capability": {k: sum(v) / len(v) for k, v in by_cap.items()},
+        "avg_by_capability_norm": {k: sum(v) / len(v) for k, v in by_cap_norm.items()},
     }
     summary_path = output_path + ".summary.json"
     with open(summary_path, "w", encoding="utf-8") as f:
