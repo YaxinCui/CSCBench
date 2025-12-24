@@ -1,0 +1,24 @@
+{
+  "subject": "X_CIPS_L3M4_SingleQA",
+  "file": "/home/windows/CSCBench/EvaluateLLMJsonlData/X轴-职业资格考试/CIPS/level3/X_CIPS_L3M4_SingleQA.jsonl",
+  "model": "glm",
+  "exit_code": 0,
+  "elapsed_s": 39.431,
+  "overall_acc": 0.6667000000000001,
+  "overall_total": 15,
+  "log_stdout": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/cips_singleqa_eval_20251224_174801/logs/glm/level3__X_CIPS_L3M4_SingleQA.jsonl.stdout.txt",
+  "log_stderr": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/cips_singleqa_eval_20251224_174801/logs/glm/level3__X_CIPS_L3M4_SingleQA.jsonl.stderr.txt",
+  "record_json": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/cips_singleqa_eval_20251224_174801/records/glm/level3__X_CIPS_L3M4_SingleQA.jsonl.record.json",
+  "cmd": [
+    "python3",
+    "/home/windows/CSCBench/EvaluateLLMJsonlData/ceval.py",
+    "--input",
+    "/home/windows/CSCBench/EvaluateLLMJsonlData/X轴-职业资格考试/CIPS/level3/X_CIPS_L3M4_SingleQA.jsonl",
+    "--model",
+    "glm",
+    "--prompt-lang",
+    "auto"
+  ],
+  "prompt_lang": "auto",
+  "created_at": "2025-12-24T17:57:14"
+}

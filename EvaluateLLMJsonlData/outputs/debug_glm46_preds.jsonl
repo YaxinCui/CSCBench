@@ -1,0 +1,16 @@
+{"id": "L3M1-Q1", "subject": "unknown", "true_answer": "A", "predicted_answer": null, "is_correct": false, "model_output": ""}
+{"id": "L3M1-Q2", "subject": "unknown", "true_answer": "A", "predicted_answer": null, "is_correct": false, "model_output": ""}
+{"id": "L3M1-Q5", "subject": "unknown", "true_answer": "A", "predicted_answer": "A", "is_correct": true, "model_output": "A"}
+{"id": "L3M1-Q6", "subject": "unknown", "true_answer": "B", "predicted_answer": null, "is_correct": false, "model_output": ""}
+{"id": "L3M1-Q8", "subject": "unknown", "true_answer": "A", "predicted_answer": "A", "is_correct": true, "model_output": "A"}
+{"id": "L3M1-Q9", "subject": "unknown", "true_answer": "D", "predicted_answer": null, "is_correct": false, "model_output": ""}
+{"id": "L3M1-Q10", "subject": "unknown", "true_answer": "A", "predicted_answer": "A", "is_correct": true, "model_output": "A"}
+{"id": "L3M1-Q11", "subject": "unknown", "true_answer": "C", "predicted_answer": "C", "is_correct": true, "model_output": "C"}
+{"id": "L3M1-Q12", "subject": "unknown", "true_answer": "A", "predicted_answer": "A", "is_correct": true, "model_output": "A"}
+{"id": "L3M1-Q13", "subject": "unknown", "true_answer": "D", "predicted_answer": null, "is_correct": false, "model_output": ""}
+{"id": "L3M1-Q15", "subject": "unknown", "true_answer": "A", "predicted_answer": null, "is_correct": false, "model_output": ""}
+{"id": "L3M1-Q16", "subject": "unknown", "true_answer": "C", "predicted_answer": "C", "is_correct": true, "model_output": "C"}
+{"id": "L3M1-Q17", "subject": "unknown", "true_answer": "C", "predicted_answer": "C", "is_correct": true, "model_output": "C"}
+{"id": "L3M1-Q18", "subject": "unknown", "true_answer": "C", "predicted_answer": "C", "is_correct": true, "model_output": "C"}
+{"id": "L3M1-Q19", "subject": "unknown", "true_answer": "C", "predicted_answer": "C", "is_correct": true, "model_output": "C"}
+{"id": "L3M1-Q20", "subject": "unknown", "true_answer": "B", "predicted_answer": "B", "is_correct": true, "model_output": "B"}

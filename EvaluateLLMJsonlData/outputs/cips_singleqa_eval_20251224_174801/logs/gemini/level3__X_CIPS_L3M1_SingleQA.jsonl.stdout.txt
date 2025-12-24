@@ -1,0 +1,9 @@
+开始评测：input=/home/windows/CSCBench/EvaluateLLMJsonlData/X轴-职业资格考试/CIPS/level3/X_CIPS_L3M1_SingleQA.jsonl model_id=google/gemini-2.5-pro 共 16 条题目...
+
+========================================
+Subject (主题)         | Accuracy (准确率) | Total (总数)
+----------------------------------------
+unknown              |     37.50% | 16   
+----------------------------------------
+Overall (总计)         |     37.50% | 16   
+========================================
