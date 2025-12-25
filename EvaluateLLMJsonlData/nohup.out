@@ -1,0 +1,140 @@
+CIPS Root: /home/windows/CSCBench/EvaluateLLMJsonlData/X轴-职业资格考试/CIPS
+ceval.py : /home/windows/CSCBench/EvaluateLLMJsonlData/ceval.py
+Models  : ['qwen', 'gemini', 'glm', 'deepseek']
+Files   : 26
+OutDir  : /home/windows/CSCBench/EvaluateLLMJsonlData/outputs/cips_singleqa_eval_20251224_180622
+Runs    : 5 (per file+model)
+Prompt  : auto
+[qwen] X_CIPS_L3M1_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=16 time_mean=16.801s
+[gemini] X_CIPS_L3M1_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.425 total=16 time_mean=50.878s
+[glm] X_CIPS_L3M1_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.175 total=16 time_mean=51.97s
+[deepseek] X_CIPS_L3M1_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=16 time_mean=23.695s
+
+[qwen] X_CIPS_L3M2_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.9375 total=16 time_mean=18.94s
+[gemini] X_CIPS_L3M2_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.4625 total=16 time_mean=50.046s
+[glm] X_CIPS_L3M2_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.0125 total=16 time_mean=37.693s
+[deepseek] X_CIPS_L3M2_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.95 total=16 time_mean=23.555s
+
+[qwen] X_CIPS_L3M3_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.9375 total=16 time_mean=18.082s
+[gemini] X_CIPS_L3M3_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.75 total=16 time_mean=50.754s
+[glm] X_CIPS_L3M3_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.0 total=16 time_mean=40.19s
+[deepseek] X_CIPS_L3M3_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.975 total=16 time_mean=25.522s
+
+[qwen] X_CIPS_L3M4_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.9333 total=15 time_mean=20.267s
+[gemini] X_CIPS_L3M4_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.6133400000000001 total=15 time_mean=46.686s
+[glm] X_CIPS_L3M4_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.01334 total=15 time_mean=43.001s
+[deepseek] X_CIPS_L3M4_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.9333 total=15 time_mean=23.655s
+
+[qwen] X_CIPS_L3M5_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.9473999999999998 total=19 time_mean=20.235s
+[gemini] X_CIPS_L3M5_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.80002 total=19 time_mean=60.417s
+[glm] X_CIPS_L3M5_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.36842 total=19 time_mean=45.607s
+[deepseek] X_CIPS_L3M5_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.96844 total=19 time_mean=31.233s
+
+[qwen] X_CIPS_L3M6_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.95296 total=17 time_mean=16.539s
+[gemini] X_CIPS_L3M6_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.7647 total=17 time_mean=52.123s
+[glm] X_CIPS_L3M6_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.44706 total=17 time_mean=42.525s
+[deepseek] X_CIPS_L3M6_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=17 time_mean=25.209s
+
+[qwen] X_CIPS_L4M2_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.9231 total=13 time_mean=14.261s
+[gemini] X_CIPS_L4M2_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.5384800000000001 total=13 time_mean=43.239s
+[glm] X_CIPS_L4M2_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.30768 total=13 time_mean=37.71s
+[deepseek] X_CIPS_L4M2_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.8 total=13 time_mean=22.646s
+
+[qwen] X_CIPS_L4M3_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=13 time_mean=13.544s
+[gemini] X_CIPS_L4M3_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.73846 total=13 time_mean=41.545s
+[glm] X_CIPS_L4M3_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.5846199999999999 total=13 time_mean=27.775s
+[deepseek] X_CIPS_L4M3_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=13 time_mean=19.702s
+
+[qwen] X_CIPS_L4M4_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.8462 total=13 time_mean=13.685s
+[gemini] X_CIPS_L4M4_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.67692 total=13 time_mean=42.042s
+[glm] X_CIPS_L4M4_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.4 total=13 time_mean=32.375s
+[deepseek] X_CIPS_L4M4_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.8308 total=13 time_mean=22.405s
+
+[qwen] X_CIPS_L4M5_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=13 time_mean=14.826s
+[gemini] X_CIPS_L4M5_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.73844 total=13 time_mean=40.929s
+[glm] X_CIPS_L4M5_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.36922 total=13 time_mean=39.671s
+[deepseek] X_CIPS_L4M5_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.9692399999999999 total=13 time_mean=22.691s
+
+[qwen] X_CIPS_L4M6_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.9846199999999999 total=13 time_mean=13.958s
+[gemini] X_CIPS_L4M6_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.6307799999999999 total=13 time_mean=41.815s
+[glm] X_CIPS_L4M6_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.21539999999999998 total=13 time_mean=42.615s
+[deepseek] X_CIPS_L4M6_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.9692399999999999 total=13 time_mean=22.257s
+
+[qwen] X_CIPS_L4M7_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.9231 total=13 time_mean=13.314s
+[gemini] X_CIPS_L4M7_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.70768 total=13 time_mean=42.396s
+[glm] X_CIPS_L4M7_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.4154 total=13 time_mean=32.202s
+[deepseek] X_CIPS_L4M7_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.8923400000000001 total=13 time_mean=21.387s
+
+[qwen] X_CIPS_L5M10_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=10 time_mean=12.306s
+[gemini] X_CIPS_L5M10_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.78 total=10 time_mean=33.977s
+[glm] X_CIPS_L5M10_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.5399999999999999 total=10 time_mean=32.464s
+[deepseek] X_CIPS_L5M10_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.9800000000000001 total=10 time_mean=16.789s
+
+[qwen] X_CIPS_L5M15_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=9 time_mean=11.226s
+[gemini] X_CIPS_L5M15_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.8888999999999999 total=9 time_mean=30.698s
+[glm] X_CIPS_L5M15_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.5111 total=9 time_mean=26.7s
+[deepseek] X_CIPS_L5M15_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=9 time_mean=14.109s
+
+[qwen] X_CIPS_L5M2_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=9 time_mean=10.781s
+[gemini] X_CIPS_L5M2_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.91112 total=9 time_mean=30.842s
+[glm] X_CIPS_L5M2_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.4444199999999999 total=9 time_mean=28.901s
+[deepseek] X_CIPS_L5M2_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.9777799999999999 total=9 time_mean=15.722s
+
+[qwen] X_CIPS_L5M3_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.8888999999999999 total=9 time_mean=10.632s
+[gemini] X_CIPS_L5M3_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.95556 total=9 time_mean=29.814s
+[glm] X_CIPS_L5M3_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.39998 total=9 time_mean=25.804s
+[deepseek] X_CIPS_L5M3_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.86668 total=9 time_mean=17.387s
+
+[qwen] X_CIPS_L5M5_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=9 time_mean=12.231s
+[gemini] X_CIPS_L5M5_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.6667000000000001 total=9 time_mean=31.434s
+[glm] X_CIPS_L5M5_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.4666600000000001 total=9 time_mean=22.728s
+[deepseek] X_CIPS_L5M5_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.9777799999999999 total=9 time_mean=16.174s
+
+[qwen] X_CIPS_L5M6_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.825 total=8 time_mean=11.155s
+[gemini] X_CIPS_L5M6_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.825 total=8 time_mean=27.965s
+[glm] X_CIPS_L5M6_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.4 total=8 time_mean=25.433s
+[deepseek] X_CIPS_L5M6_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.825 total=8 time_mean=15.683s
+
+[qwen] X_CIPS_L5M7_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=8 time_mean=8.681s
+[gemini] X_CIPS_L5M7_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.575 total=8 time_mean=27.314s
+[glm] X_CIPS_L5M7_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.525 total=8 time_mean=25.413s
+[deepseek] X_CIPS_L5M7_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=8 time_mean=14.171s
+
+[qwen] X_CIPS_L5M8_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.8888999999999999 total=9 time_mean=11.203s
+[gemini] X_CIPS_L5M8_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.7778 total=9 time_mean=33.04s
+[glm] X_CIPS_L5M8_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.31107999999999997 total=9 time_mean=21.275s
+[deepseek] X_CIPS_L5M8_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=9 time_mean=17.177s
+
+[qwen] X_CIPS_L5M9_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.8888999999999999 total=9 time_mean=14.582s
+[gemini] X_CIPS_L5M9_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.75558 total=9 time_mean=31.409s
+[glm] X_CIPS_L5M9_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.62222 total=9 time_mean=18.128s
+[deepseek] X_CIPS_L5M9_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=9 time_mean=17.875s
+
+[qwen] X_CIPS_L6M10_SingleQA.jsonl runs=5 ok=5/5 acc_mean=1.0 total=10 time_mean=12.643s
+[gemini] X_CIPS_L6M10_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.42000000000000004 total=10 time_mean=33.384s
+[glm] X_CIPS_L6M10_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.54 total=10 time_mean=29.421s
+[deepseek] X_CIPS_L6M10_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.8400000000000001 total=10 time_mean=26.403s
+
+[qwen] X_CIPS_L6M5_SingleQA.jsonl runs=5 ok=0/5 acc_mean=None total=None time_mean=0.467s
+[gemini] X_CIPS_L6M5_SingleQA.jsonl runs=5 ok=0/5 acc_mean=None total=None time_mean=0.44s
+[glm] X_CIPS_L6M5_SingleQA.jsonl runs=5 ok=0/5 acc_mean=None total=None time_mean=0.434s
+[deepseek] X_CIPS_L6M5_SingleQA.jsonl runs=5 ok=0/5 acc_mean=None total=None time_mean=0.432s
+
+[qwen] X_CIPS_L6M7_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.8 total=10 time_mean=12.523s
+[gemini] X_CIPS_L6M7_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.6 total=10 time_mean=35.126s
+[glm] X_CIPS_L6M7_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.48 total=10 time_mean=30.933s
+[deepseek] X_CIPS_L6M7_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.9 total=10 time_mean=19.38s
+
+[qwen] X_CIPS_L6M8_SingleQA.jsonl runs=5 ok=0/5 acc_mean=None total=None time_mean=0.45s
+[gemini] X_CIPS_L6M8_SingleQA.jsonl runs=5 ok=0/5 acc_mean=None total=None time_mean=0.423s
+[glm] X_CIPS_L6M8_SingleQA.jsonl runs=5 ok=0/5 acc_mean=None total=None time_mean=0.424s
+[deepseek] X_CIPS_L6M8_SingleQA.jsonl runs=5 ok=0/5 acc_mean=None total=None time_mean=0.47s
+
+[qwen] X_CIPS_L6M9_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.8888999999999999 total=9 time_mean=14.289s
+[gemini] X_CIPS_L6M9_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.8444600000000001 total=9 time_mean=32.763s
+[glm] X_CIPS_L6M9_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.0 total=9 time_mean=36.27s
+[deepseek] X_CIPS_L6M9_SingleQA.jsonl runs=5 ok=5/5 acc_mean=0.73336 total=9 time_mean=17.149s
+
+完成：/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/cips_singleqa_eval_20251224_180622/summary.csv
+按主题汇总：/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/cips_singleqa_eval_20251224_180622/summary_by_subject.csv
+按模型汇总：/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/cips_singleqa_eval_20251224_180622/summary_by_model.csv

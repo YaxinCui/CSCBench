@@ -4,6 +4,7 @@ import sys
 import time
 import re
 from typing import Optional, TYPE_CHECKING, Any
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from collections import defaultdict
 try:
     from tqdm import tqdm  # type: ignore
@@ -22,7 +23,7 @@ if TYPE_CHECKING:
 #   python3 ceval.py --input xx.jsonl --model-id google/gemini-2.5-pro
 # 其中 jsonl 字段包括：id question a/b/c/d 或 A/B/C/D subject answer
 
-API_KEY = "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"  # 替换为你的 OpenRouter API Key
+API_KEY = "sk-or-v1-REPLACE_ME"  # 替换为你的 OpenRouter API Key（不使用环境变量就直接改这里）
 BASE_URL = "https://openrouter.ai/api/v1"
 
 # 这里给出“常用预设名 -> OpenRouter 模型ID”的映射。
@@ -115,18 +116,15 @@ def build_prompt(question_item: dict, prompt_lang: str) -> str:
 def get_model_answer(
     client: Any,
     model_id: str,
-    question_item: dict,
+    prompt: str,
     temperature: float,
     max_tokens: int,
     retry: int,
     retry_sleep: float,
-    prompt_lang: str,
 ):
     """
     构造 Prompt 并调用 OpenRouter 获取模型回答
     """
-    prompt = build_prompt(question_item=question_item, prompt_lang=prompt_lang)
-
     last_err = None
     cur_max_tokens = max_tokens
     for attempt in range(retry + 1):
@@ -137,7 +135,28 @@ def get_model_answer(
                 temperature=temperature,  # 降低随机性以保证客观题准确性
                 max_tokens=cur_max_tokens,
             )
-            return response.choices[0].message.content.strip()
+            choice0 = response.choices[0]
+            # OpenRouter / OpenAI 兼容：content 可能为 None 或空串（例如 content_filter / refusal / provider 异常）
+            content = getattr(choice0.message, "content", "")  # type: ignore[attr-defined]
+            if content is None:
+                content = ""
+            content = str(content)
+
+            finish_reason = getattr(choice0, "finish_reason", None)
+            refusal = getattr(choice0.message, "refusal", None) if hasattr(choice0, "message") else None
+            stripped = content.strip()
+
+            # 空响应处理：
+            # - 如果是 content_filter / refusal，通常重试无意义（同一 prompt 会继续被拦截）
+            # - 如果是 provider 偶发空 content，则重试通常能恢复
+            if stripped == "":
+                fr = str(finish_reason or "").lower()
+                if refusal or fr in {"content_filter", "safety"}:
+                    return "", finish_reason, refusal
+                if attempt < retry:
+                    time.sleep(retry_sleep)
+                    continue
+            return stripped, finish_reason, refusal
         except Exception as e:
             last_err = e
             # 一些 provider（例如 Azure）对 max_output_tokens 有最小值要求（常见 >=16）。
@@ -153,7 +172,7 @@ def get_model_answer(
                 time.sleep(retry_sleep)
                 continue
             print(f"API 调用失败: {e}")
-            return None
+            return None, None, None
 
 
 _FULLWIDTH_TRANS = str.maketrans(
@@ -247,10 +266,22 @@ def parse_args():
     p.add_argument("--retry", type=int, default=2, help="失败重试次数")
     p.add_argument("--retry-sleep", type=float, default=1.5, help="重试间隔秒数")
     p.add_argument(
+        "--concurrency",
+        type=int,
+        default=1,
+        help="并发请求数（默认1=串行）。提高可显著加速，但可能触发限流/排队，建议从 4~10 逐步调。",
+    )
+    p.add_argument(
         "--prompt-lang",
         choices=["auto", "zh", "en"],
         default="auto",
         help="Prompt 语言：auto=按题干/选项自动判断，zh=中文，en=英文",
+    )
+    p.add_argument(
+        "--empty-policy",
+        choices=["ignore", "count_wrong"],
+        default="ignore",
+        help="空响应处理：ignore=不计入分母（默认，跑5次取均值时也等价于忽略空结果）；count_wrong=按错误计入分母",
     )
     p.add_argument("--pred-out", default=None, help="可选：逐题预测输出 JSONL（便于排查 0 分原因）")
     return p.parse_args()
@@ -258,9 +289,9 @@ def parse_args():
 
 def evaluate(args):
     results = defaultdict(lambda: {"correct": 0, "total": 0})
+    empties = defaultdict(int)  # 每个 subject 的空响应计数
     
     model_id = args.model_id or MODEL_PRESETS[args.model]
-    client = build_client(args.base_url, args.api_key)
 
     # 先扫一遍计数，方便 tqdm 显示总数（不占太多资源）
     total = 0
@@ -269,48 +300,109 @@ def evaluate(args):
 
     print(f"开始评测：input={args.input} model_id={model_id} 共 {total} 条题目...")
 
+    if args.concurrency < 1:
+        raise ValueError("--concurrency 必须为正整数")
+
     pred_f = open(args.pred_out, "w", encoding="utf-8") if args.pred_out else None
     try:
-        for item in tqdm(iter_jsonl(args.input), total=total):
-            # 获取主题，默认为 'unknown'
+        # 读入全部题目，便于并发执行并在 pred_out 中保持稳定顺序
+        items = list(iter_jsonl(args.input))
+
+        def _eval_one(idx: int, item: dict):
             subject = item.get("subject", "unknown")
             true_answer = normalize_true_answer(item.get("answer"))
-            
-            # 模型预测
-            model_output = get_model_answer(
+            prompt = build_prompt(question_item=item, prompt_lang=args.prompt_lang)
+            # 每个 worker 单独建 client，避免线程安全/连接池问题
+            client = build_client(args.base_url, args.api_key)
+            model_output, finish_reason, refusal = get_model_answer(
                 client=client,
                 model_id=model_id,
-                question_item=item,
+                prompt=prompt,
                 temperature=args.temperature,
                 max_tokens=args.max_tokens,
                 retry=args.retry,
                 retry_sleep=args.retry_sleep,
-                prompt_lang=args.prompt_lang,
             )
-            
             predicted_answer = extract_choice_letter(model_output)
-            
-            # 统计结果
-            results[subject]["total"] += 1
-            is_correct = predicted_answer == true_answer
-            if is_correct:
-                results[subject]["correct"] += 1
+            is_empty_output = (model_output is not None) and (str(model_output).strip() == "")
 
-            if pred_f:
-                pred_f.write(
-                    json.dumps(
-                        {
-                            "id": item.get("id"),
-                            "subject": subject,
-                            "true_answer": true_answer,
-                            "predicted_answer": predicted_answer,
-                            "is_correct": is_correct,
-                            "model_output": model_output,
-                        },
-                        ensure_ascii=False,
-                    )
-                    + "\n"
-                )
+            if is_empty_output:
+                if args.empty_policy == "ignore":
+                    is_scored = False
+                    is_correct = None
+                else:
+                    is_scored = True
+                    is_correct = False
+            else:
+                is_scored = True
+                is_correct = predicted_answer == true_answer
+
+            rec = {
+                "meta": {
+                    "input_file": args.input,
+                    "model_preset": args.model,
+                    "model_id": model_id,
+                    "base_url": args.base_url,
+                    "temperature": args.temperature,
+                    "max_tokens": args.max_tokens,
+                    "prompt_lang": args.prompt_lang,
+                    "empty_policy": args.empty_policy,
+                    "concurrency": args.concurrency,
+                },
+                "input": {
+                    "id": item.get("id"),
+                    "subject": subject,
+                    "question": item.get("question"),
+                    "A": item.get("A") if "A" in item else item.get("a"),
+                    "B": item.get("B") if "B" in item else item.get("b"),
+                    "C": item.get("C") if "C" in item else item.get("c"),
+                    "D": item.get("D") if "D" in item else item.get("d"),
+                    "answer": item.get("answer"),
+                },
+                "prompt": prompt,
+                "id": item.get("id"),
+                "subject": subject,
+                "true_answer": true_answer,
+                "predicted_answer": predicted_answer,
+                "is_correct": is_correct,
+                "model_output": model_output,
+                "finish_reason": finish_reason,
+                "refusal": refusal,
+                "is_empty_output": is_empty_output,
+                "is_scored": is_scored,
+            }
+            return idx, subject, is_scored, is_correct, is_empty_output, rec
+
+        out_records: list[Optional[dict]] = [None] * len(items)
+        if args.concurrency == 1:
+            for idx, item in tqdm(list(enumerate(items)), total=len(items)):
+                i, subject, is_scored, is_correct, is_empty_output, rec = _eval_one(idx, item)
+                out_records[i] = rec
+                if is_empty_output:
+                    empties[subject] += 1
+                if is_scored:
+                    results[subject]["total"] += 1
+                    if is_correct is True:
+                        results[subject]["correct"] += 1
+        else:
+            with ThreadPoolExecutor(max_workers=args.concurrency) as ex:
+                futs = [ex.submit(_eval_one, idx, item) for idx, item in enumerate(items)]
+                for fut in tqdm(as_completed(futs), total=len(futs)):
+                    i, subject, is_scored, is_correct, is_empty_output, rec = fut.result()
+                    out_records[i] = rec
+                    if is_empty_output:
+                        empties[subject] += 1
+                    if is_scored:
+                        results[subject]["total"] += 1
+                        if is_correct is True:
+                            results[subject]["correct"] += 1
+
+        if pred_f:
+            for rec in out_records:
+                # rec 不应为 None；为稳妥起见做一下保护
+                if rec is None:
+                    continue
+                pred_f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     finally:
         if pred_f:
             pred_f.close()
@@ -329,10 +421,19 @@ def evaluate(args):
         grand_total += stats["total"]
         grand_correct += stats["correct"]
 
-    overall_acc = grand_correct / grand_total if grand_total > 0 else 0
+    # 如果 empty_policy=ignore 且整轮全部为空响应，会导致 grand_total==0。
+    # 这种情况不应该输出 0.00%（会污染“跑5次取平均”），这里输出 N/A，使上层 runner 解析不到 overall_acc 从而自动忽略。
+    overall_acc = (grand_correct / grand_total) if grand_total > 0 else None
+    overall_empty = sum(empties.values())
     print("-" * 40)
-    print(f"{'Overall (总计)':<20} | {overall_acc:>10.2%} | {grand_total:<5}")
+    if overall_acc is None:
+        print(f"{'Overall (总计)':<20} | {'N/A':>10} | {grand_total:<5}")
+    else:
+        print(f"{'Overall (总计)':<20} | {overall_acc:>10.2%} | {grand_total:<5}")
     print("="*40)
+    attempted = total  # 输入题目总数（包含空响应/被忽略的样例）
+    if attempted > 0:
+        print(f"Empty outputs（空响应）: {overall_empty}/{attempted} = {overall_empty/attempted:.2%}  (empty_policy={args.empty_policy})")
 
 if __name__ == "__main__":
     args = parse_args()

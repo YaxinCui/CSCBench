@@ -1,9 +1,0 @@
-开始评测：input=/home/windows/CSCBench/EvaluateLLMJsonlData/X轴-职业资格考试/CIPS/level3/X_CIPS_L3M2_SingleQA.jsonl model_id=deepseek/deepseek-chat 共 16 条题目...
-
-========================================
-Subject (主题)         | Accuracy (准确率) | Total (总数)
-----------------------------------------
-unknown              |    100.00% | 16   
-----------------------------------------
-Overall (总计)         |    100.00% | 16   
-========================================

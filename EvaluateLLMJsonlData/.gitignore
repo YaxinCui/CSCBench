@@ -1,0 +1,4 @@
+# 本地密钥池文件（不要提交真实 key）
+api_key_pool.txt
+api_key_pool.example.txt
+

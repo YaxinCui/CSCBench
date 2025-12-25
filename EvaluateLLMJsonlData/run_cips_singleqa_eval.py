@@ -8,10 +8,44 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 
 # 默认不再评测 gpt5（如需评测可通过 --models 手动指定）
 DEFAULT_MODELS = ["qwen", "gemini", "glm", "deepseek"]
+
+def _parse_api_keys(s: str) -> list[str]:
+    if not s:
+        return []
+    return [x.strip() for x in s.split(",") if x.strip()]
+
+def _load_api_keys_file(path: str) -> list[str]:
+    if not path:
+        return []
+    p = Path(path).expanduser().resolve()
+    if not p.exists():
+        raise SystemExit(f"--api-key-file 不存在：{p}")
+    keys: list[str] = []
+    for line in p.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        keys.append(line)
+    return keys
+
+
+def _pick_api_key(keys: list[str], idx: int) -> str | None:
+    if not keys:
+        return None
+    return keys[idx % len(keys)]
+
+
+def _redact_cmd(cmd: list[str]) -> list[str]:
+    out = list(cmd)
+    for i in range(len(out) - 1):
+        if out[i] == "--api-key":
+            out[i + 1] = "***REDACTED***"
+    return out
 
 
 def find_singleqa_jsonl(cips_root: Path) -> list[Path]:
@@ -40,7 +74,15 @@ def subject_from_filename(input_jsonl: Path) -> str:
     return input_jsonl.stem
 
 
-def run_one(ceval_py: Path, input_jsonl: Path, model: str, prompt_lang: str):
+def run_one(
+    ceval_py: Path,
+    input_jsonl: Path,
+    model: str,
+    prompt_lang: str,
+    pred_out: Path | None = None,
+    api_key: str | None = None,
+    ceval_concurrency: int = 1,
+):
     cmd = [
         sys.executable,
         str(ceval_py),
@@ -51,6 +93,24 @@ def run_one(ceval_py: Path, input_jsonl: Path, model: str, prompt_lang: str):
         "--prompt-lang",
         prompt_lang,
     ]
+    if ceval_concurrency and int(ceval_concurrency) != 1:
+        cmd += ["--concurrency", str(int(ceval_concurrency))]
+    # 大模型输入窗口达到百万级，输出 token 限制也应设置足够大
+    # 虽然选择题只需 A/B/C/D，但大模型可能生成思考过程或解释
+    # 参考：DeepSeek-V3 最大输出 8K，其他主流模型通常支持 4K-8K 输出
+    model_max_tokens = {
+        "gemini": "8192",      # Gemini 2.5 Pro（输入窗口200万，输出设置8K）
+        "qwen": "8192",        # Qwen 2.5 72B（输入窗口大，输出设置8K）
+        "gpt5": "8192",        # GPT-5（输入窗口大，输出设置8K）
+        "glm": "8192",         # GLM-4.6（输入窗口大，输出设置8K）
+        "deepseek": "8192",    # DeepSeek Chat（输入窗口64K+，输出设置8K）
+    }
+    if model in model_max_tokens:
+        cmd += ["--max-tokens", model_max_tokens[model]]
+    if api_key:
+        cmd += ["--api-key", api_key]
+    if pred_out is not None:
+        cmd += ["--pred-out", str(pred_out)]
     t0 = time.time()
     p = subprocess.run(cmd, capture_output=True, text=True)
     elapsed = time.time() - t0
@@ -97,6 +157,23 @@ def parse_args():
     p.add_argument("--out-dir", default=str(default_out_dir), help="输出目录（保存日志与汇总）")
     p.add_argument("--max-files", type=int, default=0, help="最多处理多少个文件（0=不限制）")
     p.add_argument("--n-runs", type=int, default=5, help="每个 (文件,模型) 重复评测次数（默认 5，取均值）")
+    p.add_argument("--parallel", type=int, default=1, help="并行子进程数（同时跑多少个 run）。默认1=串行。")
+    p.add_argument(
+        "--ceval-concurrency",
+        type=int,
+        default=1,
+        help="透传给 ceval.py 的 --concurrency（单个 jsonl 内并发请求数）。默认1，建议先只开 --parallel。",
+    )
+    p.add_argument(
+        "--api-keys",
+        default="",
+        help="可选：逗号分隔多个 OpenRouter API Key。若提供，会在每次 run 间轮询使用不同 key（加速且降低单 key 限流）。",
+    )
+    p.add_argument(
+        "--api-key-file",
+        default="",
+        help="可选：API Key 池文件路径（每行一个 key，# 开头为注释）。会与 --api-keys 合并使用。",
+    )
     p.add_argument("--dry-run", action="store_true", help="只打印将要执行的任务，不真正跑")
     return p.parse_args()
 
@@ -111,6 +188,15 @@ def main():
     n_runs = int(args.n_runs)
     if n_runs <= 0:
         raise SystemExit("--n-runs 必须为正整数")
+    parallel = int(args.parallel)
+    if parallel <= 0:
+        raise SystemExit("--parallel 必须为正整数")
+    ceval_concurrency = int(args.ceval_concurrency)
+    if ceval_concurrency <= 0:
+        raise SystemExit("--ceval-concurrency 必须为正整数")
+    api_keys = _load_api_keys_file(args.api_key_file) + _parse_api_keys(args.api_keys)
+    if (args.api_key_file or args.api_keys) and not api_keys:
+        raise SystemExit("--api-keys/--api-key-file 未解析到任何 key")
 
     files = find_singleqa_jsonl(cips_root)
     if args.max_files and args.max_files > 0:
@@ -123,6 +209,8 @@ def main():
     print(f"OutDir  : {out_dir}")
     print(f"Runs    : {n_runs} (per file+model)")
     print(f"Prompt  : {prompt_lang}")
+    print(f"APIKeys : {len(api_keys)} (轮询使用，已脱敏)")
+    print(f"Parallel: {parallel}  ceval.concurrency: {ceval_concurrency}")
 
     if args.dry_run:
         for f in files:
@@ -135,6 +223,8 @@ def main():
     logs_dir.mkdir(parents=True, exist_ok=True)
     records_dir = out_dir / "records"
     records_dir.mkdir(parents=True, exist_ok=True)
+    preds_dir = out_dir / "preds"
+    preds_dir.mkdir(parents=True, exist_ok=True)
 
     # 均值汇总（每个文件+模型一行）
     summary_csv = out_dir / "summary.csv"
@@ -191,6 +281,7 @@ def main():
                 "elapsed_s",
                 "overall_acc",
                 "overall_total",
+                "pred_out",
                 "log_stdout",
                 "log_stderr",
                 "record_json",
@@ -198,65 +289,98 @@ def main():
         )
         w_runs.writeheader()
 
+        global_task_idx = 0
+        # 并行调度：每个 (file, model, run_idx) 是一个独立任务
+        tasks = []
+        global_task_idx = 0
         for fp in files:
+            subject = subject_from_filename(fp)
+            safe_rel = str(fp.relative_to(cips_root)).replace(os.sep, "__")
+            base = f"{safe_rel}"
             for model in models:
+                for run_idx in range(n_runs):
+                    api_key = _pick_api_key(api_keys, idx=global_task_idx)
+                    global_task_idx += 1
+                    tasks.append((fp, subject, base, model, run_idx, api_key))
+
+        # 先建好目录，避免并发创建时的竞态
+        for model in models:
+            (logs_dir / model).mkdir(parents=True, exist_ok=True)
+            (records_dir / model).mkdir(parents=True, exist_ok=True)
+            (preds_dir / model).mkdir(parents=True, exist_ok=True)
+
+        # 收集每次 run 的结果，最后按 (subject, model) 汇总均值
+        runs_by_key: dict[tuple[str, str], list[dict]] = {}
+
+        def _work(task):
+            fp, subject, base, model, run_idx, api_key = task
+            pred_out = preds_dir / model / f"{base}.run{run_idx}.pred.jsonl"
+            r = run_one(
+                ceval_py=ceval_py,
+                input_jsonl=fp,
+                model=model,
+                prompt_lang=prompt_lang,
+                pred_out=pred_out,
+                api_key=api_key,
+                ceval_concurrency=ceval_concurrency,
+            )
+            out_model_dir = logs_dir / model
+            log_stdout = out_model_dir / f"{base}.run{run_idx}.stdout.txt"
+            log_stderr = out_model_dir / f"{base}.run{run_idx}.stderr.txt"
+            log_stdout.write_text(r["stdout"], encoding="utf-8")
+            log_stderr.write_text(r["stderr"], encoding="utf-8")
+
+            record_model_dir = records_dir / model
+            record_json = record_model_dir / f"{base}.run{run_idx}.record.json"
+            row_run = {
+                "subject": subject,
+                "file": str(fp),
+                "model": model,
+                "prompt_lang": prompt_lang,
+                "run_idx": run_idx,
+                "exit_code": r["exit_code"],
+                "elapsed_s": round(r["elapsed_s"], 3),
+                "overall_acc": r["overall_acc"],
+                "overall_total": r["overall_total"],
+                "pred_out": str(pred_out),
+                "log_stdout": str(log_stdout),
+                "log_stderr": str(log_stderr),
+                "record_json": str(record_json),
+            }
+            record_payload = {
+                **row_run,
+                "cmd": _redact_cmd(r["cmd"]),
+                "created_at": datetime.now().isoformat(timespec="seconds"),
+            }
+            record_json.write_text(json.dumps(record_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            return row_run
+
+        with ThreadPoolExecutor(max_workers=parallel) as ex:
+            futs = [ex.submit(_work, t) for t in tasks]
+            for fut in as_completed(futs):
+                row_run = fut.result()
+                w_runs.writerow(row_run)
+                fjsonl_runs.write(json.dumps(row_run, ensure_ascii=False) + "\n")
+                k = (row_run["subject"], row_run["model"])
+                runs_by_key.setdefault(k, []).append(row_run)
+
+        # 汇总均值（每个 subject+model 一行）
+        for fp in files:
+            subject = subject_from_filename(fp)
+            for model in models:
+                run_rows = sorted(runs_by_key.get((subject, model), []), key=lambda x: x["run_idx"])
+                acc_list = [float(r["overall_acc"]) for r in run_rows if r["overall_acc"] is not None]
+                elapsed_list = [float(r["elapsed_s"]) for r in run_rows]
+                ok = sum(1 for r in run_rows if r["exit_code"] == 0)
+                overall_total = None
+                for r in run_rows:
+                    if r["overall_total"] is not None:
+                        overall_total = r["overall_total"]
+                        break
+
                 safe_rel = str(fp.relative_to(cips_root)).replace(os.sep, "__")
                 base = f"{safe_rel}"
-                subject = subject_from_filename(fp)
-
-                out_model_dir = logs_dir / model
-                out_model_dir.mkdir(parents=True, exist_ok=True)
                 record_model_dir = records_dir / model
-                record_model_dir.mkdir(parents=True, exist_ok=True)
-
-                run_rows = []
-                acc_list: list[float] = []
-                elapsed_list: list[float] = []
-                ok = 0
-                overall_total = None
-
-                for run_idx in range(n_runs):
-                    r = run_one(ceval_py=ceval_py, input_jsonl=fp, model=model, prompt_lang=prompt_lang)
-
-                    log_stdout = out_model_dir / f"{base}.run{run_idx}.stdout.txt"
-                    log_stderr = out_model_dir / f"{base}.run{run_idx}.stderr.txt"
-                    log_stdout.write_text(r["stdout"], encoding="utf-8")
-                    log_stderr.write_text(r["stderr"], encoding="utf-8")
-
-                    record_json = record_model_dir / f"{base}.run{run_idx}.record.json"
-                    row_run = {
-                        "subject": subject,
-                        "file": str(fp),
-                        "model": model,
-                        "prompt_lang": prompt_lang,
-                        "run_idx": run_idx,
-                        "exit_code": r["exit_code"],
-                        "elapsed_s": round(r["elapsed_s"], 3),
-                        "overall_acc": r["overall_acc"],
-                        "overall_total": r["overall_total"],
-                        "log_stdout": str(log_stdout),
-                        "log_stderr": str(log_stderr),
-                        "record_json": str(record_json),
-                    }
-                    record_payload = {
-                        **row_run,
-                        "cmd": r["cmd"],
-                        "created_at": datetime.now().isoformat(timespec="seconds"),
-                    }
-                    record_json.write_text(json.dumps(record_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-                    w_runs.writerow(row_run)
-                    fjsonl_runs.write(json.dumps(row_run, ensure_ascii=False) + "\n")
-                    run_rows.append(row_run)
-
-                    if r["exit_code"] == 0:
-                        ok += 1
-                    if r["overall_total"] is not None and overall_total is None:
-                        overall_total = r["overall_total"]
-                    if r["overall_acc"] is not None:
-                        acc_list.append(float(r["overall_acc"]))
-                    elapsed_list.append(float(r["elapsed_s"]))
-
                 record_json_mean = record_model_dir / f"{base}.record.mean.json"
                 overall_acc_mean = _mean(acc_list)
                 overall_acc_stdev = _stdev(acc_list)
@@ -264,9 +388,8 @@ def main():
                 elapsed_stdev = _stdev(elapsed_list)
                 exit_code_mean = 0 if ok == n_runs else 1
 
-                # 均值行中保留一个日志路径用于“快速打开”，更完整见 mean record 的 runs 列表
-                log_stdout0 = str(out_model_dir / f"{base}.run0.stdout.txt")
-                log_stderr0 = str(out_model_dir / f"{base}.run0.stderr.txt")
+                log_stdout0 = str((logs_dir / model) / f"{base}.run0.stdout.txt")
+                log_stderr0 = str((logs_dir / model) / f"{base}.run0.stderr.txt")
 
                 row_mean = {
                     "subject": subject,
@@ -285,15 +408,12 @@ def main():
                     "log_stderr": log_stderr0,
                     "record_json": str(record_json_mean),
                 }
-
                 record_payload_mean = {
                     **row_mean,
                     "created_at": datetime.now().isoformat(timespec="seconds"),
                     "runs": run_rows,
                 }
-                record_json_mean.write_text(
-                    json.dumps(record_payload_mean, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-                )
+                record_json_mean.write_text(json.dumps(record_payload_mean, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
                 w_mean.writerow(row_mean)
                 fjsonl_mean.write(json.dumps(row_mean, ensure_ascii=False) + "\n")
@@ -309,12 +429,6 @@ def main():
                     "overall_total": row_mean["overall_total"],
                     "elapsed_s_mean": row_mean["elapsed_s_mean"],
                 }
-
-                print(
-                    f"[{model}] {fp.name} runs={n_runs} ok={ok}/{n_runs} "
-                    f"acc_mean={row_mean['overall_acc_mean']} total={row_mean['overall_total']} "
-                    f"time_mean={row_mean['elapsed_s_mean']}s"
-                )
 
     # 额外输出：按主题/按模型汇总（主题=文件名）
     # 按主题：同一 subject 下不同模型的结果（多行）

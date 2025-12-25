@@ -1,9 +1,0 @@
-开始评测：input=/home/windows/CSCBench/EvaluateLLMJsonlData/X轴-职业资格考试/CIPS/level3/X_CIPS_L3M2_SingleQA.jsonl model_id=qwen/qwen-2.5-72b-instruct 共 16 条题目...
-
-========================================
-Subject (主题)         | Accuracy (准确率) | Total (总数)
-----------------------------------------
-unknown              |     93.75% | 16   
-----------------------------------------
-Overall (总计)         |     93.75% | 16   
-========================================
