@@ -1,0 +1,32 @@
+{
+  "subject": "x1",
+  "file": "/home/windows/CSCBench/EvaluateLLMJsonlData/X轴-职业资格考试/SCMP/x1/x1.jsonl",
+  "model": "deepseek",
+  "prompt_lang": "auto",
+  "run_idx": 1,
+  "exit_code": 0,
+  "elapsed_s": 196.111,
+  "overall_acc": 0.88,
+  "overall_total": 100,
+  "pred_out": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/scmp_m1_x3_eval_20251225_161439/preds/deepseek/x1__x1.jsonl.run1.pred.jsonl",
+  "log_stdout": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/scmp_m1_x3_eval_20251225_161439/logs/deepseek/x1__x1.jsonl.run1.stdout.txt",
+  "log_stderr": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/scmp_m1_x3_eval_20251225_161439/logs/deepseek/x1__x1.jsonl.run1.stderr.txt",
+  "record_json": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/scmp_m1_x3_eval_20251225_161439/records/deepseek/x1__x1.jsonl.run1.record.json",
+  "cmd": [
+    "/home/windows/CSCBench/.venv/bin/python3",
+    "/home/windows/CSCBench/EvaluateLLMJsonlData/ceval.py",
+    "--input",
+    "/home/windows/CSCBench/EvaluateLLMJsonlData/X轴-职业资格考试/SCMP/x1/x1.jsonl",
+    "--model",
+    "deepseek",
+    "--prompt-lang",
+    "auto",
+    "--max-tokens",
+    "8192",
+    "--api-key",
+    "***REDACTED***",
+    "--pred-out",
+    "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/scmp_m1_x3_eval_20251225_161439/preds/deepseek/x1__x1.jsonl.run1.pred.jsonl"
+  ],
+  "created_at": "2025-12-25T17:20:28"
+}

@@ -1,0 +1,32 @@
+{
+  "subject": "x3",
+  "file": "/home/windows/CSCBench/EvaluateLLMJsonlData/X轴-职业资格考试/SCMP/x3/x3.jsonl",
+  "model": "qwen",
+  "prompt_lang": "auto",
+  "run_idx": 2,
+  "exit_code": 0,
+  "elapsed_s": 147.785,
+  "overall_acc": 0.87,
+  "overall_total": 100,
+  "pred_out": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/scmp_m1_x3_eval_20251225_161439/preds/qwen/x3__x3.jsonl.run2.pred.jsonl",
+  "log_stdout": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/scmp_m1_x3_eval_20251225_161439/logs/qwen/x3__x3.jsonl.run2.stdout.txt",
+  "log_stderr": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/scmp_m1_x3_eval_20251225_161439/logs/qwen/x3__x3.jsonl.run2.stderr.txt",
+  "record_json": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/scmp_m1_x3_eval_20251225_161439/records/qwen/x3__x3.jsonl.run2.record.json",
+  "cmd": [
+    "/home/windows/CSCBench/.venv/bin/python3",
+    "/home/windows/CSCBench/EvaluateLLMJsonlData/ceval.py",
+    "--input",
+    "/home/windows/CSCBench/EvaluateLLMJsonlData/X轴-职业资格考试/SCMP/x3/x3.jsonl",
+    "--model",
+    "qwen",
+    "--prompt-lang",
+    "auto",
+    "--max-tokens",
+    "8192",
+    "--api-key",
+    "***REDACTED***",
+    "--pred-out",
+    "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/scmp_m1_x3_eval_20251225_161439/preds/qwen/x3__x3.jsonl.run2.pred.jsonl"
+  ],
+  "created_at": "2025-12-25T17:40:27"
+}

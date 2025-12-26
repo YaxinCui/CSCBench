@@ -1,0 +1,10 @@
+开始评测：input=/home/windows/CSCBench/EvaluateLLMJsonlData/X轴-职业资格考试/SCMP/x2/x2.jsonl model_id=z-ai/glm-4.6 共 100 条题目...
+
+========================================
+Subject (主题)         | Accuracy (准确率) | Total (总数)
+----------------------------------------
+unknown              |     92.00% | 100  
+----------------------------------------
+Overall (总计)         |     92.00% | 100  
+========================================
+Empty outputs（空响应）: 0/100 = 0.00%  (empty_policy=ignore)

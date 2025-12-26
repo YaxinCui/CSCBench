@@ -138,3 +138,15 @@ Prompt  : auto
 完成：/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/cips_singleqa_eval_20251224_180622/summary.csv
 按主题汇总：/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/cips_singleqa_eval_20251224_180622/summary_by_subject.csv
 按模型汇总：/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/cips_singleqa_eval_20251224_180622/summary_by_model.csv
+Z轴-基础学科能力测试 Root: /home/windows/CSCBench/EvaluateLLMJsonlData/Z轴-基础学科能力测试
+ceval.py : /home/windows/CSCBench/EvaluateLLMJsonlData/ceval.py
+Models  : ['qwen', 'gemini', 'glm', 'deepseek']
+Files   : 5
+OutDir  : /home/windows/CSCBench/EvaluateLLMJsonlData/outputs/z_axis_eval_20251225_173502
+Runs    : 5 (per file+model)
+Prompt  : auto
+APIKeys : 20 (轮询使用，已脱敏)
+Parallel: 5  ceval.concurrency: 1
+完成：/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/z_axis_eval_20251225_173502/summary.csv
+按主题汇总：/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/z_axis_eval_20251225_173502/summary_by_subject.csv
+按模型汇总：/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/z_axis_eval_20251225_173502/summary_by_model.csv

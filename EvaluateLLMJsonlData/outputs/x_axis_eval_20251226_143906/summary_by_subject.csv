@@ -1,0 +1,2 @@
+subject,model,prompt_lang,n_runs,n_ok,overall_acc_mean,overall_total,exit_code,elapsed_s_mean
+CIPS/level3/X_CIPS_L3M1_SingleQA,qwen,auto,1,0,,,1,0.052
