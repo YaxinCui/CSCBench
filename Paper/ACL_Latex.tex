@@ -39,7 +39,7 @@
 
 % If the title and author information does not fit in the area allocated, uncomment the following
 %
-%\setlength\titlebox{<dim>}
+\setlength\titlebox{6cm}
 %
 % and set <dim> to something 5cm or larger.
 
@@ -62,19 +62,34 @@
 %         Author 3 \\ Address line \\ ... \\ Address line}
 
 \author{
+    \begin{tabular}{c}
     Yaxin Cui\textsuperscript{1,2}\thanks{Corresponding author.},
-    Yuanqiang Zeng\textsuperscript{2},
+    Yuanqiang Zeng\textsuperscript{1},
     Keling Lin\textsuperscript{3},
     Binzhu Su\textsuperscript{1},
-    Kai Ji\textsuperscript{4},
-    Jiahao Yu\textsuperscript{1}
-    \\[1ex]
+    Kai Ji\textsuperscript{4} \\
+    Jiahao Yu\textsuperscript{1},
+    Jianhui Zeng\textsuperscript{2},
+    Sheng Zhang\textsuperscript{2},
+    Jiapeng Yan\textsuperscript{2},
+    Xin Luo\textsuperscript{2}
+    \end{tabular}
+    \\[0.75ex]
+    \begin{tabular}{c}
     \textsuperscript{1}Xiamen SmartChain Innovations Co., Ltd., Xiamen, China \\
     \textsuperscript{2}Xiamen ITG Digital Technology Co., Ltd., Xiamen, China \\
     \textsuperscript{3}Xiamen C\&D CORP. LTD., Xiamen, China \\
-    \textsuperscript{4}Xiangyu CO., LTD, Xiamen, China \\
-    \texttt{cui\_yaxin@outlook.com, zengyq@xindeco.com, linkl@chinacdc.com}\\
-    \texttt{subz@xindeco.com.cn, xyjik@xiangyu.cn, yujh@xindeco.com.cn}
+    \textsuperscript{4}Xiangyu CO., LTD, Xiamen, China
+    \end{tabular}
+    \\[0.5ex]
+    {\footnotesize
+    \begin{tabular}{@{}l@{}}
+    \texttt{cui\_yaxin@outlook.com, linkl@chinacdc.com} \\
+    \texttt{zengyq@xindeco.com, xyjik@xiangyu.cn} \\
+    \texttt{\{subz, yujh, zengjh\}@xindeco.com.cn} \\
+    \texttt{\{zhangsheng, yanjp, luoxin\}@xindeco.com.cn}
+    \end{tabular}
+    }
 }
 %\author{
 %  \textbf{First Author\textsuperscript{1}},
@@ -203,7 +218,7 @@ This hierarchical taxonomy differentiates models that only handle headline commo
 
 \subsection{Z-Axis: Cognitive Capability Pyramid}
 
-The Z-axis measures cognitive depth, moving from rote recall to strategic decision-making. We ground this hierarchy in Bloom's revised taxonomy \citep{anderson_taxonomy_2001}:
+The Z-axis measures cognitive depth, moving from rote recall to strategic decision-making. We ground this hierarchy in Bloom's revised taxonomy \citep{anderson_taxonomy_2001} and further motivate it with \textbf{integrated supply chain theory}, which emphasizes cross-functional integration and end-to-end coordination in decision-making \citep{cooper_supply_1997}:
 \begin{itemize}[leftmargin=*,noitemsep]
   \item \textbf{L1 --- Remember \& Understand (knowledge retrieval)}: definitions and contract specifications (e.g., delivery grades, lot sizes, Incoterms).
   \item \textbf{L2 --- Apply (computational logic)}: apply formulas and rules (e.g., import parity, crack/crush spreads) and perform single-step causal inference.
@@ -216,59 +231,87 @@ By scoring models along this pyramid, CSCBench distinguishes systems that merely
 \begin{figure*}[t]
   \centering
   \fbox{\parbox[c][0.20\textheight][c]{0.95\textwidth}{\centering \textbf{Figure Placeholder: Data Construction Pipeline}}}
-  \caption{Data construction pipeline for CSCBench. We aggregate native industry sources (rulebooks, professional curricula/exams, and market intelligence), apply PVC tagging, generate L1/L2 questions via templates and L3/L4 questions via LLM-assisted reasoning extraction, and perform expert verification and adjudication to ensure factual accuracy and industrial plausibility.}
+  \caption{Data construction pipeline for CSCBench (high-level). Source discovery and collection are informed by domain experts; we curate the collected materials into axis-aligned source pools, draft items with an LLM under prompts, and apply human verification for decidability and internal consistency under a unified single-choice schema.}
   \label{fig:pipeline}
 \end{figure*}
 
 
 \section{Data Construction Pipeline}
 
-To ensure benchmark authority and difficulty, we implement a rigorous \textbf{``Native-Source, Human-Verified''} construction pipeline. CSCBench is derived from professional industry materials and explicitly constructed to populate the PVC axes.
+To support \textbf{domain validity}, \textbf{auditability}, and \textbf{standardized evaluation}, we construct CSCBench with a \textbf{native-source, prompt-driven, human-verified} pipeline. The current release is \textbf{evaluation-only}: CSCBench is provided as a single test set (no training/validation split).
+
+\paragraph{Design rationale.}
+Guided by domain experts, we discover and collect domain-authentic source materials and curate them into axis-aligned source pools to keep items verifiable against written evidence. We adopt an objective single-choice format to enable large-scale, reproducible scoring and fine-grained PVC-sliced analysis. Prompt-driven drafting improves coverage and throughput, while human verification screens for decidability and internal consistency.
 
 
-\subsection{Hierarchical Source Aggregation}
-
-We curate data from three tiers of native sources:
+\subsection{Source Curation}
+Source discovery and collection are informed by domain experts. We curate three source categories aligned with the PVC framework and instantiate each axis with three sub-benchmarks selected for complementary coverage rather than exhaustive representation:
 \begin{itemize}[leftmargin=*,noitemsep]
-  \item \textbf{Tier 1: regulatory \& static rules}: exchange rulebooks, delivery standards, and global trade/finance standards (e.g., Incoterms, UCP 600).
-  \item \textbf{Tier 2: professional body of knowledge}: certification exams and curricula (e.g., APICS/ASCM, CIPS, CILT), which provide validated multiple-choice questions and explanations.
-  \item \textbf{Tier 3: dynamic market intelligence}: institutional reports and market commentary (e.g., USDA WASDE, shipping market reports), used to construct event-driven reasoning tasks.
+  \item \textbf{X-axis (Process; SCOR+Enable coverage)}: professional supply-chain qualification materials (e.g., exams and syllabi), instantiated as CIPS/CSCP/SCMP.
+  \item \textbf{Y-axis (Variety; five-layer ladder grounded in material, information, and financial flows)}: public, variety-specific documents (e.g., exchange rulebooks, contract specifications, and methodology documents), anchored on iron ore, soybeans, and dry-bulk freight agreements.
+  \item \textbf{Z-axis (Cognition; Bloom-based depth)}: foundational materials spanning supply chain/logistics, international trade, and derivatives.
 \end{itemize}
 
 
 
 
-\subsection{The ``Schema-First'' Construction Process}
-
-We employ a semi-automated pipeline guided by PVC:
-\begin{itemize}[leftmargin=*,noitemsep]
-  \item \textbf{Phase 1: PVC tagging}: map each document/chunk to (Process, Variety, Cognition) coordinates.
-  \item \textbf{Phase 2: template-based generation (L1/L2)}: deterministic question generation from structured sources (e.g., contract parameters, cost formulas).
-  \item \textbf{Phase 3: LLM-augmented generation (L3/L4)}: extract causal chains and craft scenarios from unstructured reports using expert-persona prompts, followed by verification.
-\end{itemize}
+\subsection{Item Schema and Labels}
+Each example follows a unified single-choice schema (question, options, answer, and an explanation) and is assigned a primary PVC label for slice-based reporting. The \texttt{explanation} field provides a source-grounded justification consistent with the selected answer for internal auditing; we maintain internal traceability to sources but do not release per-item source locations.
 
 
-\subsection{Human-in-the-Loop Quality Assurance}
-Automated generation can hallucinate, especially for higher-order reasoning. We therefore enforce strict quality control via a domain expert committee:
-\begin{itemize}[leftmargin=*,noitemsep]
-  \item \textbf{Composition}: 5 experts spanning trading, research, and supply chain.
-  \item \textbf{Process}: rule-based filtering, expert sampling, and adjudication using a ``triple criterion'' (factual accuracy, logical soundness, industrial relevance).
-  \item \textbf{Reliability}: inter-annotator agreement is measured on sampled subsets; final numbers will be reported in the camera-ready version.
-\end{itemize}
+\subsection{Prompt-Driven Drafting and Human Verification}
+We draft questions in a prompt-driven manner using a large language model (Doubao, December 2025 version), followed by human verification. Human verification screens for (i) decidability under the curated sources, (ii) internal consistency among question, options, answer, and explanation, and (iii) ambiguity (e.g., multiple plausible correct options) when identified. Items that fail these checks are excluded.
 
 
 % Figure 3: Dataset statistics (placeholder)
 \begin{figure}[t]
   \centering
   \fbox{\parbox[c][0.18\textheight][c]{0.95\columnwidth}{\centering \textbf{Figure Placeholder: Dataset Statistics over PVC}}}
-  \caption{Dataset statistics of CSCBench (illustrative). We report sample counts and proportions by Process stage, Variety group (anchors vs.\ long-tail), Cognition level (L1--L4), and language split (English/Chinese), enabling PVC-sliced evaluation and avoiding dominance by large slices.}
+  \caption{Dataset statistics of CSCBench (illustrative). We report sample counts by Process stage, Variety group, and Cognition level to enable PVC-sliced evaluation and avoid dominance by large slices.}
   \label{fig:dataset_stats}
 \end{figure}
 
 
 
 \subsection{Dataset Statistics}
-CSCBench contains 15k+ samples balanced along the PVC axes. We report distributions by Process stage, Variety group, and Cognition level, as well as language split (English/Chinese) in Figure~\ref{fig:dataset_stats}.
+The current version of CSCBench comprises \textbf{2,300+} multiple-choice questions, organized by the \textbf{3 axes $\times$ 3 sub-benchmarks} structure. The distribution is as follows:
+\begin{itemize}[leftmargin=*,noitemsep]
+  \item \textbf{X-Axis (Process)}: Includes questions from three major professional certifications (CIPS, CSCP, SCMP), comprehensively covering the six SCOR process stages: Plan, Source, Make, Deliver, Return, and Enable.
+  \item \textbf{Y-Axis (Variety)}: Covers three anchor commodities: Iron Ore, Soybeans, and Freight Agreements. Each variety includes complete data across the \textbf{L1--L5} ladder, ranging from basic definitions to enterprise-level risk management.
+  \item \textbf{Z-Axis (Cognition)}: Encompasses three foundational disciplines: Supply Chain Management, International Trade, and Derivatives, stratified by Bloom's cognitive depth.
+\end{itemize}
+
+We record generation and verification metadata for auditing; we do not remove near-duplicates, double-annotate labels, or control for potential pretraining overlap. Detailed statistics are presented in Table~\ref{tab:dataset_stats}.
+
+\begin{table}[t]
+    \centering
+    \resizebox{\columnwidth}{!}{%
+    \begin{tabular}{llcl}
+    \toprule
+    \textbf{Axis} & \textbf{Sub-benchmark} & \textbf{Count} & \textbf{Coverage / Granularity} \\
+    \midrule
+    \multirow{3}{*}{\textbf{X (Process)}} 
+      & CIPS & 311 & Focus: Source, Enable \\
+      & CSCP & 146 & End-to-End (Plan--Return) \\
+      & SCMP & 598 & Modular (Plan, Source, Make, Deliver) \\
+    \midrule
+    \multirow{3}{*}{\textbf{Y (Variety)}} 
+      & Iron Ore & 160 & L1--L5 (Full Ladder) \\
+      & Soybeans & 147 & L1--L5 (Full Ladder) \\
+      & Freight Agreements & 223 & L1--L5 (Full Ladder) \\
+    \midrule
+    \multirow{3}{*}{\textbf{Z (Cognition)}} 
+      & SCM \& Logistics & 304 & Bloom L1--L4 \\
+      & Trade Fundamentals & 303 & Bloom L1--L4 \\
+      & Derivatives & 150 & Bloom L1--L4 \\
+    \midrule
+    \textbf{Total} & & \textbf{2,342} & \textbf{3 Axes $\times$ 3 Sub-benchmarks} \\
+    \bottomrule
+    \end{tabular}%
+    }
+    \caption{Detailed statistics of the CSCBench dataset, organized by the PVC framework.}
+    \label{tab:dataset_stats}
+\end{table}
 
 \section{Experimental Setup}
 We now describe how we instantiate CSCBench to evaluate existing LLMs. Our goals are (i) to provide a fair comparison across model families, and (ii) to expose where along the PVC dimensions current systems fail.
@@ -394,7 +437,7 @@ To better understand model behavior, we conduct qualitative error analysis on re
 Overall, while LLMs have made progress in remembering and applying commodity-related knowledge, they remain far from reliable tools for autonomous decision support in CSC.
 
 \section{Conclusion}
-In this work, we introduced \textbf{CSCBench}, a benchmark tailored to the \textbf{Commodity Supply Chain (CSC)} domain. Building on the \textbf{PVC (Process--Variety--Cognition) 3D Evaluation Framework}, we decompose industrial competence along end-to-end process stages, heterogeneous commodity universes, and cognitive depth. Our dataset of 15k+ questions sourced from native industry materials enables fine-grained diagnosis beyond general or purely financial benchmarks.
+In this work, we introduced \textbf{CSCBench}, a benchmark tailored to the \textbf{Commodity Supply Chain (CSC)} domain. Building on the \textbf{PVC (Process--Variety--Cognition) 3D Evaluation Framework}, we decompose industrial competence along end-to-end process stages, heterogeneous commodity universes, and cognitive depth. Our dataset of 2,300+ questions sourced from native industry materials enables fine-grained diagnosis beyond general or purely financial benchmarks.
 
 Our experiments reveal that current LLMs, including frontier commercial systems, remain far from reliable tools for autonomous decision support in CSC. While they perform strongly on L1/L2 tasks that resemble traditional exams, their performance degrades sharply on L3/L4 tasks requiring domain-grounded causal reasoning and strategy design. PVC-sliced analysis further shows that models struggle especially in logistics (Deliver), processing economics (Make), and risk/finance (Return/Enable), as well as in technically demanding varieties such as iron ore and dry bulk shipping. These findings highlight a substantial gap between today’s LLM capabilities and the requirements of real-world commodity decision-making.
 

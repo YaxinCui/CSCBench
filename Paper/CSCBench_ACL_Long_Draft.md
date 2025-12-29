@@ -41,111 +41,108 @@ Multilingual evaluation suites such as XQuAD [16] and TyDi QA [17] test cross-li
 
 ## 3. The PVC 3D Evaluation Framework
 
-To comprehensively evaluate LLMs in the highly specialized commodity domain, we propose the **PVC (Process–Variety–Cognition) 3D Evaluation Framework**. Its three axes are designed to be **orthogonal yet complementary**: the Process (X) axis captures *where* in the end-to-end supply chain a task occurs, the Variety (Y) axis encodes *what* commodity universe it lives in, and the Cognition (Z) axis measures *how deep* the required reasoning is. Together, they allow us to localize model failures to specific stages, varieties, and cognitive levels.
+To comprehensively evaluate LLMs in the high-stakes Commodity Supply Chain (CSC) domain, we propose a **PVC (Process–Variety–Cognition) 3D Evaluation Framework**. The three axes are defined to be **strictly orthogonal**: the **X-axis** defines *where* in the process, the **Y-axis** defines *what* specific variety constraints apply, and the **Z-axis** defines *how deep* the cognition is required.
 
-### 3.1 X-Axis: SCOR-Aligned End-to-End Process
+The framework is instantiated as three reproducible datasets under `EvaluateLLMJsonlData/`:
 
-Most existing benchmarks organize tasks by subject or document source, but rarely by a formal **process model**. For the X-axis, we adopt the **Supply Chain Operations Reference (SCOR) model** [10] as the backbone and specialize each stage to commodity trading and risk management:
+* **X-axis (Process / Breadth)**: professional qualification exams aligned with an extended **SCOR+Enable** process lifecycle, measuring end-to-end operational capability.
+* **Y-axis (Variety / Specificity)**: **commodity variety understanding**, measuring how models reason about *a specific* commodity’s end-to-end industrial logic and application scenarios under a five-layer “process ladder”, grounded in **Integrated Supply Chain Theory**.
+* **Z-axis (Cognition / Depth)**: academic-style exams stratified by **Bloom’s Revised Taxonomy**, measuring general cognitive depth (from recall to strategic choice) in supply-chain-related foundational disciplines.
 
-*   **Plan (Market Analysis & Balance Sheet)**  
-    Tasks at this stage focus on **supply–demand balancing and macro interpretation**. Models must, for example, infer inventory tightness from production, import, and consumption data, or reason about how a stimulus package in China affects iron ore demand.
+This 3D design allows us to localize failures to specific process stages (X), specific commodities and their industrial constraints (Y), and general cognitive depth requirements (Z). Each question in the benchmark is assigned a primary axis tag to avoid dimensional ambiguity.
 
-*   **Source (Procurement & Contracting)**  
-    Here we test **pricing and sourcing decisions**, including landed-cost calculations under different Incoterms (FOB vs. CIF), evaluation of long-term contracts versus spot purchases, and supplier selection given grade spreads and credit constraints.
+### 3.1 X-Axis: SCOR+Enable-Aligned Professional Qualification Exams (Process Capability)
 
-*   **Make (Processing & Industrial Economics)**  
-    Unlike discrete manufacturing, “Make” in commodities revolves around **chemical and metallurgical processes** (e.g., soybean crushing, blast furnace sintering). Tasks probe understanding of crack/crush spreads, yield structures, and value-in-use substitution between different grades.
+Most existing benchmarks organize tasks by subject labels or document sources, but rarely by a formal **process model**. For the X-axis, we adopt an extended **SCOR+Enable** lifecycle as the backbone and instantiate it via real professional exams that naturally “cover the process”:
 
-*   **Deliver (Logistics & Spatial Arbitrage)**  
-    This stage encapsulates **shipping, warehousing, and spatial price relationships**. We evaluate whether models can link freight indices (e.g., BDI), route constraints, and port congestion to basis movements and arbitrage windows.
+* **Plan**: planning, forecasting, inventory policy, and market analysis.
+* **Source**: procurement, contracting, supplier management, and cost-to-serve logic.
+* **Make**: processing economics, capacity constraints, yield structures, and transformation logic.
+* **Deliver**: logistics, warehousing, distribution, service level, and spatial arbitrage constraints.
+* **Return**: returns, claims, exceptions, and reverse logistics (where applicable).
+* **Enable**: cross-functional enablers such as governance, risk/compliance, organization, data/IT, and change management.
 
-*   **Return/Enable (Risk, Finance, and Compliance)**  
-    The final stage groups **hedging, trade finance, ESG, and regulatory constraints**. Tasks include designing futures/options hedges for specific exposure profiles, interpreting credit terms (LC/UCP600), and reasoning about the impact of carbon policies on sourcing and logistics.
+To build process coverage with high-quality “ground truth”, we select **three qualification-exam sub-benchmarks** that are most relevant to commodity supply chains:
 
-By aligning tasks with SCOR, CSCBench uniquely supports **process-level diagnosis**: we can pinpoint whether an LLM fails at macro planning, procurement math, logistics reasoning, or financial risk control.
+1. **CIPS** (procurement-centric): emphasizes **Source** and **Enable** (e.g., contracting, category management, ethics, governance).
+2. **CSCP** (end-to-end supply chain): covers **Plan–Source–Make–Deliver–Return–Enable** more holistically.
+3. **SCMP** (modular supply chain curriculum): provides clear sub-themes that map naturally to SCOR+Enable (e.g., planning, logistics, procurement, operations, leadership/enablement).
 
-### 3.2 Y-Axis: Hierarchical Variety Taxonomy
+**Mapping strategy (exam sub-themes → SCOR+Enable).** To ensure reproducibility, we employ a **File-level Mapping** strategy. Based on official syllabi and module definitions, we map entire question bank files or modules (e.g., "Procurement & Supply", "Logistics Operations") to their corresponding SCOR+Enable stages (e.g., **Source** or **Deliver**). For ambiguous modules, domain experts verify and classify them to ensure that the questions within each file primarily test competencies relevant to that process stage. This enables a process-sliced evaluation where we can report model accuracy for each SCOR stage.
 
-The Y-axis captures the **heterogeneity of commodity varieties**, which differ drastically in physical properties, market structure, and pricing logic. Exhaustively covering all traded products is infeasible, so we adopt a **Representative Sampling Strategy**:
+**Implementation note.** In the repository, X-axis data lives under `EvaluateLLMJsonlData/X轴-职业资格考试/` and is further divided into the three sub-benchmarks: `CIPS/`, `CSCP/`, and `SCMP/` (AlignBench-derived JSONLs are excluded from our statistics and main evaluation).
 
-*   **Core Anchors (Deep-Dive Domains)**  
-    We select three anchors that embody distinct market mechanics:
-    1.  **Iron Ore (Policy- and Capital-Expenditure-Driven)**: Industrial bulk commodity sensitive to infrastructure cycles, environmental regulation, and grade penalties/premia (Fe, Al, Si).  
-    2.  **Soybeans (Seasonality- and Weather-Driven)**: Agricultural commodity with pronounced planting/harvesting cycles in both hemispheres, strongly affected by weather shocks and bio-physical constraints.  
-    3.  **Dry Bulk Shipping (Network- and Capacity-Constraint)**: Service layer that links all bulk trades; its pricing depends on fleet supply, routing constraints, and derived demand from cargo flows.
+By aligning X-axis tasks with SCOR+Enable, CSCBench supports **process-level diagnosis**: we can pinpoint whether an LLM fails at planning, procurement/contracting, operations/processing, logistics, or governance/risk enablement.
 
-    For these anchors, we construct **deep slices** across all SCOR stages and Z-axis levels, enabling fine-grained analysis within each domain.
+### 3.2 Y-Axis: Commodity Variety Understanding Under Integrated Supply Chain Theory (Variety Capability)
 
-*   **Broad Coverage (Generalization Set)**  
-    Beyond the anchors, we include over **20 additional varieties** (e.g., Crude Oil, Copper, Coal, Gold, Lithium), guided by major index and exchange taxonomies (domestic exchanges and S&P GSCI). These tasks test whether models can transfer core concepts such as *inventory, basis, term structure,* and *substitution* across asset classes.
+The Y-axis targets a different dimension from process breadth: it measures whether a model can understand and reason about **a specific commodity variety** in realistic application scenarios. We ground the Y-axis in **Integrated Supply Chain Theory** (emphasizing cross-functional integration and end-to-end coordination), requiring models to deeply couple physical flows (quality, logistics, processing) with financial flows (pricing, derivatives, risk) for a single variety. We operationalize this as a **five-layer process ladder** (L1–L5):
 
-This hierarchical taxonomy allows CSCBench to differentiate between models that only handle “headline commodities” and those that generalize to **long-tail, niche varieties** that demand deeper domain expertise.
+* **L1 — Definition & Quality Standard (What it is)**: contract specs, grades, indices, and basic terminology.
+* **L2 — Supply–Demand Structure & Flow (Where it flows)**: trade flows, logistics network, capacity constraints, and balance logic.
+* **L3 — Pricing Mechanism & Spread Structure (How it is priced)**: parity, basis, term structure, and spread decomposition.
+* **L4 — Market Structure & Derivative Instruments (How it is traded)**: contracts, clearing, margining, and derivatives microstructure.
+* **L5 — Enterprise Use Cases & Risk Management (How firms use it)**: hedging, procurement strategy, decision-making under constraints, and risk trade-offs.
 
-### 3.3 Z-Axis: Cognitive Capability Pyramid
+To balance representativeness and depth, we currently build **three Y-axis sub-benchmarks (three anchor commodities)** that represent distinct commodity mechanics and supply-chain roles:
 
-The Z-axis measures **cognitive depth**, moving from rote recall to strategic decision-making. We ground this hierarchy in **Bloom’s Revised Taxonomy** [11], adapting it to the commodity supply chain context:
+1. **Iron Ore** (industrial bulk; policy/capex-driven; quality spreads).
+2. **Soybeans** (agri cycle; seasonality/weather; processing economics).
+3. **Freight Agreements / Dry Bulk Shipping** (logistics connector; network/capacity constraints; freight derivatives).
 
-*   **L1 – Remember & Understand (Knowledge Retrieval)**  
-    Tasks require recalling static facts, definitions, and contract specifications, such as standard delivery grades, lot sizes, or basic Incoterms. Example: “What is the standard Fe content for the DCE iron ore futures contract?”
+**Prompt-driven construction with boundary control and option perturbations.** Y-axis questions are extracted from **publicly available documents** placed in `EvaluateLLMJsonlData/Y轴-品种/` (e.g., exchange guidebooks, contract/spec documents, and market reports). We use prompt templates to (i) extract factual rules and industrial constraints, (ii) enforce **level boundaries** (each question must unambiguously belong to one of L1–L5), and (iii) enrich multiple-choice difficulty via **option perturbation strategies** (e.g., threshold shifts, plausible-but-wrong distractors, unit/route confusions), while requiring an `explanation` field for traceability.
 
-*   **L2 – Apply (Computational Logic)**  
-    Here models must apply formulas and rules to concrete inputs: computing import parity prices, crack/crush spreads, or quality premia, and performing single-step causal inference (e.g., “If freight increases by X, how does CIF price change?”).
+### 3.3 Z-Axis: Bloom-Based Cognitive Depth via Academic-Style Exams (Cognition Capability)
 
-*   **L3 – Analyze & Evaluate (Complex Chain Reasoning)**  
-    L3 tasks involve **multi-hop causal chains** and interpretation of unstructured reports or news. Examples include tracing how a Brazilian dam collapse propagates through supply expectations, grade premia, and mill blending strategies, or reconstructing the implicit logic of an analyst report.
+The Z-axis measures general **cognitive depth** required to solve supply-chain-related problems, grounded in **Bloom’s Revised Taxonomy**. Unlike the variety-specific knowledge in the Y-axis, this axis tests whether the model possesses the foundational cognitive base for supply chain reasoning. We organize this into **three foundational sub-themes**:
 
-*   **L4 – Create (Strategic Decision-Making)**  
-    The highest level targets **scenario design and strategy synthesis** under uncertainty. Models act as virtual traders or risk managers: they must propose hedging portfolios, inventory policies, or sourcing strategies given incomplete and sometimes conflicting signals.
+1. **Supply Chain & Logistics fundamentals** (SCM + Logistics): The cognitive basis for physical flow.
+2. **International trade & commodity trade fundamentals**: The cognitive basis for cross-border commercial rules.
+3. **Derivatives fundamentals** (futures and options): The financial cognitive backbone for pricing and risk management.
 
-By scoring models along this pyramid, CSCBench can distinguish between systems that merely **“pass the exam”** at L1/L2 and those that exhibit **“industrial agent-like” behavior** at L3/L4, where true value in commodity markets is created or destroyed.
+Within each sub-theme, we design tasks to span Bloom-style depth (from recall to strategic choice) while keeping a **single-choice** format for scalable evaluation:
+
+* **L1 (Remember/Understand)**: concept definitions and canonical rules.
+* **L2 (Apply)**: computation and rule application.
+* **L3 (Analyze/Evaluate)**: multi-step reasoning over scenarios and constraints.
+* **L4 (Create)**: “best-action” selection under uncertainty (represented as a multiple-choice decision problem), approximating strategy synthesis within an objective format.
+
+Z-axis data lives under `EvaluateLLMJsonlData/Z轴-基础学科能力测试/` and is generated with prompts that ensure coverage balance, difficulty progression, and per-item explanations.
+
+Finally, CSCBench uses a unified objective evaluation interface: **all axes are evaluated as single-choice questions using a C-Eval-style JSONL schema**, enabling efficient large-scale benchmarking.
 
 ## 4. Data Construction Pipeline
 
-To ensure the benchmark's authority and difficulty, we implement a rigorous **"Native-Source, Human-Verified"** construction pipeline. Unlike datasets scraped from general web forums, CSCBench is exclusively derived from professional industry materials and is explicitly constructed to populate the PVC axes.
+To support **domain validity**, **auditability**, and **standardized evaluation**, we construct CSCBench with a **native-source, prompt-driven, human-verified** pipeline. The current release is **evaluation-only**: CSCBench is provided as a single test set (no training/validation split).
 
-### 4.1 Hierarchical Source Aggregation
-We curate data from three distinct tiers of **Native Sources** to cover the full spectrum of industrial knowledge needed for PVC:
-*   **Tier 1: Regulatory & Static Rules (The "Constitution")**:
-    *   **Exchange Rulebooks**: e.g., *DCE Iron Ore Futures Contract Specs*, *SGX Freight Derivatives Rulebook*.
-    *   **Global Standards**: *Incoterms 2020*, *UCP 600* (Letter of Credit), *Baltic Exchange Indices Methodology*.
-*   **Tier 2: Professional Body of Knowledge (The "Curriculum")**:
-    *   **Certification Exams**: Official question banks and textbooks from **APICS (CPIM/CSCP/CLTD)**, **CFA (Level I/II Commodities)**, and **CILT**.
-    *   **Benefit**: These sources provide naturally structured, high-quality multiple-choice questions (MCQs) validated by decades of educational practice.
-*   **Tier 3: Dynamic Market Intelligence (The "News Stream")**:
-    *   **Institutional Reports**: *USDA WASDE Reports*, *Mysteel Iron Ore Weekly*, *Clarksons Shipping Intelligence*.
-    *   **Benefit**: Used to construct L3/L4 dynamic reasoning tasks (e.g., "Given the 2024 USDA yield adjustment, predict the basis change").
+**Design rationale.** Guided by domain experts, we discover and collect domain-authentic source materials and curate them into axis-aligned source pools to keep items verifiable against written evidence. We adopt an objective single-choice format to enable large-scale, reproducible scoring and fine-grained PVC-sliced analysis. Prompt-driven drafting improves coverage and throughput, while human verification screens for decidability and internal consistency.
 
-### 4.2 The "Schema-First" Construction Process
-We employ a semi-automated pipeline that combines rule-based extraction with LLM augmentation, guided throughout by the PVC schema.
-*   **Phase 1: Ontology Mapping (PVC Tagging)**  
-    We first map each document to our **(Process, Variety, Cognition)** coordinates. For example, a "DCE Iron Ore Delivery Rule" document is tagged as `[P:Deliver, V:Iron Ore, C:L1]`, while a USDA WASDE narrative on soybeans may be tagged as `[P:Plan, V:Soybeans, C:L3]`.
-*   **Phase 2: Template-Based Generation (for L1/L2)**  
-    For structured data (e.g., contract tables, quality standards), we use rigorous templates to generate deterministic questions:
-    *   *Pattern*: `Template: "What is the {Parameter} for {Commodity} futures on {Exchange}?"`  
-        *Example*: "What is the minimum price fluctuation for iron ore futures on DCE?"
-    *   *Pattern*: `Template: "Given {FOB}, {Freight}, and {FX}, what is the import parity price?"`  
-        *Example*: "Given an FOB price of \$100/t, freight of \$20/t, and an exchange rate of 7.0, what is the CNY/t import parity price (ignoring duties)?"
-*   **Phase 3: LLM-Augmented Reasoning Extraction (for L3/L4)**  
-    For unstructured reports and news, we employ **GPT-4-Turbo** with "Expert Persona" prompts to surface causal chains and scenarios:
-    *   *Prompt Strategy*: "You are a Senior Commodity Strategist. Read the following market commentary on the 'Red Sea Crisis'. Extract the causal chain linking the event to 'Freight Rates' and 'Oil Arbitrage Windows'. Then formulate a multiple-choice question that tests this reasoning."
-    *   *Resulting Task Example*: A question asking the model to choose the most plausible sequence of impacts (e.g., route diversion → effective fleet reduction → higher BDI → widened Brent–WTI spread).
+### 4.1 Source Curation
+We curate three source categories aligned with the PVC framework, targeting the physical, informational, and financial aspects of commodity supply chains, and organize them into axis-aligned source pools.
 
-### 4.3 Human-in-the-Loop Quality Assurance
-Automated generation is prone to hallucinations, especially for higher-order reasoning. We therefore enforce strict quality control via a **Domain Expert Committee**:
-*   **Composition**: 5 experts (2 Senior Traders, 2 Equity Analysts, 1 Supply Chain Professor).
-*   **Process**:
-    1.  **Rule-Based Filtering**: Scripts auto-reject questions with format errors or low perplexity.
-    2.  **Expert Sampling**: 10% of L1/L2 questions and 100% of L3/L4 questions are manually reviewed.
-    3.  **Adjudication**: Questions are accepted only if they meet the "Triple Criterion": **Factually Accurate**, **Logically Sound**, and **Industrially Relevant**.
-*   **Result**: The final dataset achieves a Cohen’s Kappa inter-annotator agreement of **0.85**, indicating high reliability.
+For each axis, we instantiate CSCBench with three sub-benchmarks selected for complementary coverage rather than exhaustive representation: for **X (Process)**, we combine procurement-centric, end-to-end, and modular curricula (CIPS/CSCP/SCMP); for **Y (Variety)**, we anchor on iron ore, soybeans, and dry-bulk freight agreements to span distinct commodity mechanics and supply-chain roles; for **Z (Cognition)**, we use supply chain/logistics, international trade, and derivatives as foundational knowledge domains.
 
-### 4.4 Dataset Statistics
-The CSCBench dataset comprises **15,200** distinct samples, balanced along the PVC axes to prevent metric hacking and overfitting to any single niche.
-*   **Distribution by Axis**:
-    *   **X-Axis**: Plan (20%), Source (15%), Make (15%), Deliver (30%), Return (20%).
-    *   **Y-Axis**: Iron Ore (20%), Soybean (20%), Dry Bulk (20%), General/Others (40%).
-    *   **Z-Axis**: L1 (20%), L2 (30%), L3 (30%), L4 (20%).
-*   **Language**: 50% English, 50% Chinese (Parallel Contexts, not direct translation).
+* **X-axis (Process; SCOR+Enable coverage)**: professional supply-chain qualification materials (e.g., exams and syllabi) to cover end-to-end operational competencies.
+* **Y-axis (Variety; five-layer ladder grounded in material, information, and financial flows)**: public, variety-specific documents (e.g., exchange rulebooks, contract specifications, index/methodology documents, and institutional reports).
+* **Z-axis (Cognition; Bloom-based depth)**: foundational materials spanning supply chain/logistics, international trade, and derivatives, designed for objective evaluation in single-choice form.
+
+### 4.2 Item Schema and Labels
+
+We adopt a schema-first pipeline to ensure standardization and auditability. Each example is a single-choice question represented with a unified schema (question, options, answer, and an explanation) and a primary PVC label for slice-based reporting.
+
+The `explanation` field is intended to provide a source-grounded justification consistent with the selected answer (rather than free-form speculation), enabling internal auditing of correctness. We maintain internal traceability from questions to sources, but do not release per-item source locations.
+
+### 4.3 Prompt-Driven Drafting and Human Verification
+We draft questions in a prompt-driven manner using a large language model (Doubao, December 2025 version), followed by human verification. Human verification screens for (i) decidability under the curated sources, (ii) internal consistency among question, options, answer, and explanation, and (iii) ambiguity (e.g., multiple plausible correct options) when identified. Items that fail these checks are excluded.
+
+### 4.4 Release Setting and Dataset Statistics
+The current version of CSCBench comprises **2,300+** multiple-choice questions organized by **3 axes × 3 sub-benchmarks**. The distribution is as follows:
+
+* **X (Process)**: CIPS (311), CSCP (146), SCMP (598).
+* **Y (Variety)**: Iron Ore (160), Soybeans (147), Freight Agreements (223). Each variety spans the **L1–L5** ladder, from definition/quality standards to enterprise use cases and risk management.
+* **Z (Cognition)**: SCM & Logistics (304), Trade Fundamentals (303), Derivatives (150), designed to span Bloom-style depth in an objective, single-choice interface.
+
+We record generation and verification metadata for auditing; we do not remove near-duplicates, double-annotate labels, or control for potential pretraining overlap.
 
 ## 5. Experimental Setup
 
@@ -253,7 +250,7 @@ Overall, the results on CSCBench indicate that while LLMs have made substantial 
 
 ## 7. Conclusion
 
-In this work, we introduced **CSCBench**, the first large-scale benchmark specifically tailored to the **Commodity Supply Chain (CSC)** domain. Building on the **PVC (Process–Variety–Cognition) 3D Evaluation Framework**, we systematically decompose industrial competence along end-to-end process stages, heterogeneous commodity universes, and cognitive depth. Our dataset of 15k+ high-quality questions, sourced exclusively from native industry materials, enables fine-grained diagnosis far beyond what general or purely financial benchmarks can offer.
+In this work, we introduced **CSCBench**, the first large-scale benchmark specifically tailored to the **Commodity Supply Chain (CSC)** domain. Building on the **PVC (Process–Variety–Cognition) 3D Evaluation Framework**, we systematically decompose industrial competence along end-to-end process stages, heterogeneous commodity universes, and cognitive depth. Our dataset of 2,300+ high-quality questions, sourced exclusively from native industry materials, enables fine-grained diagnosis far beyond what general or purely financial benchmarks can offer.
 
 Our experiments reveal that current LLMs, including frontier commercial systems, remain far from reliable tools for autonomous decision support in CSC. While they perform strongly on L1/L2 tasks that resemble traditional exams, their performance degrades sharply on L3/L4 tasks requiring domain-grounded causal reasoning and strategy design. PVC-sliced analysis further shows that models struggle especially in logistics (Deliver), processing economics (Make), and risk/finance (Return/Enable), as well as in technically demanding varieties such as iron ore and dry bulk shipping. These findings highlight a substantial gap between today’s LLM capabilities and the requirements of real-world commodity decision-making.
 
