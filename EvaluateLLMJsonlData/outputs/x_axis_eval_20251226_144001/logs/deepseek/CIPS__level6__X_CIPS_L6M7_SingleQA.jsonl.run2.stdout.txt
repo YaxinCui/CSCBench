@@ -1,0 +1,10 @@
+开始评测：input=/home/windows/CSCBench/EvaluateLLMJsonlData/X轴-职业资格考试/CIPS/level6/X_CIPS_L6M7_SingleQA.jsonl model_id=deepseek/deepseek-chat 共 10 条题目...
+
+========================================
+Subject (主题)         | Accuracy (准确率) | Total (总数)
+----------------------------------------
+unknown              |     90.00% | 10   
+----------------------------------------
+Overall (总计)         |     90.00% | 10   
+========================================
+Empty outputs（空响应）: 0/10 = 0.00%  (empty_policy=ignore)

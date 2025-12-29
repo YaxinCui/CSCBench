@@ -1,0 +1,10 @@
+开始评测：input=/home/windows/CSCBench/EvaluateLLMJsonlData/Y轴-品种/运费协议/运费协议_L1_GuidetoBEAIndices.jsonl model_id=qwen/qwen-2.5-72b-instruct 共 50 条题目...
+
+========================================
+Subject (主题)         | Accuracy (准确率) | Total (总数)
+----------------------------------------
+unknown              |     70.00% | 50   
+----------------------------------------
+Overall (总计)         |     70.00% | 50   
+========================================
+Empty outputs（空响应）: 0/50 = 0.00%  (empty_policy=ignore)

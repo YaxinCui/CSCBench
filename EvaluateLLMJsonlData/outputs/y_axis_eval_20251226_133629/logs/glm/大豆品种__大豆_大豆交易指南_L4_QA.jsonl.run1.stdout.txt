@@ -1,0 +1,10 @@
+开始评测：input=/home/windows/CSCBench/EvaluateLLMJsonlData/Y轴-品种/大豆品种/大豆_大豆交易指南_L4_QA.jsonl model_id=z-ai/glm-4.6 共 21 条题目...
+
+========================================
+Subject (主题)         | Accuracy (准确率) | Total (总数)
+----------------------------------------
+unknown              |     85.71% | 21   
+----------------------------------------
+Overall (总计)         |     85.71% | 21   
+========================================
+Empty outputs（空响应）: 0/21 = 0.00%  (empty_policy=ignore)
