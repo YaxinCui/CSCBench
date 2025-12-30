@@ -1,0 +1,3 @@
+开始评测：input=/home/windows/CSCBench/EvaluateLLMJsonlData/X轴-职业资格考试/CSCP/cscp_ceval.jsonl model_id=deepseek/deepseek-chat 共 146 条题目...
+
+用户中断。

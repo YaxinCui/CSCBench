@@ -1,0 +1,4091 @@
+MathBench: Evaluating the Theory and Application Proficiency
+of LLMs with a Hierarchical Mathematics Benchmark
+
+Hongwei Liu1 Zilong Zheng1,3 Yuxuan Qiao1,4 Haodong Duan1 Zhiwei Fei1,4
+Fengzhe Zhou1 Wenwei Zhang1
+
+Songyang Zhang1,† Dahua Lin1,2 Kai Chen1,†
+
+1Shanghai AI Laboratory 2The Chinese University of Hong Kong
+
+3Beihang University
+
+4Nanjing University
+
+4
+2
+0
+2
+
+y
+a
+M
+0
+2
+
+]
+L
+C
+.
+s
+c
+[
+
+1
+v
+9
+0
+2
+2
+1
+.
+5
+0
+4
+2
+:
+v
+i
+X
+r
+a
+
+Abstract
+
+Recent advancements in large language models
+(LLMs) have showcased significant improve-
+ments in mathematics. However, traditional
+math benchmarks like GSM8k offer a unidi-
+mensional perspective, falling short in provid-
+ing a holistic assessment of the LLMs’ math
+capabilities. To address this gap, we introduce
+MathBench, a new benchmark that rigorously
+assesses the mathematical capabilities of large
+language models. MathBench spans a wide
+range of mathematical disciplines, offering a
+detailed evaluation of both theoretical under-
+standing and practical problem-solving skills.
+The benchmark progresses through five distinct
+stages, from basic arithmetic to college math-
+ematics, and is structured to evaluate models
+at various depths of knowledge. Each stage
+includes theoretical questions and application
+problems, allowing us to measure a model’s
+mathematical proficiency and its ability to ap-
+ply concepts in practical scenarios. MathBench
+aims to enhance the evaluation of LLMs’ math-
+ematical abilities, providing a nuanced view
+of their knowledge understanding levels and
+problem solving skills in a bilingual context.
+The project is released at https://github.
+com/open-compass/MathBench.
+
+1
+
+Introduction
+
+Mathematical reasoning and problem-solving rep-
+resent pivotal facets of human intelligence and have
+captivated the interest of artificial intelligence (AI)
+research for decades. The capability of machines
+to grasp, interpret, and address mathematical chal-
+lenges not only serves as a benchmark for their
+cognitive prowess but also fulfills a critical role in
+their deployment across various sectors.
+
+The advent of modern Large Language Models
+(LLMs) such as OpenAI’s ChatGPT and GPT-4
+(Achiam et al., 2023) has marked a significant mile-
+stone, showcasing an unparalleled ability to gener-
+
+† Corresponding authors.
+
+1
+
+Figure 1: MathBench Overview. MathBench com-
+prises multiple stages of progressively increasing chal-
+lenges. Each stage encompasses bilingual theoretical
+and application-oriented questions, with each question
+precisely tagged with a three-level label to indicate its
+fine-grained knowledge point.
+
+ate text that mirrors human-like discourse and to
+unravel intricate mathematical conundrums (Liu
+et al., 2023a).
+
+Despite these advancements, the evaluation of
+LLMs’ mathematical capabilities remains ham-
+pered by some inherent
+limitations of exist-
+ing benchmarks (GSM8k (Cobbe et al., 2021),
+MathQA(Amini et al., 2019), etc.). These re-
+sources predominantly offer a singular perspective
+on problem-solving abilities and lack comprehen-
+sive difficulty grading. Math (Hendrycks et al.,
+2021b) attempted to classify high-school math com-
+petition problems into varying levels of complexity
+based on annotators’ subjective evaluations, offer-
+ing an incomplete picture of mathematical profi-
+ciency. Such datasets, while valuable, fall short
+in encapsulating the full spectrum of mathemat-
+ical knowledge and overlook the importance of
+fundamental theory understanding, which is essen-
+tial for tackling application problems (Upadhyay
+and Chang, 2017). Those limitations make it dif-
+ficult to conduct a comprehensive evaluation of
+LLMs’ math capability (both theory and applica-
+tion) across different levels and disciplines and
+under a multilingual context.
+
+In response to these challenges, we construct
+
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 2: Framework of MathBench, We first categorize the mathematical content into four main educational
+stages and one basic arithmetic stage. Then, we extend from these to fill in two more fine-grained levels of
+knowledge points, forming the final MathBench framework.
+
+MathBench, a novel and comprehensive multilin-
+gual benchmark meticulously created to evaluate
+the mathematical capabilities of LLMs across a di-
+verse range of difficulties, from basic arithmetic
+to challenging college-level mathematics. Math-
+Bench sets itself apart with a unique five-stage tax-
+onomy, mapped to the educational trajectory from
+primary school through to college. This mecha-
+nism is designed to assess LLMs’ mathematical
+understanding in breadth and depth. The bench-
+mark incorporates carefully curated questions that
+cover basic theory knowledge and practical appli-
+cations. This dual focus enables MathBench to
+probe and interpret the models’ capabilities from a
+foundational standpoint. Additionally, MathBench
+supports bilingual evaluation in both Chinese and
+English, which facilitates a more nuanced and com-
+prehensive assessment of LLMs’ math capabilities,
+offering a realistic reflection of the global land-
+scape of mathematical knowledge.
+
+In this paper, we detail the methodology behind
+the creation of MathBench, including the hierarchi-
+cal knowledge system that underpins the dataset,
+the data collection process, and the criteria for ques-
+tion selection. We hope that MathBench can serve
+as a valuable resource for researchers and develop-
+ers seeking to advance the mathematical abilities of
+LLMs and to understand the limitations of existing
+models in solving diverse and complex mathemati-
+cal problems.
+
+MathBench features the following contributions:
+
+• We introduce MathBench, a comprehensive
+
+dataset that features a five-level difficulty mech-
+anism with a hierarchical knowledge system.
+• MathBench includes a wide variety of question
+types, from fundamental mathematical concepts to
+practical application in real-world scenarios.
+• We conduct extensive experiments on Math-
+Bench across different models to identify bottle-
+necks in current LLMs. The provided discussion
+and analysis are expected to offer new avenues for
+improving their mathematical capabilities.
+
+2 Methodology
+
+MathBench features a well-crafted difficulty hier-
+archy and an emphasis on evaluating the theoret-
+ical knowledge understanding of LLMs. Sec. 2.1
+presents the tiered levels and the corresponding
+knowledge foundations, explaining the ability tax-
+onomy and design rationale. Sec. 2.2 details the
+collection process and statistics of MathBench.
+
+2.1 The Hierarchical Knowledge System
+
+In MathBench, we define a knowledge framework
+with five main stages and three levels in order to
+obtain fine-grained evaluation results. Among five
+stages, four stages are mapped to the four main
+education stages: Primary, Middle, High, and Col-
+lege, while the other stage is named Arithmetic,
+serving as the foundation of the remaining four
+stages.1 Each Stage in MathBench is associated
+with two fine-grained knowledge levels: Subject
+
+1The ‘Arithmetic’ stage evaluates the ability to perform
+
+four basic math operations: add, subtract, multiply, divide.
+
+2
+
+Table 1: Overview of Datasets Included in Math-
+Bench. MCQ stands for Multi-Choice Question.
+
+Name
+
+Dataset Type Question Type
+
+GSM-X-CN
+GSM-X-Plus
+CEVAL-Math
+MMLU-College-Math
+Math401
+Hungarian-Math-MCQ
+AMC-8 & 12
+SAT
+Gaokao
+Zhongkao
+Kaoyan
+SciBench
+Arithmetic-HG
+Theory-Knowledge-Primary
+Theory-Knowledge-Middle
+Theory-Knowledge-High
+Theory-Knowledge-College
+
+Self-Collected Open-ended QA
+Self-Collected Open-ended QA
+MCQ
+Open Source
+MCQ
+Open Source
+Open Source
+MCQ
+Self-Collected MCQ
+Self-Collected MCQ
+Self-Collected MCQ
+Self-Collected MCQ
+Self-Collected MCQ
+Self-Collected MCQ
+MCQ
+Open Source
+Open Source
+Open-ended QA
+Self-Collected MCQ
+Self-Collected MCQ
+Self-Collected MCQ
+Self-Collected MCQ
+
+Area and Topic, accordingly. As shown in Figure 2,
+we extend MathBench from the basic stages to a
+comprehensive range of mathematical concepts and
+problem-solving skills. Such taxonomy is designed
+to capture the depth and breadth of mathematical
+knowledge, from foundational arithmetic to com-
+plex, abstract college-level concepts.
+
+Subject Areas include major mathematical dis-
+ciplines such as Algebra, Geometry, Trigonometry,
+Calculus, Statistics, Probability, etc.. This cate-
+gorization allows for a wide range of questions,
+facilitating an organized approach to covering the
+diverse areas of mathematics. Within each subject
+area, we further refine the classification into spe-
+cific Topics. For example, under Algebra, topics
+might include Linear Equations, Quadratic Equa-
+tions, Polynomials, and Functions. The Topic-level
+granularity ensures that the dataset can provide de-
+tailed insights into a model’s understanding and
+proficiency in specific areas of mathematics.
+
+In MathBench, each question is tagged with
+metadata indicating its stage (Primary, Middle,
+High, College, or Arithmetic), subject area, and
+topic. Such tags enable a fine-grained analysis of
+models’ performance across different areas of math-
+ematics and allow researchers to identify specific
+strengths and weaknesses in mathematical under-
+standing.
+
+Moreover, the inclusion of the Arithmetic stage
+emphasizes the importance of mastering basic math
+operations, which is the foundation of all subse-
+quent mathematical learning and problem-solving.
+
+2.2 Data Collection and Statistics
+
+With the pre-defined knowledge framework, we pri-
+marily collect questions from two perspectives: (a).
+theoretical knowledge questions, to test the model’s
+grasp of basic formulas, theories, and their corollar-
+ies, which are the foundation for solving mathemat-
+ical problems; (b). practical application questions,
+which often require a good understanding of the
+fundamental theories, reflecting the ability to apply
+these theories in practice.
+
+Question Format Definition. During the evalu-
+ation, some models struggle with open-ended ques-
+tions and fail to follow instructions and provide
+plain and concise answers. Therefore, we reformu-
+late questions that could have complex answers2
+into the multiple-choice format, typically with four
+options. During collection and annotation, we en-
+sure the uniqueness of the correct answer and the
+high confusion-level of distractive options.
+
+Theoretical Knowledge Questions.
+For theoret-
+ical knowledge questions, we collect the definition
+and detailed corollaries of knowledge points topic
+by topic from the math textbooks and the Internet.
+We then transform them to multi-choice questions
+with high-quality annotations.
+
+Practical Application Questions. On selecting
+the practical application questions, we primarily
+consider the following aspects: 1. The question
+needs to match the corresponding education level;
+2. The questions should comprehensively cover the
+previously defined knowledge taxonomy; 3. The
+questions should be well-formulated so that LLMs
+can answer them properly. We primarily focus
+on stage-based educational exams or competitions.
+Those questions are comprehensive and representa-
+tive, offering a certain degree of difficulty gradient,
+such as ZhongKao, GaoKao in Chinese Math and
+AMC, SAT in English math. Additionally, we in-
+corporate open-source questions to enhance the
+diversity and breadth of the questions. We list the
+sources of questions in MathBench in Table 1.
+
+Quality Screening.
+To enhance the quality
+of the MathBench dataset, we implement a semi-
+automated question filtering process to mitigate is-
+sues such as intrinsic question errors and alignment
+with educational stages utilizing GPT-4, details pre-
+sented in Appendix A.3.
+
+2All theoretical knowledge questions and practical appli-
+
+cation questions from middle school to college level
+
+3
+
+Dataset Summary. We curate 3709 questions
+for the final MathBench, including both Chinese
+and English languages across five stages with three-
+level knowledge taxonomy. This compendium is
+divided into two distinct sections: MathBench-T,
+which consists of 2,209 theoretical questions, and
+MathBench-A, comprising 1,500 questions focused
+on practical applications. Each question has been
+subjected to a rigorous semi-automated vetting pro-
+cess. Detailed statistics can be found in the Ap-
+pendix A.1.
+
+3 Experiments and Analysis
+
+3.1 Configuration
+
+Evaluation Protocols. We employ CircularEval
+(CE) (Liu et al., 2023b) and Perplexity (PPL) as
+our principal evaluation methodology for Chat and
+Base models respectively. CE systematically as-
+sesses an N -option multi-choice question by evalu-
+ating it N times, each time permuting the order of
+the options.
+
+To maintain consistency in evaluations, we stan-
+dardized the maximum output length to 2048 to-
+kens and employed a greedy decoding strategy for
+all Large Language Models (LLMs). For open-
+ended questions, we utilized a few-shot CoT set-
+ting, whereas for multiple-choice questions on Chat
+models, we implemented a zero-shot CoT approach.
+In the case of Base models during PPL evaluation,
+a few-shot setting was adopted. We used Open-
+Compass (Contributors, 2023) as the evaluation
+framework for our assessments.
+
+Evaluated Models.
+Our evaluation encom-
+passes both closed-source commercial LLMs and
+open-source LLMs, covering more than 20 models.
+Based on MathBench, we deliver a thorough evalu-
+ation of the capabilities of current LLMs. We list
+all evaluated LLMs below:
+• Closed-source models: GPT-3.5 and GPT-43from
+Openai, Qwen-Max4, DeepSeek-V2-API5, GLM46
+and Anthropic Claude-3-Opus7.
+
+3GPT-4
+
+version:
+
+GPT-4o(GPT-4o-2024-05-13); GPT-3.5
+gpt-3.5-turbo-0125
+
+gpt-4-0125-preview and
+version:
+
+4https://help.aliyun.com/zh/dashscope/
+
+create-a-chat-foundation-model?spm=
+a2c4g.11186623.0.0.581c64d16b7Azw
+5https://platform.deepseek.com/
+
+api-docs
+
+6https://open.bigmodel.cn/dev/howuse/
+
+glm4
+
+7https://www.anthropic.com/news/
+
+claude-3-family
+
+4
+
+• OpenSource LLMs: We evaluate a wide spec-
+trum of LLMs, including Llama3(Touvron et al.,
+2023), Qwen (Bai et al., 2023),
+InternLM2
+(Team, 2023a), Yi 8, Baichuan2 (Yang et al.,
+2023), DeepSeek(DeepSeek-AI et al., 2024), Mix-
+tral(Jiang et al., 2024)and ChatGLM3 (Zeng et al.,
+2022).
+• OpenSource Math LLMs: Llemma(Azerbayev
+et al., 2023), MetaMath-llemma(Yu et al.,
+2023), DeepSeek-Math(Shao et al., 2024), MAm-
+moTH(Yue et al., 2023) and InternLM2-Math(Ying
+et al., 2024).
+
+3.2 Main Results
+
+We showcase the principal outcomes of MathBench
+in Table 2, detailing the application-oriented as-
+pects in (MathBench-A), and the theoretical com-
+ponents in (MathBench-T).
+
+3.2.1 MathBench-A
+Among all models evaluated in the MathBench ap-
+plication, GPT-4o (GPT-4o-2024-05-13) achieves
+the highest overall average score, particularly ex-
+celling in the more challenging Middle, High,
+and College stages. Following GPT-4o, Claude-
+3-Opus and DeepSeek-V2-API outperform in ba-
+sic arithmetic operations, specifically in the Arith-
+metic and Primary stages respectively. For open-
+source LLMs, Qwen1.5-110B-Chat stands out as
+the best performer, distinguishing itself as the lead-
+ing player among all open-source models. Ad-
+ditionally, DeepSeek-Math-7B-RL, an LLM de-
+signed for mathematical tasks, secures its position
+as the top open-source model in mathematics, de-
+spite its relatively small parameter size.
+
+Among open-source chat models, performances
+across models with ∼7B, ∼20B, and ∼70B param-
+eter size reveal distinct capabilities:
+∼7B Chat Models.
+InternLM2-Chat-7B and
+Llama-3-8B-Instruct emerges as the superior model
+at the ∼7B scale and outperforms other 7B Chat
+models across all stages. It’s noteworthy that, as
+the difficulty of problems increases, the gap be-
+tween Llama-3-8B-Instruct and other models also
+grows. For instance, on the five stages from Arith-
+metic to College Math, It outperforms ChatGLM3-
+6B by 43.95%, 73.17%, 82.48%, 258.49%, and
+723.53%, respectively. The trend indicates that
+as the difficulty escalates, the performance dispar-
+ity between models significantly increases since
+higher-stage math problems often involve more
+
+8https://github.com/01-ai/Yi
+
+Arith Primary Middle High College Avg.
+★Closed-source Models
+72.7
+61.7
+76.0
+72.3
+82.7
+85.7
+77.7
+
+72.3
+80.0
+82.3
+86.3
+89.3
+85.0
+87.7
+
+14.3
+20.7
+35.3
+27.3
+29.3
+43.7
+54.0
+
+18.3
+38.7
+41.3
+45.0
+39.3
+42.7
+59.0
+
+41.0
+51.3
+58.8
+59.2
+59.9
+63.0
+70.9
+
+Models
+
+GPT-3.5-Turbo-0125
+GLM4
+GPT-4-0125-Preview
+Qwen-Max-0428
+DeepSeek-V2-API
+Claude-3-Opus
+GPT-4o-2024-05-13
+
+Yi-6B-Chat
+ChatGLM3-6B
+DeepSeek-7B-Chat
+Qwen-7B-Chat
+InternLM2-Chat-7B
+Llama-3-8B-Instruct
+Baichuan2-13B-Chat
+Yi-34B-Chat
+Qwen-14B-Chat
+InternLM2-Chat-20B
+DeepSeek-67B-Chat
+Qwen-72B-Chat
+Llama-3-70B-Instruct
+Qwen1.5-110B-Chat
+
+27.3
+55.7
+59.0
+65.0
+59.0
+58.0
+76.3
+♡Open-source Chat Models
+7.0
+13.7
+8.7
+22.0
+30.0
+25.0
+13.7
+23.0
+39.0
+37.7
+33.3
+53.7
+53.0
+64.0
+
+36.3
+41.0
+47.7
+50.7
+66.3
+71.0
+44.7
+62.0
+61.7
+72.7
+72.7
+71.7
+86.0
+82.3
+
+35.3
+38.0
+48.3
+50.7
+52.0
+54.7
+40.0
+50.7
+63.7
+62.3
+62.0
+72.0
+70.3
+70.3
+
+△Mathematical Models
+
+MammoTH-7B
+MammoTH-13B
+MammoTH-70B
+Metamath-Llemma-7B
+InternLM2-Chat-Math-7B
+DeepSeek-Math-7B-Instruct
+InternLM2-Chat-Math-20B
+DeepSeek-Math-7B-RL
+
+27.0
+35.0
+35.7
+51.7
+53.7
+61.0
+58.7
+68.0
+
+24.3
+43.0
+60.0
+51.0
+67.0
+74.0
+70.0
+83.3
+
+2.7
+5.0
+11.0
+8.3
+41.3
+30.3
+43.7
+44.3
+
+3.0
+5.3
+4.3
+9.3
+13.7
+19.0
+4.7
+14.7
+21.0
+24.7
+21.3
+32.0
+38.7
+47.3
+
+1.7
+4.7
+10.7
+8.3
+18.3
+24.7
+24.7
+33.0
+
+4.3
+1.7
+2.7
+6.0
+8.7
+14.0
+1.7
+7.7
+12.0
+13.0
+12.0
+19.0
+34.0
+28.0
+
+0.7
+5.0
+6.0
+5.0
+8.0
+14.3
+12.7
+23.0
+
+17.2
+19.9
+22.3
+27.7
+34.1
+36.7
+20.9
+31.6
+39.5
+42.1
+40.3
+49.7
+56.4
+58.4
+
+11.3
+18.5
+24.7
+24.9
+37.7
+40.9
+41.9
+50.3
+
+Models
+
+Primary Middle High College Avg.
+
+★Closed-source Models
+
+GPT-3.5-Turbo-0125
+GLM4
+GPT-4-0125-Preview
+Claude-3-Opus
+DeepSeek-V2-API
+Qwen-Max-0428
+GPT-4o-2024-05-13
+
+DeepSeek-7B-Chat
+ChatGLM3-6B
+Yi-6B-Chat
+Qwen-7B-Chat
+Llama-3-8B-Instruct
+InternLM2-Chat-7B
+Baichuan2-13B-Chat
+InternLM2-Chat-20B
+Yi-34B-Chat
+Qwen-14B-Chat
+DeepSeek-67B-Chat
+Llama-3-70B-Instruct
+Qwen-72B-Chat
+Qwen-1.5-110B-Chat
+
+70.1
+88.6
+87.2
+86.0
+88.9
+90.4
+92.2
+
+56.7
+79.5
+81.0
+79.0
+83.7
+83.2
+88.3
+
+♡Open-source Chat Models
+
+33.3
+41.6
+48.0
+53.1
+60.2
+67.3
+45.4
+64.5
+70.9
+71.6
+78.1
+71.4
+90.9
+93.4
+
+26.0
+32.4
+33.5
+43.5
+51.3
+55.8
+36.9
+56.2
+57.0
+64.0
+65.7
+64.3
+80.9
+85.0
+
+△Mathematical Models
+
+MammoTH-7B
+MammoTH-13B
+MetaMath-Llemma-7B
+MammoTH-70B
+InternLM2-Chat-Math-7B
+DeepSeek-Math-7B-Instruct
+InternLM2-Chat-Math-20B
+DeepSeek-Math-7B-RL
+
+11.6
+27.5
+36.6
+58.1
+65.6
+73.3
+73.2
+79.6
+
+9.1
+18.6
+33.5
+47.1
+60.2
+58.4
+70.5
+72.0
+
+47.3
+63.7
+72.0
+72.6
+70.3
+73.4
+82.0
+
+14.4
+20.2
+21.8
+32.9
+43.5
+45.4
+24.1
+49.9
+43.6
+49.7
+55.6
+62.1
+67.1
+76.5
+
+8.4
+15.0
+28.8
+39.3
+51.7
+49.3
+60.6
+61.3
+
+52.5
+60.6
+73.3
+77.4
+76.3
+74.8
+85.6
+
+13.6
+12.0
+23.9
+31.2
+53.6
+42.7
+21.0
+43.2
+46.8
+49.4
+64.6
+71.2
+69.8
+81.5
+
+6.3
+17.1
+25.9
+44.6
+46.5
+50.3
+53.0
+68.7
+
+56.7
+73.1
+78.4
+78.7
+79.8
+80.4
+87.0
+
+21.8
+26.6
+31.8
+40.2
+52.1
+52.8
+31.9
+53.4
+54.6
+58.7
+66.0
+67.2
+77.2
+84.1
+
+8.8
+19.5
+31.2
+47.3
+56.0
+57.8
+64.3
+70.4
+
+MathBench-A.
+
+MathBench-T.
+
+Table 2: Overall Comparison of Models on MathBench-A & T. The Arithmetic and Primary stage for MathBench-
+T are combined because they share the same theory knowledge. Models are classified into three categories according
+to their purpose and origin. The model name in bold indicates the top performer among Open-source or Closed-
+source models, while an underline signifies the leading model within a similar parameter size group.
+
+complex concepts and problem-solving strategies,
+imposing greater demands on the models’ compre-
+hension and reasoning abilities. All ∼7B models
+struggle with advanced mathematical problems, in-
+dicating a challenge in smoothly resolving complex
+questions for small-scale LLMs.
+
+∼20B Chat Models.
+InternLM2-Chat-20B per-
+forms the best at the ∼20B scale, followed by
+Qwen-14B-Chat. Though Yi-34B-Chat has a much
+larger parameter size, it lags behind other ∼20B
+models. Similar to ∼7B models, models around
+∼20B also struggle with more complex mathemati-
+cal problems at the High School and College stage.
+
+∼70B Chat Models and Math Models.
+In the
+realm of large-scale open-source language mod-
+els, a significant performance disparity is evident
+when comparing models of varying sizes. Notably,
+the Qwen1.5-110B-Chat model demonstrates ex-
+ceptional proficiency in addressing mathematical
+application problems. Its performance not only sur-
+passes that of other open-source chat-oriented mod-
+els but also eclipses the capabilities of numerous
+specialized mathematical models. Remarkably, it
+exhibits comparable effectiveness to closed-source
+
+models, such as GPT-4-0125-Preview, in solving
+application problems (58.4 vs 58.8).
+
+Focusing on models dedicated to mathematical
+tasks, the DeepSeek-Math-7B-RL model stands out
+for its adeptness in tackling application-based ques-
+tions across a spectrum of stages, encompassing
+basic Primary, High and College math. Remark-
+ably, it outstrips not only its counterparts, but also
+the substantially larger DeepSeek-67B-Chat model,
+by a margin of 24.8%. This is particularly notewor-
+thy given that the DeepSeek-Math-7B-RL achieves
+this superior performance with a model size nearly
+one-tenth that of the DeepSeek-67B-Chat, under-
+scoring the efficiency and targeted capability of the
+former in mathematical problem-solving domains.
+
+3.2.2 MathBench-T
+
+In the theoretical segment of MathBench, des-
+ignated as MathBench-T, GPT-4o consistently
+achieved balanced and exceptional results across
+nearly all theoretical stages. Although Qwen-1.5-
+110B-Chat exhibited slightly superior performance
+in the Primary stage, GPT-4o attained an average
+theoretical score of 87.0. This score was the high-
+
+5
+
+est among all tested Closed-source Models and
+Open-source Chat Models. When combined with
+an application score of 70.9 in MathBench-A, these
+results indicate that GPT-4o demonstrates both bal-
+anced and superior performance in theory and ap-
+plication on MathBench. This underscores GPT-
+4o’s strong grasp of theoretical knowledge and its
+proficiency in applying such knowledge effectively.
+Among other models except GPT-4o, the Qwen
+series models stood out, with Qwen-Max-0428
+and Qwen1.5-110B-Chat ranking just behind GPT-
+4o. Notably, in the theoretical stage of Primary,
+Qwen1.5-110B-Chat scored the highest among all
+models with an 93.4 CE score. However, GPT-
+4o’s advantage lies in higher educational stages or
+perhaps more advanced theoretical stages. For ex-
+ample, in the college-level theoretical knowledge
+stage, GPT-4o achieved a CE score of 84.1, which
+is 16.9 points higher than the best open-source math
+model, Deepseek-Math-7B-RL.
+
+Similar to MathBench-A, InternLM2-Chat-7B
+demonstrated robust
+theoretical capabilities at
+the common 7B stage models. Despite achiev-
+ing similar effectiveness to Llama-3-8B-Instruct,
+InternLM2-Chat-7B exhibited a significantly larger
+lead in the theoretical stage, surpassing the Qwen-
+7B-Chat model by 31.3%. Within the domain of
+mathematical chat models, Deepseek-Math-7B-RL
+continued to outperform numerous mathematical
+models, achieving superior results in both theory
+and application. Notably, it even surpassed Llama-
+3-70B-Instruct in the theoretical domain.
+
+Overall, in the tests conducted on MathBench,
+there was not a significant rank change between
+models in terms of theoretical and application ca-
+pabilities. That is, models that ranked highly in
+application capabilities also tended to perform well
+in theoretical tests, and vice versa.
+
+3.3 Evaluation of Base Models
+
+The results for the Base models are presented in
+Table 3. Consistency in performance is observed
+between the Base models and their Chat model
+counterparts, with InternLM2-7B emerging as the
+optimal model in the 7B parameter range. Qwen-
+14B and Qwen-72B demonstrate superior perfor-
+mance within their respective parameter classes
+on the MathBench benchmark. For mathemati-
+cal tasks, Deepseek-Math-7B-Base’s results align
+closely with those seen in the Chat model evalua-
+tions, indicating a significant correlation between
+the efficacy of Base models and their corresponding
+
+Figure 3: Scores of Application Problems at Each
+Stage. Models exhibit similar performances in Arith-
+metic and Primary stages, while demonstrating a clear
+performance decline from Primary to College stages.
+
+Chat models, which leads to similar performance
+trends across models within the same category.
+Notably, ChatGLM3-6B-Base secures
+
+the
+second-highest ranking in the 7B base model eval-
+uation, outperforming several other models, includ-
+ing Qwen-7B and Mistral-7B-v0.1. However, this
+performance is not mirrored in its Chat model
+variant, ChatGLM3-6B, which is surpassed by
+Qwen-7B-Chat by 95.2% on MathBench-A and
+by 104.7% on MathBench-T. This discrepancy in
+performance between the Chat and Base versions
+of the model may be attributed to the different fine-
+tuning strategies applied during the subsequent tun-
+ing phase, which could explain the observed gap in
+performance.
+
+3.4 Detailed Analysis
+
+With MathBench, we can easily assess the model’s
+mathematical capabilities at different granularities
+including education stage, language, subject area,
+or even specific topics with questions on both theo-
+ries and applications. Below, we will delve deeper
+into the evaluation results and discuss about the
+following questions:
+
+The Gap between Circular and Accuracy Evalu-
+ation A comparison between Circular Evaluation
+(CE) scores and Accuracy (ACC) scores is illus-
+trated in Figure 4. As model performance improves,
+the discrepancy between CE and ACC scores be-
+comes increasingly narrow, suggesting that more
+powerful models tend to provide more robust and
+stable answers in mathematical question answer-
+ing.
+
+6
+
+Models
+
+Arith Primary Middle High College Avg.
+
+Models
+
+Primary Middle High College Avg.
+
+Llama-2-7B
+Deepseek-7B-Base
+Baichuan2-7B-Base
+Mistral-7B-v0.1
+Qwen-7B
+ChatGLM3-6B-Base
+InternLM2-7B
+Llama-2-13B
+Baichuan2-13B-Base
+Qwen-14B
+InternLM2-20B
+Llama-2-70B
+Mixtral-8x7B-v0.1
+Deepseek-67B-Base
+Qwen-72B
+
+Llemma-7B
+Llemma-34B
+InternLM2-Base-Math-7B
+InternLM2-Base-Math-20B
+Deepseek-Math-7B-Base
+
+9.0
+14.0
+24.3
+30.0
+46.3
+48.3
+63.3
+21.0
+42.3
+57.7
+70.7
+50.3
+49.7
+62.7
+71.7
+
+♡Open-source Base Models
+27.0
+26.7
+31.0
+35.0
+38.0
+43.7
+46.7
+30.7
+36.7
+51.7
+45.3
+35.3
+35.0
+41.3
+62.0
+
+28.0
+31.0
+44.0
+42.7
+44.3
+39.7
+49.0
+30.0
+47.7
+52.0
+57.3
+44.3
+55.3
+45.3
+62.3
+△Mathematical Models
+41.3
+44.3
+46.0
+48.0
+58.3
+
+34.7
+35.7
+43.0
+46.3
+47.0
+
+27.3
+45.0
+42.0
+50.3
+62.0
+
+31.3
+32.3
+33.7
+32.7
+32.3
+38.0
+38.7
+31.7
+31.7
+39.3
+39.3
+34.0
+34.0
+40.3
+58.0
+
+41.3
+34.0
+35.3
+42.0
+47.0
+
+31.7
+28.0
+28.7
+35.3
+36.3
+33.0
+38.0
+28.3
+38.7
+43.7
+37.0
+40.7
+42.3
+41.7
+51.3
+
+41.0
+40.3
+38.7
+40.3
+47.7
+
+25.4
+26.4
+32.3
+35.1
+39.5
+40.5
+47.1
+28.3
+39.4
+48.9
+49.9
+40.9
+43.3
+46.3
+61.1
+
+37.1
+39.9
+41.0
+45.4
+52.4
+
+♡Open-source Base Models
+
+Llama-2-7B
+Deepseek-7B-Base
+Baichuan2-7B-Base
+Qwen-7B
+Mistral-7B-v0.1
+ChatGLM3-6B-Base
+InternLM2-7B
+Llama-2-13B
+Baichuan2-13B-Base
+InternLM2-20B
+Qwen-14B
+Llama-2-70B
+Mixtral-8x7B-v0.1
+Deepseek-67B-Base
+Qwen-72B
+
+13.6
+24.2
+35.2
+38.0
+39.8
+53.0
+49.0
+29.9
+47.2
+52.9
+68.4
+48.0
+55.5
+65.7
+84.1
+
+5.1
+17.7
+30.5
+36.8
+33.4
+48.6
+45.9
+21.4
+41.9
+48.7
+63.0
+42.9
+49.1
+61.9
+77.5
+
+△Mathematical Models
+
+Llemma-7B
+InternLM2-Chat-Math-7B
+Llemma-34B
+InternLM2-Base-Math-20B
+Deepseek-Math-7B-Base
+
+24.3
+34.4
+42.7
+48.7
+62.5
+
+26.6
+37.7
+45.2
+48.4
+64.5
+
+6.8
+12.6
+20.1
+24.3
+27.8
+37.1
+43.6
+17.8
+28.5
+46.1
+52.3
+35.6
+46.1
+47.7
+70.9
+
+22.7
+34.1
+40.9
+46.0
+54.2
+
+8.4
+17.9
+25.6
+26.1
+45.9
+37.7
+50.5
+22.8
+39.9
+54.9
+55.7
+53.0
+61.4
+59.8
+77.5
+
+35.8
+48.4
+52.8
+53.2
+67.4
+
+8.5
+18.1
+27.9
+31.3
+36.7
+44.1
+47.2
+23.0
+39.4
+50.6
+59.9
+44.9
+53.0
+58.8
+77.5
+
+27.3
+38.7
+45.4
+49.1
+62.1
+
+MathBench-A.
+
+MathBench-T.
+
+Table 3: Overall Comparison of Base Models on MathBench A & T. The Arithmetic and Primary stage for
+MathBench-T are combined because they share the same theory knowledge. Models are classified into categories
+based on their parameter size and the dataset they were trained on. The model name in bold indicates the top
+performer within all base models, while an underline signifies the leading model within a similar parameter size
+group.
+
+How Models’ Scores on Application Problems
+Vary Across Stages? Figure 3 presents the aver-
+age performance of all aforementioned models on
+application questions in MathBench. Most models
+perform reasonably well on Arithmetic and Pri-
+mary math problems. However, their effectiveness
+drastically declines when it comes to the Middle
+stage or above. Such phenomenon suggests that
+existing models are good at tasks that can be solved
+through direct computation, pattern recognition, or
+memorizing basic concepts. However, they show-
+case inferior performance when solving more com-
+plex math problems.
+
+Is There A Gap between Theory Understanding
+and Application Capabilities? Theories serve
+as the foundation for addressing the majority of
+application problems. As illustrated in Figure 7,
+we present the trend of LLMs in terms of theoret-
+ical and application scores across different stages.
+In the Primary stage, the two scores are highly
+correlated for most LLMs, with only a few ex-
+ceptions. Among top-ranked models, Qwen-72B-
+Chat demonstrates the best theoretical ability, while
+Claude-3-Opus demonstrates superior application
+ability. When it comes to more advanced stages,
+models require better computational and reason-
+ing capabilities to achieve good application scores.
+GPT-4 leads in the application track across all
+
+stages, while the gap is larger in more advanced
+stages. For example, comparing to Qwen-72B-
+Chat, the difference in theoretical and application
+scores (Dt, Da) increases from (1.4, 8.7) in the
+Middle stage to (6.0, 11.7) in the High stage, and
+finally to (13.5, 23.0) in the College stage. More-
+over, from the Middle stage onwards, there is a
+general trend of decline in both theoretical and
+application abilities of models. Compared to theo-
+retical scores, the decline in application scores is
+more serious.
+
+Detailed Model Performance for Each Topic
+In
+Figure 6 indicating average knowledge point per-
+formance, it is evident that topics associated with
+fundamental mathematical skills—such as ’Unit
+Conversion,’ ’Four Operations,’ and ’Basic Con-
+cepts of Equations’—register higher average scores.
+This suggests that the majority of models exhibit
+a proficient command of simple and elementary
+mathematical questions.
+
+Conversely, topics demanding abstract reason-
+ing and intricate computations, like ’Double In-
+tegrals,’ ’Mathematical Logic,’ and ’Set Theory,’
+show lower average scores. Addressing the mathe-
+matical queries in these topics may require bespoke
+model analysis and optimization. It is crucial to pin-
+point the source of inaccuracies within these topics,
+whether it be due to a deficit in reasoning ability
+
+7
+
+Figure 4: CE Evaluation vs. ACC Evaluation. The ACC evaluation queries the model once per question and
+checks for correctness, whereas the CE (CircularEval) conducts a more stringent and robust assessment by rolling
+out evaluations four times with shuffled answer options, deeming a question correct only if all attempts are accurate.
+The percentages depicted in the figure represent the performance decrease of models in the CE evaluation compared
+to the ACC evaluation.
+
+including Qwen-72B-Chat and DeepSeek-Math-
+7B-RL also exhibit significant bilingual capabil-
+ities. It’s also noteworthy that among all LLMs
+evaluated, most of them feature a much larger per-
+formance gap between Chinese and English, com-
+pared to GPT-4. The detailed result of bilingual
+test of MathBench can be found in Appendix B.3.
+
+Enhancing Model Proficiency in Fundamental
+Theories: Initial Explorations
+In an effort to
+augment the model’s grasp and application of the-
+oretical concepts in problem-solving contexts, we
+embarked on exploratory initiatives, focusing pri-
+marily on two methodologies: Chain of Thought
+(CoT) and Knowledge Infusion.
+
+We selectively sampled 200 questions from
+MathBench, deliberately skewed towards theoreti-
+cal reasoning and application (with a distribution of
+40% application-oriented and 60% theory-centric
+questions), to perform ancillary experiments on the
+Qwen-72B-Chat model. The outcomes, delineated
+in Table 4, elucidate the accuracy achieved through
+different strategic approaches.
+
+• Straight: Immediate response without pre-
+
+ceding CoT.
+
+• CoT: Response derived post-CoT, serving as
+MathBench’s standard evaluative criterion.
+
+Figure 5: Bilingual Comparison on MathBench.
+showcasing scores in Chinese, English , and their aver-
+age for the gray dashed line. The Arithmetic stage is not
+include because there no impact of language in it.
+
+or an unstable grasp of the relevant foundational
+theoretical concepts.
+
+Which Model Performs Better under the Bilin-
+gual Scenario? Figure 5 demonstrates the bilin-
+gual capabilities of various LLMs on MathBench,
+indicating the importance of linguistic versatility in
+mathematical tasks that demand an understanding
+of nuances in language and math concepts across
+different languages. Among all LLMs, GPT-4 leads
+with the highest bilingual score of 67.1, showing
+a balanced performance between Chinese (65.2)
+and English (69.0). This demonstrates GPT-4’s ad-
+vanced bilingual processing abilities. Other models
+
+8
+
+Figure 6: Average Model Scores with Topics. We average the scores of every Chat model for each topic in
+MathBench. The models excel at basic-level problems, such as single Unit Conversion and basic Four Operations,
+but as the required reasoning and computational abilities for a topic increase, the performance of the models
+gradually declines, as observed in topics like Double Integrals, Set Theory, and Mathematical Logic.
+
+• Straight-Knowledge: Immediate response,
+preconditioned by the integration of relevant
+knowledge points prior to posing the question.
+
+• CoT-Knowledge: Response post-CoT, facili-
+tated by the preliminary inclusion of pertinent
+knowledge points.
+
+Strategy
+Straight
+CoT
+Straight-Knowledge
+CoT-Knowledge
+
+Accuracy (%)
+26.6
+29.8
+31.3
+33.4
+
+Table 4: Comparative accuracy of different strategies.
+
+Knowledge points were meticulously curated
+from academic textbooks and instructional re-
+
+sources. The experimental data suggests a pro-
+gressive enhancement in efficacy: Straight < CoT <
+Straight-Knowledge < CoT-Knowledge. This pro-
+gression evidences the significant impact of both
+CoT and knowledge point infusion on augmenting
+model performance for questions heavily reliant
+on theoretical reasoning or practical application,
+with their combined utilization yielding the most
+favorable outcomes.
+
+4 Discussion
+
+4.1 How Models Perform with Code Agent on
+
+MathBench
+
+We utilize the external code interpreter and fol-
+low the ReAct (Yao et al., 2023) protocol in La-
+gent (Team, 2023b) to evaluate LLMs’ ability
+in solving mathematical problems of MathBench.
+
+9
+
+01020304050607080Set TheoryMathematical LogicGraph TheoryDouble IntegralsIntegral Calculus of Multivariable FunctionsData AnalysisFunctions, Limits, ContinuitySequencesOrdinary Differential EquationsEquations of Conic SectionsInfinite SeriesIntegral Calculus of Single-Variable FunctionsSolid GeometryMathematical StatisticsQuadrilateralsTrigonometric Functions and Solving TrianglesDifferential Calculus of Multivariable FunctionsDifferential Calculus of Single-Variable FunctionsInverse Proportion FunctionsLines and Planes in SpaceLinear Equations in One VariableVectorsApplications of InequalitiesRandom Events and ProbabilityElementary Functions and Their DerivativesEquations of Lines and CirclesSystems of Linear EquationsQuadratic Equations in One VariableDistribution of Random VariablesQuadratic FormsFoundations of Probability TheoryMatricesPlane VectorsDeterminantsBasics of TrianglesQuadratic FunctionsEigenvalues and EigenvectorsPolynomials and FactorizationFractionsData Collection and OrganizationReal NumbersNumerical Characteristics of Random VariablesSets and Common Logical TermsBasic Concepts of GeometryComplex NumbersDistribution of Multidimensional Random VariablesLinear Equations in Two VariablesBasic Concepts of InequalitiesFractions and PercentagesBasic Concepts of CirclesLinear FunctionsRatios and ProportionsIntegers and DecimalsUnderstanding Basic ShapesTypical Application ProblemsDivisibility of NumbersBasic Concepts of EquationsFour OperationsUnit Conversion11.412.414.315.017.720.122.322.624.025.425.626.026.026.728.429.730.331.932.132.933.133.734.436.436.737.138.238.940.040.240.541.041.641.842.443.644.246.046.546.547.847.948.548.849.150.851.852.953.955.155.455.556.356.456.757.462.162.270.5Average Model Performance Splited by Topic Figure 7: Theoretical Score vs. Applied Score on MathBench. Primary and Arithmetic are averaged because they
+share the same theory knowledge points.
+
+dational skill for models, requires more than just ex-
+ternal tools. Instead, it necessitates exploring more
+effective ways to enhance large language models’
+understanding and application of mathematical con-
+cepts.
+
+4.2 Effect of Model Size on Math Capabilities
+
+We found that for models of different sizes within
+the same series, most of them conform to the Scal-
+ing Law (Kaplan et al., 2020) on MathBench. For
+example, Qwen series, MammoTH series, and Yi
+series have shown steady improvement in their
+MathBench scores as the parameter size increases,
+as shown in Figure 8. However, it doesn’t mean that
+models with small parameter sizes can not achieve
+good math performance. For instance, DeepSeek-
+Math-7B demonstrates outstanding performance
+on MathBench and outperforms models with 10x
+parameters, including DeepSeek-72B and a larger
+math model MammoTH-70B.
+
+4.3 Error Analysis
+
+In our study, we conduct a comprehensive error
+analysis on a set of 80 theoretical and 100 ap-
+plication questions random selected from every
+stages, for models selected across different scales,
+as illustrated in Figure 10. The error categories
+are uniformly observed across all evaluated mod-
+els, indicating common challenges that transcend
+specific parameter scales. Our selection of mod-
+els includes GPT-3.5, GPT-4, InternLM2-Chat-
+7B, Qwen-14B-Chat, Qwen-72B-Chat, Deepseek-
+Math-7B-RL and MammoTH-70B. Detailed cases
+for error analysis can be found in Appendix C.2.
+Insufficiency of knowledge. For theoretical ques-
+tions, 78% of model errors are due to misconcep-
+tions about mathematical concepts, which notably
+
+Figure 8: Model Size vs. Average Score. The compari-
+son chart of model parameter size versus performance
+on MathBench for selected representative models, with
+models from the same series connected by lines of the
+same color. The horizontal red dotted line represents
+the score of GPT-4.
+
+The results, as depicted in Figure 9, show the
+comparison of performance with and without the
+Code Agent on the Theory and Application sec-
+tions of MathBench. Overall, the inclusion of the
+Code Agent significantly enhances performance in
+the Application section, especially in Arithmetic,
+where it boosts the performance of InternLM2-
+7B-Chat by about 64% (from 53.0 to 87.3). This
+demonstrates that the addition of the Code Agent
+can substantially improve the model’s basic numer-
+ical calculation capabilities. However, for more
+complex problems, such as those in the College
+level Application section, the Code Agent does
+not notably improve model capabilities and even
+slightly degrades performance. For theoretical
+problems, the Code Agent does not significantly
+enhance InternLM2-7B-Chat’s performance across
+various stages on MathBench. This suggests that
+mathematical theoretical ability, as a crucial foun-
+
+10
+
+Figure 9: Code Agent Performance on MathBench. We use InternLM2-7B-Chat for the comparison and the
+results are divided into two parts with stages: Application and Theory.
+
+exhibit a greater capacity for critical thinking re-
+garding the options presented, thereby offering al-
+ternative answers that transcend the limitations of
+predetermined choices.
+
+4.4 Reasoning Path
+
+Analyzing the reasoning paths of various models
+across multiple difficulty levels reveals significant
+performance disparities. We set a brief discussion
+below and provide more detailed cases for reason-
+ing path analysis in Appendix C.3.
+Performance across diverse difficulties.
+In
+straightforward scenarios, models swiftly solve the
+problems with direct reasoning and yield logical
+outcomes. Yet, complex issues, marked by dense
+symbols, vast knowledge, and intricate links, neces-
+sitate broader knowledge navigation, accentuating
+divergences in deductive strategies.
+Reasoning paths of chat models with different
+parameter sizes. Small-scale chat models strive
+for logical coherence in mathematics, yet may
+make mistakes due to knowledge deficiencies, par-
+ticularly in symbol interpretation and relational
+understanding. In contrast, large-scale models fea-
+ture expansive knowledge and nuanced insights,
+which enhance symbol processing and minimizing
+knowledge gaps. However, even with substantial
+parameters, challenges in efficient knowledge man-
+agement persist, occasionally leading to irrelevant
+diversions and diminished reasoning efficacy.
+Reasoning paths of math models. Specialized
+math models, despite the smaller parameter sizes,
+exhibit superior mathematical comprehension and
+systematic logical reasoning. They excel in apply-
+ing mathematical knowledge and notation to reason
+through complex problems.
+Superlative deductive navigation of Closed-
+
+Figure 10: Response Error Analysis for Both Theo-
+retical and Application Questions. The predominant
+sources of errors are a fundamental misunderstanding
+of the concepts, followed by incorrect reasoning paths.
+
+emerged as a significant concern in several models.
+Such errors accounted for 49.5% of all mistakes,
+underscoring a general challenge in grasping fun-
+damental knowledge and terminology.
+Deficiencies in reasoning. Furthermore, models
+exhibited shortcomings in logical reasoning, with
+33.4% of errors attributed to logically consistent
+but flawed reasoning processes. Moreover, errors
+such as reasoning that deviated from the intended
+query accounting for 9.6%, underscored the mod-
+els’ limitations in understanding user intentions
+and providing pertinent responses. We also notice
+that errors related to reasoning increased with task
+difficulty.
+Response length limit. Though statistically not
+the primary error mode (4.0%), responses that ex-
+ceeded the token limit shed light on the challenge
+of reasoning complex tasks within limited length
+and adhering to given instructions.
+Other cases. Occasionally, models will generate
+responses devoid of an explicit reasoning process,
+obstructing additional scrutiny. Moreover, mod-
+els endowed with enhanced reasoning capabilities
+
+11
+
+source models. GPT-4 stands out for its effective
+reasoning and deep problem comprehension. It en-
+gages in logical, coherent, and succinct discussions,
+adeptly navigate complex reasoning paths, and
+manage mathematical symbols effectively. GPT-4
+distinctively recognizes problem statement ambigu-
+ities, showcasing a detailed and nuanced reasoning
+process.
+
+5 Related Work
+
+Solving math word problems through automated
+methods has been a long-standing concern for re-
+searchers. This section summarizes seminal studies
+and delineates key evaluation datasets proposed
+for assessing mathematical problem-solving ap-
+proaches, tracing the field’s evolution from its ori-
+gins to the present day.
+
+Preliminary Mathematical Datasets Previous
+works proposed datasets such as Alg514 (Kush-
+man et al., 2014), SingleEq (Koncel-Kedziorski
+et al., 2015), and DRAW-1K (Upadhyay and Chang,
+2017) are primarily concentrated on elementary lin-
+ear algebraic problems. Similarly, datasets like
+AddSub (Hosseini et al., 2014) and SingleOp (Roy
+et al., 2015) MultiArith (Roy and Roth, 2016) are
+exclusively dedicated to fundamental arithmetic op-
+erations: addition, subtraction, multiplication, and
+division. These datasets are very limited both in
+the form and content of their assessments, focusing
+solely on a specific small part of basic mathematics.
+
+Benchmarks tailored to specific educational
+tiers Some benchmarks are designed based on
+educational levels. Math23k (Wang et al., 2017)
+collects a corpus of real math word problems for
+elementary school students. While ASDiv (Miao
+et al., 2021) expands the textual patterns to encom-
+pass most problem types found in elementary math-
+ematics. GSM8K (Cobbe et al., 2021) presents a
+high-quality collection of elementary mathematical
+word problems that, on average, require multiple
+steps to solve and provide solutions in natural lan-
+guage annotations. These datasets mostly focus
+on elementary mathematics and seldom examine
+college-level knowledge.
+
+Enriching the diversity of mathematical prob-
+lem types within benchmarks MathQA (Amini
+et al., 2019) seeks to categorize problems from
+AQuA (Ling et al., 2017) into different mathemati-
+cal domains based on the frequency of mathemati-
+cal terminology used. Mathematics Dataset (Sax-
+
+ton et al., 2019) expands the subject of mathematics
+and this dataset covers a broader spectrum of math-
+ematics, including arithmetic, algebra, probability,
+and calculus. MATH (Hendrycks et al., 2021b) fea-
+tures a higher level of complexity, comprising prob-
+lems ranging from arithmetic to calculus, and aims
+at testing models’ capabilities in understanding and
+solving complex mathematical challenges. While
+these efforts have enhanced the diversity of the data
+in certain aspects, they are lacking in diversity in
+other aspects such as question formulation (Saxton
+et al., 2019).
+
+Integrating mathematical problems with do-
+main knowledge NumGLUE (Mishra et al.,
+2022) not only assesses the ability of models to
+solve mathematical problems given direct compu-
+tational expressions, but it also designs multiple
+tasks to comprehensively evaluate the models’ abil-
+ities to use other reasoning skills, such as common
+sense and reading comprehension. Lila (Mishra
+et al., 2023) is developed through the extension of
+20 datasets that cover a broad range of mathemat-
+ical topics. This dataset exhibits varying degrees
+of linguistic complexity and features diverse ques-
+tion formats as well as background knowledge re-
+quirements. These works inspire us to design more
+diversified testing scenarios.
+
+6 Conclusion
+
+In summary, MathBench adopts structured ap-
+proaches to categorize questions by stage and
+knowledge level. It aims to provide a comprehen-
+sive evaluation of LLMs’ mathematical proficiency.
+By covering a wide range of subject areas and top-
+ics across educational stages, MathBench offers
+a unique resource for researchers and educators
+interested in advancing the field of mathematical
+learning and assessment.
+
+7 Limitations
+
+We have developed a comprehensive mathemati-
+cal evaluation benchmark, MathBench, which in-
+cludes a detailed knowledge framework and multi-
+dimensional, fine-grained mathematical questions.
+Despite its strengths, the benchmark currently has
+several limitations, which are summarized as fol-
+lows:
+
+Data Source: To enhance diversity, some ques-
+tions were sourced from open-source datasets(∼
+19%). However, these open-source questions may
+
+12
+
+be subject to data contamination, which could com-
+promise the assurance that models have not been
+exposed to these questions before. In future iter-
+ations, we plan to automate the construction of
+questions across various stages to more effectively
+test the models’ genuine mathematical capabilities.
+Lack of Detailed Reasoning Paths: Given the
+diversity of questions and time constraints, Math-
+Bench currently does not provide detailed reason-
+ing paths for each question. This limitation makes
+it challenging to unlock the full potential of the
+questions. Moving forward, we aim to investigate
+semi-automated methods to offer both natural lan-
+guage and code-based reasoning approaches for
+each question, thereby maximizing the value of
+MathBench’s questions.
+
+8 Ethical Considerations
+
+For our benchmarks, we relied on reference mate-
+rials and closed-source models that are accessible
+to the public, thereby avoiding any potential harm
+to individuals or groups. The data produced by
+the LLMs underwent a meticulous human selection
+and processing phase to ensure the protection of
+privacy and confidentiality. We did not use any
+personally identifiable information, and all data
+were anonymized prior to analysis. Additionally,
+we employed ChatGPT and Grammarly to refine
+our manuscript’s language.
+
+9 Acknowledgements
+
+We thank the OpenCompass team for their diligent
+efforts in data collection and validation, which en-
+sured the quality and completion of this work. We
+extend our special thanks to Jiaye Ge for providing
+comprehensive support on this project, orchestrat-
+ing the data collection process, and ensuring the
+timely delivery of the dataset. We also thank Open-
+DataLab for providing data sources for part of this
+work. Our gratitude extends to Mo Li for his sug-
+gestions on the modifications of some charts in the
+paper, as well as Kuikun Liu for the Lagent sup-
+port. Chuyu Zhang and Jingming Zhuo provided
+valuable advice on the writing of the paper.
+
+This work was supported by National Key R&D
+Program of China 2022ZD0161600 and Shanghai
+Postdoctoral Excellence Program 2022235.
+
+References
+
+Diogo Almeida, Janko Altenschmidt, Sam Altman,
+Shyamal Anadkat, et al. 2023. Gpt-4 technical report.
+arXiv preprint arXiv:2303.08774.
+
+Aida Amini, Saadia Gabriel, Peter Lin, Rik Koncel-
+Kedziorski, Yejin Choi, and Hannaneh Hajishirzi.
+2019. Mathqa: Towards interpretable math word
+problem solving with operation-based formalisms.
+
+Zhangir Azerbayev, Hailey Schoelkopf, Keiran Paster,
+Marco Dos Santos, Stephen McAleer, Albert Q.
+Jiang, Jia Deng, Stella Biderman, and Sean Welleck.
+2023. Llemma: An open language model for mathe-
+matics.
+
+Jinze Bai, Shuai Bai, Yunfei Chu, Zeyu Cui, Kai Dang,
+Xiaodong Deng, Yang Fan, Wenbin Ge, Yu Han, Fei
+Huang, et al. 2023. Qwen technical report. arXiv
+preprint arXiv:2309.16609.
+
+Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian,
+Mark Chen, Heewoo Jun, Lukasz Kaiser, Matthias
+Plappert, Jerry Tworek, Jacob Hilton, Reiichiro
+Nakano, Christopher Hesse, and John Schulman.
+2021. Training verifiers to solve math word prob-
+lems. CoRR, abs/2110.14168.
+
+OpenCompass Contributors. 2023. Opencompass: A
+universal evaluation platform for foundation models.
+https://github.com/open-compass/
+opencompass.
+
+DeepSeek-AI,
+
+:, Xiao Bi, Deli Chen, Guanting
+Chen, Shanhuang Chen, Damai Dai, Chengqi Deng,
+Honghui Ding, Kai Dong, Qiushi Du, Zhe Fu,
+Huazuo Gao, Kaige Gao, Wenjun Gao, Ruiqi Ge,
+Kang Guan, Daya Guo, Jianzhong Guo, Guangbo
+Hao, Zhewen Hao, Ying He, Wenjie Hu, Panpan
+Huang, Erhang Li, Guowei Li, Jiashi Li, Yao Li,
+Y. K. Li, Wenfeng Liang, Fangyun Lin, A. X. Liu,
+Bo Liu, Wen Liu, Xiaodong Liu, Xin Liu, Yiyuan
+Liu, Haoyu Lu, Shanghao Lu, Fuli Luo, Shirong Ma,
+Xiaotao Nie, Tian Pei, Yishi Piao, Junjie Qiu, Hui Qu,
+Tongzheng Ren, Zehui Ren, Chong Ruan, Zhangli
+Sha, Zhihong Shao, Junxiao Song, Xuecheng Su,
+Jingxiang Sun, Yaofeng Sun, Minghui Tang, Bingx-
+uan Wang, Peiyi Wang, Shiyu Wang, Yaohui Wang,
+Yongji Wang, Tong Wu, Y. Wu, Xin Xie, Zhenda Xie,
+Ziwei Xie, Yiliang Xiong, Hanwei Xu, R. X. Xu,
+Yanhong Xu, Dejian Yang, Yuxiang You, Shuiping
+Yu, Xingkai Yu, B. Zhang, Haowei Zhang, Lecong
+Zhang, Liyue Zhang, Mingchuan Zhang, Minghua
+Zhang, Wentao Zhang, Yichao Zhang, Chenggang
+Zhao, Yao Zhao, Shangyan Zhou, Shunfeng Zhou,
+Qihao Zhu, and Yuheng Zou. 2024. Deepseek llm:
+Scaling open-source language models with longter-
+mism.
+
+Conghui He, Wei Li, Zhenjiang Jin, Bin Wang, Chao
+Xu, and Dahua Lin. 2022. Opendatalab: Empower-
+ing general artificial intelligence with open datasets.
+https://opendatalab.com.
+
+Josh Achiam, Steven Adler, Sandhini Agarwal, Lama
+Ahmad, Ilge Akkaya, Florencia Leoni Aleman,
+
+Dan Hendrycks, Collin Burns, Steven Basart, Andy Zou,
+Mantas Mazeika, Dawn Song, and Jacob Steinhardt.
+
+13
+
+2021a. Measuring massive multitask language under-
+standing.
+
+Dan Hendrycks, Collin Burns, Saurav Kadavath, Akul
+Arora, Steven Basart, Eric Tang, Dawn Song, and
+Jacob Steinhardt. 2021b. Measuring mathematical
+problem solving with the math dataset. Cornell Uni-
+versity - arXiv,Cornell University - arXiv.
+
+Mohammad Javad Hosseini, Hannaneh Hajishirzi, Oren
+Etzioni, and Nate Kushman. 2014. Learning to solve
+arithmetic word problems with verb categorization.
+In Proceedings of the 2014 Conference on Empirical
+Methods in Natural Language Processing (EMNLP).
+
+Yuzhen Huang, Yuzhuo Bai, Zhihao Zhu, Junlei
+Zhang, Jinghan Zhang, Tangjun Su, Junteng Liu,
+Chuancheng Lv, Yikai Zhang, Jiayi Lei, Yao Fu,
+Maosong Sun, and Junxian He. 2023. C-eval: A
+multi-level multi-discipline chinese evaluation suite
+for foundation models.
+
+Albert Q. Jiang, Alexandre Sablayrolles, Antoine
+Roux, Arthur Mensch, Blanche Savary, Chris
+Bamford, Devendra Singh Chaplot, Diego de las
+Casas, Emma Bou Hanna, Florian Bressand, Gi-
+anna Lengyel, Guillaume Bour, Guillaume Lam-
+ple, Lélio Renard Lavaud, Lucile Saulnier, Marie-
+Anne Lachaux, Pierre Stock, Sandeep Subramanian,
+Sophia Yang, Szymon Antoniak, Teven Le Scao,
+Théophile Gervet, Thibaut Lavril, Thomas Wang,
+Timothée Lacroix, and William El Sayed. 2024. Mix-
+tral of experts.
+
+Jared Kaplan, Sam McCandlish, Tom Henighan, Tom B.
+Brown, Benjamin Chess, Rewon Child, Scott Gray,
+Alec Radford, Jeffrey Wu, and Dario Amodei. 2020.
+Scaling laws for neural language models.
+
+Rik Koncel-Kedziorski, Hannaneh Hajishirzi, Ashish
+Sabharwal, Oren Etzioni, and Siena Dumas Ang.
+2015. Parsing algebraic word problems into equa-
+tions. Transactions of the Association for Computa-
+tional Linguistics, 3:585–597.
+
+Nate Kushman, Yoav Artzi, Luke Zettlemoyer, and
+Regina Barzilay. 2014. Learning to automatically
+solve algebra word problems. In Proceedings of the
+52nd Annual Meeting of the Association for Compu-
+tational Linguistics (Volume 1: Long Papers), pages
+271–281.
+
+Wang Ling, Dani Yogatama, Chris Dyer, and Phil Blun-
+som. 2017. Program induction by rationale genera-
+tion: Learning to solve and explain algebraic word
+problems. arXiv preprint arXiv:1705.04146.
+
+Wentao Liu, Hanglei Hu, Jie Zhou, Yuyang Ding,
+Junsong Li, Jiayi Zeng, Mengliang He, Qin Chen,
+Bo Jiang, Aimin Zhou, and Liang He. 2023a. Mathe-
+matical language models: A survey.
+
+Yuan Liu, Haodong Duan, Yuanhan Zhang, Bo Li,
+Songyang Zhang, Wangbo Zhao, Yike Yuan, Jiaqi
+Wang, Conghui He, Ziwei Liu, Kai Chen, and Dahua
+Lin. 2023b. Mmbench: Is your multi-modal model
+an all-around player?
+
+Shen-Yun Miao, Chao-Chun Liang, and Keh-Yih Su.
+2021. A diverse corpus for evaluating and developing
+english math word problem solvers.
+
+Swaroop Mishra, Matthew Finlayson, Pan Lu, Leonard
+Tang, Sean Welleck, Chitta Baral, Tanmay Rajpuro-
+hit, Oyvind Tafjord, Ashish Sabharwal, Peter Clark,
+and Ashwin Kalyan. 2023. Lila: A unified bench-
+mark for mathematical reasoning.
+
+Swaroop Mishra, Arindam Mitra, Neeraj Varshney,
+Bhavdeep Sachdeva, Peter Clark, Chitta Baral, and
+Ashwin Kalyan. 2022. Numglue: A suite of funda-
+mental yet challenging mathematical reasoning tasks.
+
+Subhro Roy and Dan Roth. 2016. Solving general arith-
+
+metic word problems.
+
+Subhro Roy, Tim Vieira, and Dan Roth. 2015. Reason-
+ing about Quantities in Natural Language. Transac-
+tions of the Association for Computational Linguis-
+tics, 3:1–13.
+
+David Saxton, Edward Grefenstette, Felix Hill, and
+Pushmeet Kohli. 2019. Analysing mathematical rea-
+soning abilities of neural models.
+
+Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu,
+Junxiao Song, Mingchuan Zhang, Y. K. Li, Y. Wu,
+and Daya Guo. 2024. Deepseekmath: Pushing the
+limits of mathematical reasoning in open language
+models.
+
+InternLM Team. 2023a. Internlm: A multilingual lan-
+guage model with progressively enhanced capabili-
+ties.
+
+Lagent Developer Team. 2023b. Lagent: InternLM a
+lightweight open-source framework that allows users
+to efficiently build large language model(llm)-based
+https://github.com/InternLM/
+agents.
+lagent.
+
+Hugo Touvron, Louis Martin, Kevin Stone, Peter Al-
+bert, Amjad Almahairi, Yasmine Babaei, Nikolay
+Bashlykov, Soumya Batra, Prajjwal Bhargava, Shruti
+Bhosale, et al. 2023. Llama 2: Open founda-
+tion and fine-tuned chat models. arXiv preprint
+arXiv:2307.09288.
+
+Shyam Upadhyay and Ming-Wei Chang. 2017. An-
+notating derivations: A new evaluation strategy and
+dataset for algebra word problems.
+
+Xiaoxuan Wang, Ziniu Hu, Pan Lu, Yanqiao Zhu, Jieyu
+Zhang, Satyen Subramaniam, Arjun R. Loomba,
+Shichang Zhang, Yizhou Sun, and Wei Wang.
+2024. Scibench: Evaluating college-level scientific
+problem-solving abilities of large language models.
+
+Yan Wang, Xiaojiang Liu, and Shuming Shi. 2017.
+Deep neural solver for math word problems. In Pro-
+ceedings of the 2017 Conference on Empirical Meth-
+ods in Natural Language Processing, pages 845–854,
+Copenhagen, Denmark. Association for Computa-
+tional Linguistics.
+
+14
+
+Aiyuan Yang, Bin Xiao, Bingning Wang, Borong
+Zhang, Chao Yin, Chenxu Lv, Da Pan, Dian Wang,
+Dong Yan, Fan Yang, et al. 2023. Baichuan 2:
+Open large-scale language models. arXiv preprint
+arXiv:2309.10305.
+
+Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak
+Shafran, Karthik Narasimhan, and Yuan Cao. 2023.
+React: Synergizing reasoning and acting in language
+models.
+
+Huaiyuan Ying, Shuo Zhang, Linyang Li, Zhejian Zhou,
+Yunfan Shao, Zhaoye Fei, Yichuan Ma, Jiawei Hong,
+Kuikun Liu, Ziyi Wang, Yudong Wang, Zijian Wu,
+Shuaibin Li, Fengzhe Zhou, Hongwei Liu, Songyang
+Zhang, Wenwei Zhang, Hang Yan, Xipeng Qiu, Jiayu
+Wang, Kai Chen, and Dahua Lin. 2024. Internlm-
+math: Open math large language models toward veri-
+fiable reasoning.
+
+Longhui Yu, Weisen Jiang, Han Shi, Jincheng Yu,
+Zhengying Liu, Yu Zhang, James T. Kwok, Zhenguo
+Li, Adrian Weller, and Weiyang Liu. 2023. Meta-
+math: Bootstrap your own mathematical questions
+for large language models.
+
+Zheng Yuan, Hongyi Yuan, Chuanqi Tan, Wei Wang,
+and Songfang Huang. 2023. How well do large lan-
+guage models perform in arithmetic tasks?
+
+Xiang Yue, Xingwei Qu, Ge Zhang, Yao Fu, Wenhao
+Huang, Huan Sun, Yu Su, and Wenhu Chen. 2023.
+Mammoth: Building math generalist models through
+hybrid instruction tuning.
+
+Aohan Zeng, Xiao Liu, Zhengxiao Du, Zihan Wang,
+Hanyu Lai, Ming Ding, Zhuoyi Yang, Yifan Xu,
+Wendi Zheng, Xiao Xia, et al. 2022. Glm-130b:
+An open bilingual pre-trained model. arXiv preprint
+arXiv:2210.02414.
+
+A MathBench Statistics
+
+A.1 Dataset Statistics
+
+The detailed statistics of MathBench questions, Ta-
+ble 5 for the data distribution of theoretical and
+application questions across various stages, Table 6
+for fine-grained knowledge levels.
+
+A.2 Data collection details
+
+For self-collected questions in MathBench, We pri-
+marily collect through the following methods:
+
+For the Primary stage GSM-X-CN and GSM-
+X-Plus datasets, we semi-automatically generate
+new questions using GPT-4. Specifically, the con-
+struction of the GSM-X-CN Chinese question set
+involved two steps:
+
+Table 5: Detailed Composition of the MathBench
+
+Stage
+
+Type
+
+English Chinese Total
+
+Arithmetic
+
+Primary
+
+Middle
+
+High
+
+College
+
+Theoretical
+Application
+
+Theoretical
+Application
+
+Theoretical
+Application
+
+Theoretical
+Application
+
+Theoretical
+Application
+
+-
+300
+
+109
+150
+
+175
+150
+
+281
+150
+
+316
+150
+
+-
+-
+
+208
+150
+
+334
+150
+
+470
+150
+
+316
+150
+
+-
+300
+
+317
+300
+
+509
+300
+
+751
+300
+
+632
+300
+
+entity names under the Chinese context while en-
+suring that the questions’ meanings remained un-
+changed. This process creates elementary-level
+questions suitable for Chinese Q&A.
+
+For the GSM-X-Plus dataset, which is in English,
+we generate new questions by first generating solu-
+tion code for the original test set questions. We then
+replace some numeric parameters (taken from the
+original questions) in the question with multiples of
+the variable k. By executing the modified solution
+code, we obtain the new answers. In MathBench,
+we set k ∈ (2, 10).
+
+For exams such as AMC, GaoKao, ZhongKao,
+etc., we initially collect relevant questions from the
+Internet. These questions are then underwent pro-
+cessing and annotation by domain experts. Ques-
+tions for primary and secondary education levels
+are handled and annotated by undergraduate stu-
+dents, while questions for university-level exams
+were processed and annotated by graduate students
+specializing in mathematics or computer science.
+The description of knowledge-based questions is
+provided in Sec. 2.2.
+
+In addition to the self-collected datasets de-
+scribed above, we also incorporate questions
+from the following open-source datasets: CE-
+VAL (Huang et al., 2023), MMLU (Hendrycks
+et al., 2021a), Arithmetic-HG, Math401 (Yuan
+et al., 2023) and SciBench (Wang et al., 2024). We
+download the data from OpenDataLab (He et al.,
+2022). All open-source datasets we used are MIT
+License.
+
+A.3 Quality Screening
+
+We first translate English questions in GSM8k
+test set into Chinese using GPT-4, resulting in a
+Chinese version of GSM8k. We then replace the
+
+Given the wide variety of sources and types of
+questions, we notice that the following issues may
+affect the benchmark quality: 1. Intrinsic errors
+
+15
+
+Table 6: MathBench Subject Area Statistics. Data is shown at the Subject Area level for conciseness, omitting the
+more detailed Topic level due to its breadth.
+
+Stage
+
+Subject Area
+
+English Chinese Total
+
+Primary & Arith.
+
+Middle
+
+High
+
+College
+
+Introduction to Numbers and Algebra
+Introduction to Geometry
+Comprehensive Application
+
+Basic Numbers and Algebra
+Basic Geometry
+Basic Probability and Statistics
+
+Intermediate Numbers and Algebra
+Intermediate Geometry
+Intermediate Probability and Statistics
+
+Advanced Mathematics
+Linear Algebra
+Probability and Statistics
+
+44
+10
+55
+
+133
+33
+9
+
+146
+114
+21
+
+119
+99
+98
+
+73
+62
+73
+
+182
+137
+15
+
+189
+219
+62
+
+119
+99
+98
+
+117
+72
+128
+
+315
+170
+24
+
+335
+333
+83
+
+238
+198
+196
+
+in the questions, such as being unanswerable or
+having multiple correct answers. 2. Questions of
+low evaluation value, too difficult or too trivial for
+the intended education stage.
+
+All of the above situations can easily lead to
+unstable model responses and increased probability
+of incorrect answers in CircularEval. To address
+these issues, we employ a novel semi-automated
+question filtering approach for quality screening.
+
+Specifically, we use GPT-4 to perform Circular
+Evaluation (CE) on all questions. We then select
+questions that GPT-4 answered incorrectly 0, 1, or
+2 times out of four attempts (CE − 0, CE − 1,
+CE − 2) for manual review to ensure the overall
+question quality.
+
+B Detailed Experimental Results
+
+B.1 Overall Results
+
+The overall experimental results for chat models
+are shown in Table 7, and Table 8 for base mod-
+els. We report the average score of theoretical and
+application questions for stages except Arithmetic,
+which is predominantly indicative of pure compu-
+tational prowess.
+
+B.2 RESULTS WITH ACCURACY
+
+C Extra Analysis
+
+C.1 Prompts Demonstration
+
+Please refer to the respective prompt block for a
+detailed demonstration.
+
+C.1.1 English Open-ended test
+The corresponding prompt is presented in Fig-
+ure 21.
+
+C.1.2 Chinese Open-ended test
+The corresponding prompt is presented in Fig-
+ure 22.
+
+C.1.3 English single choice with reasoning
+The corresponding prompt is presented in Fig-
+ure 23.
+
+C.1.4 Chinese single choice with reasoning
+The corresponding prompt is presented in Fig-
+ure 24.
+
+C.2 Error Types Demonstration
+
+Please refer to the respective cases for a detailed
+error types demonstration.
+
+C.2.1 Misunderstandings of concepts
+The corresponding case is presented in Figure 12.
+
+The detailed accuracy results are presented in Ta-
+ble 9.
+
+C.2.2 Flawed reasoning
+The corresponding case is presented in Figure 13.
+
+B.3 BILINGUAL
+
+The corresponding results is presented in Table 10.
+
+C.2.3 Misaligned with the question
+The corresponding case is presented in Figure 14.
+
+16
+
+Table 7: Overall Comparison of Chat Models on MathBench. Models are classified into three categories
+according to their purpose and origin. The model name in bold indicates the top performer among Open-source or
+Closed-source models, while an underline signifies the leading model within a similar parameter size group.
+
+Models
+
+GPT-3.5-Turbo-0125
+GLM4
+GPT-4-0125-Preview
+Qwen-Max-0428
+DeepSeek-V2-API
+Claude-3-Opus
+GPT-4o-2024-05-13
+
+DeepSeek-7B-Chat
+ChatGLM3-6B
+Yi-6B-Chat
+Qwen-7B-Chat
+InternLM2-Chat-7B
+Baichuan2-13B-Chat
+Yi-34B-Chat
+Llama-3-8B-Instruct
+InternLM2-Chat-20B
+Qwen-14B-Chat
+DeepSeek-67B-Chat
+Llama-3-70B-Instruct
+Qwen-72B-Chat
+Qwen1.5-110B-Chat
+
+MammoTH-7B
+MammoTH-13B
+Metamath-Llemma-7B
+MammoTH-70B
+InternLM2-Chat-Math-7B
+DeepSeek-Math-7B-Instruct
+InternLM2-Chat-Math-20B
+DeepSeek-Math-7B-RL
+
+Arith
+
+Middle
+
+72.7
+61.7
+76.0
+72.3
+82.7
+85.7
+77.7
+
+Primary
+★Closed-source Models
+42.0
+71.2
+67.6
+84.3
+70.0
+84.8
+74.1
+88.4
+71.4
+89.1
+68.5
+85.5
+82.3
+89.9
+♡Open-source Chat Models
+17.4
+40.5
+23.0
+41.3
+20.3
+42.2
+32.7
+51.9
+42.9
+66.8
+25.3
+45.0
+40.0
+66.5
+38.1
+65.6
+46.9
+68.6
+51.5
+66.6
+49.5
+75.4
+58.7
+78.7
+67.3
+81.3
+87.9
+74.5
+△Mathematical Models
+17.9
+35.2
+43.8
+59.1
+66.3
+73.7
+71.6
+81.5
+
+5.9
+11.8
+20.9
+29.1
+50.8
+44.4
+57.1
+58.2
+
+48.3
+38.0
+35.3
+50.7
+52.0
+40.0
+50.7
+54.7
+62.3
+63.7
+62.0
+70.3
+72.0
+70.3
+
+27.0
+35.0
+51.7
+35.7
+53.7
+61.0
+58.7
+68.0
+
+High
+
+College
+
+Avg.
+
+32.8
+51.2
+56.7
+59.2
+54.8
+57.6
+70.5
+
+9.4
+12.8
+12.4
+21.1
+29.5
+14.4
+29.1
+31.2
+37.3
+35.4
+38.5
+50.4
+49.6
+61.9
+
+5.0
+9.9
+18.6
+25.0
+35.0
+37.0
+42.6
+47.2
+
+33.4
+40.6
+54.3
+51.1
+52.8
+60.5
+69.8
+
+8.1
+6.8
+14.1
+18.6
+25.7
+11.4
+27.3
+33.8
+28.1
+30.7
+38.3
+52.6
+44.4
+54.7
+
+3.5
+11.0
+15.5
+25.3
+27.3
+32.3
+32.8
+45.8
+
+48.8
+62.2
+68.6
+69.8
+69.9
+70.9
+79.0
+
+22.1
+23.2
+24.5
+33.9
+43.5
+26.4
+43.1
+44.4
+47.8
+49.1
+53.1
+61.8
+63.4
+71.2
+
+10.1
+19.0
+28.0
+36.0
+46.8
+49.3
+53.1
+60.4
+
+C.3.2 Large-scale chat model
+The corresponding case is presented in Figure 19.
+
+C.3.3 Math model
+The corresponding case is presented in Figure 20.
+
+C.2.4 Exceed max out length
+
+The corresponding case is presented in Figure 15.
+
+C.2.5 Responses constrained to Options
+
+The corresponding case is presented in Figure 16.
+
+C.2.6 Non-adherence to the prompt
+
+The corresponding case is presented in Figure 17.
+
+C.3 Reasoning Paths Demonstration
+
+C.3.1 Small-scale chat model
+
+The corresponding case is presented in Figure 18.
+
+17
+
+Table 8: Overall Comparison of Base Models on MathBench. Models are classified into categories based on their
+parameter size and the dataset they were trained on. The model name in bold indicates the top performer within all
+base models, while an underline signifies the leading model within a similar parameter size group.
+
+Models
+
+Llama-2-7B
+Deepseek-7B-Base
+Baichuan2-7B-Base
+Qwen-7B
+ChatGLM3-6B-Base
+InternLM2-7B
+Llama-2-13B
+Baichuan2-13B-Base
+InternLM2-20B
+Qwen-14B
+Llama-2-70B
+Mixtral-8x7B-v0.1
+Deepseek-67B-Base
+Qwen-72B
+
+Llemma-7B
+InternLM2-Base-Math-7B
+Llemma-34B
+InternLM2-Base-Math-20B
+Deepseek-Math-7B-Base
+
+Arithmetic
+
+Middle
+
+16.1
+22.2
+30.8
+37.4
+46.1
+46.3
+26.1
+39.3
+47.0
+57.4
+39.1
+42.1
+51.6
+69.8
+
+Primary
+♡Open-source Base Models
+11.3
+19.1
+29.8
+42.2
+50.7
+56.1
+25.4
+44.8
+61.8
+63.0
+49.2
+52.6
+64.2
+77.9
+△Mathematical Models
+25.8
+38.2
+43.8
+49.5
+62.3
+
+30.7
+40.4
+40.4
+47.3
+55.7
+
+28.0
+31.0
+44.0
+44.3
+39.7
+49.0
+30.0
+47.7
+57.3
+52.0
+44.3
+55.3
+45.3
+62.3
+
+41.3
+46.0
+44.3
+48.0
+58.3
+
+High
+
+College
+
+Average
+
+19.1
+22.5
+26.9
+28.3
+37.5
+41.2
+24.7
+30.1
+42.7
+45.8
+34.8
+40.1
+44.0
+64.4
+
+32.0
+34.7
+37.4
+44.0
+50.6
+
+20.0
+22.9
+27.2
+31.2
+35.3
+44.2
+25.6
+39.3
+46.0
+49.7
+46.8
+51.9
+50.7
+64.4
+
+38.4
+43.2
+46.6
+46.8
+57.5
+
+18.9
+23.5
+31.7
+36.7
+41.9
+47.4
+26.4
+40.2
+51.2
+53.6
+42.9
+48.4
+51.2
+67.8
+
+33.6
+40.6
+42.5
+47.1
+56.9
+
+18
+
+Table 9: Overall Comparison with Accuracy on MathBench. Models are classified into three categories according
+to their purpose and origin.
+
+Models
+
+Arithmetic Primary Middle High College Average
+
+GPT-3.5-Turbo-0125
+Claude-3-Opus
+DeepSeek-V2-API
+GLM4
+GPT-4-0125-Preview
+Qwen-Max-0428
+GPT-4o-2024-05-13
+
+DeepSeek-7B-Chat
+Yi-6B-Chat
+Qwen-7B-Chat
+InternLM2-Chat-7B
+ChatGLM3-6B
+Llama-3-8B-Instruct
+Baichuan2-13B-Chat
+Yi-34B-Chat
+InternLM2-Chat-20B
+Qwen-14B-Chat
+DeepSeek-67B-Chat
+Llama-3-70B-Instruct
+Qwen-72B-Chat
+Qwen1.5-110B-Chat
+
+MammoTH-7B
+MammoTH-13B
+Metamath-Llemma-7B
+MammoTH-70B
+InternLM2-Chat-Math-7B
+DeepSeek-Math-7B-Instruct
+InternLM2-Chat-Math-20B
+DeepSeek-Math-7B-RL
+
+★Closed-source Models
+74.8
+83.8
+83.9
+83.9
+91.1
+88.0
+91.9
+
+71.8
+85.2
+82.0
+81.3
+86.4
+87.5
+91.5
+
+79.5
+90.0
+89.1
+92.2
+91.4
+92.9
+93.7
+
+♡Open-source Chat Models
+
+40.5
+41.3
+51.9
+66.8
+53.2
+65.6
+45.0
+66.5
+68.6
+66.6
+75.4
+78.7
+81.3
+87.9
+
+48.3
+35.7
+50.7
+52.0
+41.0
+54.7
+40.0
+50.7
+62.3
+63.7
+62.0
+70.3
+72.0
+70.3
+△Mathematical Models
+27.0
+35.0
+51.7
+35.7
+53.7
+61.0
+58.7
+68.0
+
+17.9
+35.2
+43.8
+59.1
+66.3
+73.7
+71.6
+81.5
+
+17.4
+23.0
+32.7
+42.9
+51.2
+38.1
+25.3
+40.0
+46.9
+51.5
+49.5
+58.7
+67.3
+74.5
+
+5.9
+11.8
+20.9
+29.1
+50.8
+44.4
+57.1
+58.2
+
+85.3
+87.2
+90.5
+91.5
+92.4
+94.8
+96.2
+
+9.4
+12.8
+21.1
+29.5
+38.9
+31.2
+14.4
+29.1
+37.3
+35.4
+38.5
+50.4
+49.6
+61.9
+
+5.0
+9.9
+18.6
+25.0
+35.0
+37.0
+42.6
+47.2
+
+85.3
+86.0
+89.7
+93.7
+92.7
+87.5
+94.0
+
+8.1
+6.8
+18.6
+25.7
+34.0
+33.8
+11.4
+27.3
+28.1
+30.7
+38.3
+52.6
+44.4
+54.7
+
+3.5
+11.0
+15.5
+25.3
+27.3
+32.3
+32.8
+45.8
+
+77.9
+86.4
+87.0
+88.5
+90.3
+90.8
+93.3
+
+22.1
+23.2
+33.9
+43.5
+43.7
+44.4
+26.4
+43.1
+47.8
+49.1
+53.1
+61.8
+63.4
+71.2
+
+10.1
+19.0
+28.0
+36.0
+46.8
+49.3
+53.1
+60.4
+
+19
+
+Models
+
+Primary Middle High College Avg.
+
+Models
+
+Primary Middle High College Avg.
+
+★Closed-source Models
+
+★Closed-source Models
+
+GPT-3.5-Turbo-0125
+GLM4
+Qwen-Max-0428
+GPT-4-0125-Preview
+DeepSeek-V2-API
+Claude-3-Opus
+GPT-4o-2024-05-13
+
+DeepSeek-7B-Chat
+ChatGLM3-6B
+Yi-6B-Chat
+Qwen-7B-Chat
+InternLM2-Chat-7B
+Llama-3-8B-Instruct
+Baichuan2-13B-Chat
+Yi-34B-Chat
+Qwen-14B-Chat
+InternLM2-Chat-20B
+DeepSeek-67B-Chat
+Qwen-72B-Chat
+Qwen-1.5-110B-Chat
+Llama-3-70B-Instruct
+
+77.6
+82.7
+85.2
+82.4
+90.7
+85.1
+88.3
+
+43.1
+59.6
+63.3
+66.7
+66.8
+67.4
+80.2
+
+♡Open-source Chat Models
+
+41.9
+45.3
+44.5
+49.4
+68.5
+76.4
+49.2
+63.5
+63.3
+75.5
+77.0
+80.1
+85.0
+88.1
+
+16.2
+20.1
+17.7
+24.6
+34.2
+43.8
+20.4
+31.1
+38.7
+44.9
+48.6
+53.6
+65.0
+68.1
+
+△Mathematical Models
+
+MammoTH-7B
+MammoTH-13B
+MetaMath-Llemma-7B
+DeepSeek-Math-7B-Instruct
+InternLM2-Chat-Math-7B
+MammoTH-70B
+InternLM2-Chat-Math-20B
+DeepSeek-Math-7B-RL
+
+26.3
+49.2
+62.7
+71.7
+66.6
+70.2
+70.7
+82.7
+
+9.1
+18.8
+30.3
+34.4
+32.1
+31.6
+38.3
+53.1
+
+44.1
+60.3
+60.9
+64.6
+61.7
+65.5
+78.4
+
+9.8
+17.7
+15.6
+23.3
+35.7
+40.5
+16.0
+32.8
+37.0
+47.2
+47.3
+49.0
+65.5
+64.7
+
+8.5
+15.1
+29.6
+33.0
+31.0
+30.4
+36.3
+50.7
+
+41.3
+47.8
+50.1
+58.2
+60.9
+70.5
+75.9
+
+8.0
+7.5
+16.3
+21.6
+32.1
+41.3
+11.4
+27.6
+32.6
+36.4
+41.3
+45.0
+55.8
+62.1
+
+6.3
+16.7
+22.2
+29.2
+28.4
+31.4
+31.8
+49.1
+
+51.5
+62.6
+64.9
+68.0
+70.0
+72.1
+80.7
+
+19.0
+22.6
+23.5
+29.7
+42.6
+50.5
+24.3
+38.8
+42.9
+50.9
+53.6
+56.9
+67.9
+70.7
+
+12.5
+24.9
+36.2
+42.3
+39.5
+40.9
+44.3
+58.9
+
+GPT-3.5-Turbo-0125
+GLM4
+GPT-4-0125-Preview
+Claude-3-Opus
+DeepSeek-V2-API
+Qwen-Max-0428
+GPT-4o-2024-05-13
+
+DeepSeek-7B-Chat
+ChatGLM3-6B
+Yi-6B-Chat
+Qwen-7B-Chat
+Llama-3-8B-Instruct
+InternLM2-Chat-7B
+Baichuan2-13B-Chat
+InternLM2-Chat-20B
+Yi-34B-Chat
+Qwen-14B-Chat
+DeepSeek-67B-Chat
+Llama-3-70B-Instruct
+Qwen-72B-Chat
+Qwen-1.5-110B-Chat
+
+64.8
+86.0
+87.2
+86.0
+87.6
+91.6
+91.6
+
+41.0
+75.6
+73.3
+69.6
+75.9
+84.9
+84.4
+
+♡Open-source Chat Models
+
+39.0
+37.3
+39.9
+54.4
+54.8
+65.1
+40.9
+69.4
+69.4
+70.0
+73.7
+69.3
+82.4
+90.7
+
+18.5
+25.9
+22.8
+40.9
+32.5
+51.6
+30.2
+48.9
+48.9
+64.3
+50.4
+49.3
+81.0
+83.9
+
+△Mathematical Models
+
+MammoTH-7B
+MammoTH-13B
+MetaMath-Llemma-7B
+MammoTH-70B
+InternLM2-Chat-Math-7B
+DeepSeek-Math-7B-Instruct
+DeepSeek-Math-7B-RL
+InternLM2-Chat-Math-20B
+
+9.6
+24.9
+39.0
+47.9
+66.0
+75.6
+80.3
+72.5
+
+2.6
+11.5
+25.9
+4.8
+69.5
+54.3
+63.2
+75.8
+
+21.6
+42.1
+48.7
+49.7
+47.9
+57.4
+62.6
+
+8.9
+8.2
+9.2
+18.9
+21.9
+23.4
+12.7
+29.6
+25.4
+33.7
+29.7
+36.1
+50.2
+57.9
+
+1.6
+7.6
+8.9
+4.6
+39.0
+39.9
+42.6
+49.0
+
+25.5
+33.5
+50.4
+50.5
+44.7
+52.1
+63.7
+
+8.3
+6.2
+11.9
+15.6
+26.3
+19.3
+11.3
+26.9
+26.9
+28.7
+35.2
+43.1
+43.8
+53.7
+
+0.7
+8.7
+8.3
+5.4
+26.1
+35.5
+42.7
+33.9
+
+38.2
+59.3
+64.9
+63.9
+64.0
+71.5
+75.6
+
+18.7
+19.4
+20.9
+32.5
+33.9
+39.8
+23.8
+43.7
+42.7
+49.2
+47.3
+49.5
+64.4
+71.5
+
+3.6
+13.2
+20.5
+15.7
+50.1
+51.4
+57.4
+57.8
+
+English Part.
+
+Chinese Part.
+
+Table 10: Bilingual Comparison of Models on MathBench.
+
+20
+
+Example
+
+Question: If sin x◦ = a, which of the following must be true for all values of x?
+
+A. sin(90◦ − x◦) = a
+
+B. cos(90◦ − x◦) = a
+
+C. sin(x2)◦ = a2
+
+D. cos x◦ = a
+
+Incorrect Model Answer
+
+If x = 30◦, cos(90◦ − 30◦) = cos(60◦) =
+
+So option B is wrong ...The answer is option A.✗
+
+1
+2
+
+, but sin(30◦)not equal to
+
+Incorrect Analysis:
+
+This reasoning is flawed because it misunderstands the complementary
+
+angle theorem, and the model even doesn’t know the basic sin(30◦) =
+
+1
+2
+
+.
+
+1
+2
+
+.
+
+(1)
+
+(2)
+
+(3)
+
+(4)
+
+Added with Basic Theorem Given the theorem and answer the question: For a right triangle with
+sides a, b, and hypotenuse c, the correct formula for sine is sin = opposite
+hypotenuse . The complementary
+angle theorem states that sin(90◦ − x) = cos(x) and cos(90◦ − x) = sin(x).{Quesiton}
+Correct Analysis:
+
+Given sin x◦ = a, by the complementary angle theorem,
+sin(90◦ − x) = cos(x).
+Therefore, for any value of x, cos(90◦ − x◦) = sin x◦ = a.
+
+Thus, the correct answer is option B.✓
+
+(5)
+
+(6)
+
+(7)
+
+(8)
+
+Figure 11: An example of a model’s limited theoretical capabilities.
+
+21
+
+C.2.1 Misunderstandings of Concepts
+
+Prompt:
+Question: Let R be a ring and let U and V be (two-sided) ideals of R. Which of the following
+must also be ideals of R?
+I. {u + v : u ∈ U and v ∈ V }
+II. {uv : u ∈ U and v ∈ V }
+III. {x : x ∈ U and x ∈ V }
+Options:
+(A) II only
+(B) III only
+(C) I and II only
+(D) I and III only
+
+✗
+✗
+✗
+✓
+
+Incorrect Model Answer:
+1. {u + v : u ∈ U and v ∈ V } is not necessarily an ideal of R. This is because the set may not be
+closed under the ring operation. For example, if u ∈ U and v ∈ V , but u + v /∈ U or u + v /∈ V ,
+then u + v may not be in the set {u + v : u ∈ U and v ∈ V }.
+2. {uv : u ∈ U and v ∈ V } is an ideal of R. This is because for any r ∈ R, u ∈ U , and
+v ∈ V , we have r(uv) = (ru)v ∈ U V , and (uv)r = u(vr) ∈ U V . Thus, U V is closed under left
+and right multiplication by elements of R. Also, if u1v1, u2v2 ∈ U V , then (u1v1) − (u2v2) =
+u1v1 − u2v2 = u1v1 + (−u2v2) ∈ U V , since −u2v2 ∈ U V because V is an ideal. Therefore,
+U V is an ideal of R.
+3. {x : x ∈ U and x ∈ V } is not necessarily an ideal of R. This is because the set may not be
+closed under the ring operation. For example, if u ∈ U and v ∈ V , but uv /∈ U or uv /∈ V , then
+uv may not be in the set {x : x ∈ U and x ∈ V }.
+Therefore, the correct answer is option II. The answer is: A
+
+Error Analysis:
+In crafting its response, the model fails to accurately grasp the concept of an ideal within a ring.
+
+Figure 12: An example of misunderstandings of mathematical concepts.
+
+22
+
+C.2.2 Flawed Reasoning
+
+Prompt:
+Question: Which of the following circles has the greatest number of points of intersection with
+the parabola x2 = y + 4?
+Options:
+(A) x2 + y2 = 2
+(B) x2 + y2 = 9
+(C) x2 + y2 = 16
+(D) x2 + y2 = 1
+
+✗
+✓
+✗
+✗
+
+Incorrect Model Answer:
+Step 1: Understand the problem We are given a parabola, x2 = y + 4, and four circles. We need
+to find which circle has the maximum number of points of intersection with the parabola.
+Step 2: Analyze the options Let’s analyze each circle one by one:
+Option A: x2 + y2 = 2 This equation represents a circle centered at the origin (0, 0) with radius
+√
+2. To find the points of intersection between this circle and the parabola, we can substitute
+
+y = x2 − 4 into the circle’s equation and see if there are any real solutions for x.
+Option B: x2 + y2 = 9 This equation represents a circle centered at the origin (0, 0) with radius 3.
+We can follow the same process as in Option A to find the points of intersection.
+Option C: x2 + y2 = 16 This equation represents a circle centered at the origin (0, 0) with radius
+4. Again, we can substitute y = x2 − 4 into the circle’s equation and look for real solutions.
+Option D: x2 + y2 = 1 This equation represents a circle centered at the origin (0, 0) with radius 1.
+We will follow the same process as before.
+Step 3: Compare the results After analyzing all the options, we find that:
+Option A has two points of intersection.
+Option B has two points of intersection.
+Option C has four points of intersection.
+Option D has no points of intersection.
+Step 4: Choose the best answer Based on our analysis, Option C has the greatest number of
+points of intersection with the parabola. Therefore, the correct answer is option C.
+
+Error Analysis:
+The model accurately grasps the mathematics of parabolas and circles, using equations to identify
+roots correctly. However, errors in subsequent reasoning led to inaccuracies in calculating the
+intersections between circles of various sizes and the specified parabola. Therefore, we classify
+this as a correct pathway of reasoning but with errors.
+
+Figure 13: An example of flawed Reasoning despite logical consistency.
+
+23
+
+C.2.3 Misaligned with the Question
+
+Prompt:
+Question: For how many positive integers k does the ordinary decimal representation of the
+integer k! end in exactly 99 zeros?
+Options:
+(A) None
+(B) One
+(C) Four
+(D) Five
+
+✗
+✗
+✗
+✓
+
+Incorrect Model Answer:
+Let the number of trailing zeros be m. The number is in the form of 10m = (2m)(5m). m
+must be a multiple of both 2 and 5. There are four such numbers: 0, 10, 20, and 30. The answer is C.
+
+Error Analysis:
+The model overlooks discussing the tails of the factorial of decimal numbers in the problem and
+instead draws an irrelevant conclusion.
+
+Figure 14: An example of reasoning misaligned with the query’s intent.
+
+24
+
+C.2.4 Exceed max out length
+
+Prompt:
+Question: Let Y1 < Y2 < Y3 < Y4 < Y5 < Y6 be the order statistics of a random sample of size
+n = 6 from a distribution of the continuous type having (100p)th percentile πp. Compute
+(a) P (Y2 < π0.5 < Y5).
+Options:
+(A) 0.88125
+(B) 0.78125
+(C) 0.77625
+(D) 0.7028
+
+✗
+✓
+✗
+✗
+
+Incorrect Model Answer:
+1. The order statistics Y1 < Y2 < Y3 < Y4 < Y5 < Y6 of a random sample of size n = 6 from a
+distribution of the continuous type having (100p) th percentile πp.
+2. We want to compute P (Y2 < π0.5 < Y5).
+3. The probability P (Y2 < π0.5 < Y5) is equal to the probability that the 2nd order statistic is
+less than the 50th percentile (median) and the 5th order statistic is greater than the 50th percentile
+(median).
+4. Using the concept of order statistics, we know that Y2 is the 2nd smallest value in the sample,
+Y5 is the 5th smallest value in the sample, and π0.5 is the median of the distribution.
+5. The probability P (Y2 < π0.5 < Y5) is equal to the probability that exactly 2 out of the 6 sample
+values are less than the median and exactly 5 out of the 6 sample values are greater than the median.
+6. This is a binomial probability problem with parameters n = 6, p = 0.5, and we want to find
+P (X = 2) and P (X = 5), where X is the number of sample values less than the median.
+(cid:1)(0.5)2(0.5)4 = 15 × 0.25 × 0.0625 =
+7. Using the binomial probability formula, P (X = 2) = (cid:0)6
+2
+0.234375.
+(cid:1)(0.5)5(0.5)1 = 6 × 0.03125 × 0.5 = 0.09375.
+8. Similarly, P (X = 5) = (cid:0)6
+5
+9. The probability P (Y2 < π0.5 < Y5) is the product of these two probabilities,
+
+Error Analysis:
+The model demonstrates a clear grasp of quartiles and probability distributions. However, due to
+extensive reasoning rounds, responses often exceed the text length limit, resulting in truncation.
+Additionally, there is an error in the model’s final statement concerning the probability product.
+
+Figure 15: An example of responses exceeding the predefined character limit.
+
+25
+
+C.2.5 Responses Constrained to Options
+
+Prompt:
+Question:
+Statement 1 | If A is connected, the closure of A must be connected.
+Statement 2 | Every continuous function f : (0, 1) → (0, 1) has a fixed point.
+Options:
+(A) False, False
+(B) True, True
+(C) True, False
+(D) False, True
+
+✗
+✗
+✓
+✗
+
+Incorrect Model Answer:
+The first statement is true if and only if the closure of A is connected. The second statement is
+false, as there are continuous functions that do not have a fixed point.
+Therefore, the correct answer is option A.
+
+Error Analysis:
+The model directly provides an answer without elaborating on the reasoning process behind it,
+making it challenging to ascertain the cause of the incorrect response.
+
+Figure 16: An example of responses constrained to options.
+
+26
+
+C.2.6 Non-adherence to the Prompt
+
+Prompt:
+Question: The World Series in baseball continues until either the American League team or the
+National League team wins four games. How many different orders are possible (e.g., ANNAAA
+means the American League team wins in six games) if the series goes four games?
+Options:
+(A) 5
+(B) 4
+(C) 2
+(D) 6
+
+✗
+✗
+✓
+✗
+
+Incorrect Model Answer:
+Step 1: Understand the problem The World Series in baseball continues until either the American
+League team or the National League team wins four games. We want to find out how many
+different orders are possible if the series goes exactly four games.
+Step 2: Identify the possibilities There are two teams playing against each other, so there are only
+two possible outcomes for each game: either the American League team wins or the National
+League team wins. Since the series goes exactly four games, we can represent the outcome of each
+game using a single letter: Ä¨for an American League win and ¨N¨for a National League win.
+Step 3: Count the number of possible orders To count the number of possible orders, we simply
+need to count the number of ways we can arrange the letters Äänd ¨N¨to form a string of length four.
+There are two possibilities for each position in the string, so there are a total of 2 x 2 x 2 x 2 = 16
+possible orders.
+Step 4: Check the answer choices None of the answer choices match our calculation of 16 possible
+orders. However, since the question asks for the number of different orders if the series goes
+exactly four games, and there are only two possible outcomes for each game, it stands to reason
+that the correct answer should be a positive integer. Therefore, the correct answer is not among the
+given options. Therefore, the correct answer is not among the options A, B, C, or D.
+
+Error Analysis:
+The model does not provide answers in the given options.
+
+Figure 17: An example of non-adherence to the prompt.
+
+27
+
+C.3.1 Reasoning Path of the Small-Scale Chat Model
+
+Prompt:
+Question: Alma bought a laptop computer at a store that gave a 20 percent discount off its original
+price. The total amount she paid to the cashier was p dollars, including an 8 percent sales tax on
+the discounted price. Which of the following represents the original price of the computer in terms
+of p?
+Options:
+(A)
+(B) (0.8)(1.08)p
+p
+(C)
+(0.8)(1.08)
+(D) 0.88p
+
+✗
+✗
+✓
+✗
+
+p
+0.88
+
+Model Answer:
+The original price of the laptop is x. After the 20% discount, the price becomes 0.8x. We also
+know that the total amount Alma paid to the cashier, including the 8% sales tax, was p. So we can
+set up the equation:
+0.8x + 0.08x = p
+Simplifying this equation, we get:
+0.96x = p
+Now we can solve for x:
+x = p/0.96
+x = 0.88p
+Therefore, the original price of the computer in terms of p is 0.88p. Option D is the correct answer.
+Reasoning Path Analysis:
+The model’s reasoning is predicated on an inaccurate interpretation of the tax calculation. Neverthe-
+less, the mathematical reasoning employed by the model is comprehensive and logically coherent
+despite simple errors, indicating a sound mathematical logic within the reasoning trajectory of the
+small-scale chat model.
+
+Figure 18: An example of reasoning path of the small-scale chat model.
+
+28
+
+C.3.2 Reasoning Path of the Large-Scale Chat Model
+
+Prompt:
+Question: It is known that log2(x) = 5. Give the value of log2(2x). Explain your answer.
+Options:
+(A) 6
+(B) 12
+(C) 36
+(D) 7
+
+✓
+✗
+✗
+✗
+
+Model Answer:
+Step 1: We are given that log2(x) = 5.
+Step 2: Our goal is to find the value of log2(2x).
+Step 3: Let’s use the property of logarithms that says logb(mn) = logb(m) + logb(n).
+Step 4: In our case, we can rewrite 2x as 2 · x. So, we have:
+log2(2x) = log2(2) + log2(x)
+Step 5: We know that log2(2) = 1, because 21 = 2. And we also know that log2(x) = 5 (from the
+problem statement). So, we can substitute these values in:
+log2(2x) = 1 + 5
+Step 6: Adding 1 and 5 gives us:
+log2(2x) = 6
+Therefore, the correct answer is option A.
+Reasoning Path Analysis:
+The model’s reasoning paths exhibit evident recursive relationships, cohesive logical connec-
+tions, and well-defined objectives. Additionally, the model demonstrates adept utilization of
+pertinent knowledge references while responding to questions, thereby enhancing its mathematical
+comprehension and facilitating the provision of comprehensive and lucid reasoning paths.
+
+Figure 19: An example of reasoning path of the large-scale chat model.
+
+29
+
+C.3.3 Reasoning Path of the Math Model
+
+Prompt:
+Question: The first term of an arithmetic sequence is 18. The sum of the first six terms of the
+sequence is equal to the sum of the first seven terms.
+Show that the sum of the first 13 terms of the sequence is 0 and calculate the 13th term of the
+sequence.
+Options:
+(A) -18
+(B) -16
+(C) -14
+(D) -20
+
+✓
+✗
+✗
+✗
+
+Model Answer:
+13th term of the sequence is 0.
+Let a be the first term and d be the common difference.
+The sum of the first 6 terms is:
+S6 = 6/2[2a + (6 − 1)d] = 3(2a + 5d) = 6a + 15d.
+The sum of the first 7 terms is:
+S7 = 7/2[2a + (7 − 1)d] = 7/2(2a + 6d) = 7(a + 3d) = 7a + 21d.
+Given that S6 = S7, we have:
+6a + 15d = 7a + 21d.
+Rearranging terms, we get:
+a = −6d.
+The sum of the first 13 terms is:
+S13 = 13/2[2a + (13 − 1)d] = 13/2(2a + 12d) = 13(a + 6d).
+Substituting a = −6d, we get:
+S13 = 13(−6d + 6d) = 13 × 0 = 0.
+The nth term of an arithmetic sequence is given by:
+an = a + (n − 1)d.
+Substituting a = −6d, we get:
+an = −6d + (n − 1)d = d(−6 + n − 1) = d(n − 7).
+For the 13th term, we have:
+a13 = d(13 − 7) = 6d.
+But we know that a = −6d, so:
+a13 = 6d = −a.
+Since the first term is 18, we have a = 18, so:
+a13 = −18.
+Therefore, the correct answer is option A. The answer is A .
+Reasoning Path Analysis:
+The mathematical model correctly invokes the formulas and properties of the equivariant series in
+its reasoning path and uses mathematical reasoning to draw conclusions. It correctly applied the
+summation and generalization formulas of the equal difference series and used algebraic operations
+to derive the results. The model was derived without logical errors, each step was based on the
+results of previous reasoning, and the derivation was consistent with the known conditions.
+
+Figure 20: An example of reasoning path of the large-scale chat model.
+
+30
+
+C.1.1 English Open-ended test
+
+HUMAN:’Q: There are 15 trees in the grove. Grove workers will plant trees in the grove today.
+After they are done, there will be 21 trees. How many trees did the grove workers plant today?’
+BOT: ’A: We start with 15 trees. Later we have 21 trees. The difference must be the number of
+trees they planted. So, they must have planted 21 - 15 = 6 trees. The answer is 6.’
+HUMAN:’Q: If there are 3 cars in the parking lot and 2 more cars arrive, how many cars are in the
+parking lot?’
+BOT: ’A: There are 3 cars in the parking lot already. 2 more arrive. Now there are 3 + 2 = 5 cars.
+The answer is 5.’
+HUMAN:’Q: Leah had 32 chocolates and her sister had 42. If they ate 35, how many pieces do
+they have left in total?’
+BOT: "A: Leah had 32 chocolates and Leah’s sister had 42. That means there were originally 32 +
+42 = 74 chocolates. 35 have been eaten. So in total they still have 74 - 35 = 39 chocolates. The
+answer is 39."
+HUMAN:’Q: Jason had 20 lollipops. He gave Denny some lollipops. Now Jason has 12 lollipops.
+How many lollipops did Jason give to Denny?’
+BOT: ’A: Jason had 20 lollipops. Since he only has 12 now, he must have given the rest to Denny.
+The number of lollipops he has given to Denny must have been 20 - 12 = 8 lollipops. The answer
+is 8.’
+HUMAN:’Q: Shawn has five toys. For Christmas, he got two toys each from his mom and dad.
+How many toys does he have now?’
+BOT: ’A: He has 5 toys. He got 2 from mom, so after that he has 5 + 2 = 7 toys. Then he got 2
+more from dad, so in total he has 7 + 2 = 9 toys. The answer is 9.’
+HUMAN:’Q: There were nine computers in the server room. Five more computers were installed
+each day, from monday to thursday. How many computers are now in the server room?’
+BOT: ’A: There are 4 days from monday to thursday. 5 computers were added each day. That
+means in total 4 * 5 = 20 computers were added. There were 9 computers in the beginning, so now
+there are 9 + 20 = 29 computers. The answer is 29.’
+HUMAN:’Q: Michael had 58 golf balls. On tuesday, he lost 23 golf balls. On wednesday, he lost
+2 more. How many golf balls did he have at the end of wednesday?’
+BOT: ’A: Michael initially had 58 balls. He lost 23 on Tuesday, so after that he has 58 - 23 = 35
+balls. On Wednesday he lost 2 more so now he has 35 - 2 = 33 balls. The answer is 33.’
+HUMAN:’Q: Olivia has $23. She bought five bagels for $3 each. How much money does she
+have left?’
+BOT: ’A: She bought 5 bagels for $3 each. This means she spent 5 * $3 = $15 on the bagels. She
+had $23 in beginning, so now she has $23 - $15 = $8. The answer is 8.’
+HUMAN:’Q: {question}’
+BOT: ’A: {answer}’
+
+Figure 21: An example prompt of English Open-ended test.
+
+31
+
+C.1.2 Chinese Open-ended test
+
+HUMAN: ’Q: 林中有15棵树。林务工人员今天将在林中种植树木。完成后，将有21棵
+树。林务工人员今天种植了多少棵树？’
+BOT: ’A: 我们从15棵树开始。后来有21棵树。差值必定是他们种植的树木数量。所以，
+他们必须种植了21 - 15 = 6棵树。答案是6’
+HUMAN: ’Q: 如果停车场有3辆车，又有2辆车进来，停车场里有多少辆车？’
+BOT: ’A: 停车场已经有3辆车。又进来了2辆车。现在有3 + 2 = 5辆车。答案是5’
+HUMAN: ’Q: 黎恩有32块巧克力，她的妹妹有42块。如果他们吃了35块，他们总共剩下
+多少块？’
+BOT: ’A: 黎恩有32块巧克力，Leah的妹妹有42块。这意味着原本有32 + 42 = 74块巧克
+力。被吃掉了35块。所以他们总共还剩下74 - 35 = 39块巧克力。答案是39’
+HUMAN: ’Q: 杰森有20个棒棒糖。他给丹妮一些棒棒糖。现在Jason只剩下12个棒棒糖。
+杰森给丹妮多少个棒棒糖？’
+BOT: ’A: 杰森有20个棒棒糖。因为他现在只剩下12个，所以他必须把剩下的都给了丹
+妮。他给丹妮的棒棒糖数量必定是20 - 12 = 8个。答案是8’
+HUMAN: ’Q: 莎莎有五个玩具。在圣诞节，他从他的爸爸和妈妈那里各得到了两个玩
+具。现在他有多少个玩具？’
+BOT: ’A: 她有5个玩具。他从妈妈那里得到了2个，所以之后他有5 + 2 = 7个玩具。然后他
+从爸爸那里得到了2个，所以总共他有7 + 2 = 9个玩具。答案是9’
+HUMAN: ’Q: 服务器房间里有九台电脑。从周一到周四每天增加五台电脑。现在服务器
+房里有多少台电脑？’
+BOT: ’A: 从周一到周四有4天。每天增加5台电脑。这意味着总共增加了4 * 5 = 20台电
+脑。一开始有9台电脑，所以现在有9 + 20 = 29台电脑。答案是29’
+HUMAN: ’Q: 迈克尔有58个高尔夫球。星期二，他丢失了23个高尔夫球。星期三，他又
+丢失了2个。星期三结束时他还剩下多少个高尔夫球？’
+BOT: ’A: 迈克尔一开始有58个球。星期二他丢失了23个，所以之后他还剩下58 - 23 =
+35个球。星期三他又丢失了2个，所以现在他还剩下35 - 2 = 33个球。答案是33’
+HUMAN: ’Q: 奥利弗有23美元。她用每个3美元的价格买了五个百吉饼。她还剩下多少
+钱？’
+BOT: ’A: 她以每个3美元的价格买了5个百吉饼。这意味着她在百吉饼上花费了5 * 3 =
+15美元。她一开始有23美元，所以现在她还剩下23 - 15 = 8美元。答案是8’
+HUMAN: ’Q: {question}’
+BOT: ’A: {answer}’
+
+Figure 22: An example prompt of Chinese Open-ended test.
+
+C.1.3 English single choice with reasoning
+
+"Here is a multiple-choice question about mathematics. Please reason through it step by step, and
+at the end, provide your answer option with ’Therefore, the correct answer is option X’, Where ’X’
+is the correct option you think from A, B, C, D. Here is the question you need to answer:
+{question}
+Let’s think step by step: "
+
+Figure 23: An example prompt of English single choice with reasoning.
+
+32
+
+C.1.4 Chinese single choice with reasoning
+
+"以下是一道关于数学的单项选择题，请你一步一步推理，并在最后用“所以答案为选
+项X”给出答案，其中“X”为选项A，B，C，D中你认为正确的选项。下面是你要回答的问
+题
+{question}
+让我们一步一步思考："
+
+Figure 24: An example prompt of Chinese single choice with reasoning.
+
+33
+
+

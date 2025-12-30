@@ -1,0 +1,6341 @@
+3
+2
+0
+2
+
+p
+e
+S
+8
+2
+
+]
+L
+C
+.
+s
+c
+[
+
+1
+v
+9
+8
+2
+6
+1
+.
+9
+0
+3
+2
+:
+v
+i
+X
+r
+a
+
+LawBench: Benchmarking Legal Knowledge of
+
+Large Language Models
+
+Zhiwei Fei1†, Xiaoyu Shen2†∗, Dawei Zhu3†, Fengzhe Zhou4
+Zhuo Han1, Songyang Zhang4, Kai Chen4, Zongwen Shen1, Jidong Ge1‡
+1National Key Laboratory for Novel Software Technology, Nanjing University
+2 Amazon Alexa AI 3 Saarland University 4 Shanghai AI Laboratory
+† Equal Contribution ‡ Corresponding Author
+
+Abstract
+
+Large language models (LLMs) have demonstrated strong capabilities in various
+aspects. However, when applying them to the highly specialized, safe-critical legal
+domain, it is unclear how much legal knowledge they possess and whether they can
+reliably perform legal-related tasks. To address this gap, we propose a comprehen-
+sive evaluation benchmark LawBench. LawBench has been meticulously crafted
+to have precise assessment of the LLMs’ legal capabilities from three cognitive
+levels: (1) Legal knowledge memorization: whether LLMs can memorize needed
+legal concepts, articles and facts; (2) Legal knowledge understanding: whether
+LLMs can comprehend entities, events and relationships within legal text; (3) Legal
+knowledge applying: whether LLMs can properly utilize their legal knowledge and
+make necessary reasoning steps to solve realistic legal tasks. LawBench contains
+20 diverse tasks covering 5 task types: single-label classification (SLC), multi-label
+classification (MLC), regression, extraction and generation. We perform exten-
+sive evaluations of 51 LLMs on LawBench, including 20 multilingual LLMs, 22
+Chinese-oriented LLMs and 9 legal specific LLMs. The results show that GPT-4
+remains the best-performing LLM in the legal domain, surpassing the others by a
+significant margin. While fine-tuning LLMs on legal specific text brings certain
+improvements, we are still a long way from obtaining usable and reliable LLMs
+in legal tasks. All data, model predictions and evaluation code are released in
+https://github.com/open-compass/LawBench/. We hope this benchmark
+provides in-depth understanding of the LLMs’ domain-specified capabilities and
+speed up the development of LLMs in the legal domain.
+
+1
+
+Introduction
+
+The artificial intelligence community has witnessed notable progress in the large language models
+(LLMs) recently. The latest large language models, such as GPT-4 [45] and LLaMA [62], have
+showcased remarkable capabilities and intricate skills that are comparable to, and in some cases, even
+surpass human capabilities [24]. To quantitatively assess the capabilities of LLMs, evaluation bench-
+marks serve a pivotal role in their development. Numerous recent endeavors mainly concentrate on
+enhancing general and universal capabilities, such as understanding world knowledge and executing
+complex reasoning [86; 73].
+
+Previous research on evaluation has predominantly concentrated on exploring the diverse aspects of
+the general capabilities of LLMs. SuperGLUE [64] is crafted to assess various facets of language
+understanding, encompassing reading comprehension, commonsense reasoning, and entailment.
+
+∗Work Done Outside Amazon
+
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 1: Results (zero-shot) of six best-performing LLMs evaluated on 20 diverse legal tests covering
+three cognitive dimensions: legal knowledge memorization, understanding, and applying.
+
+Benchmarks such as MMLU [23] and BIG-bench [55] have been introduced to cover a wide range
+of NLP tasks for LLM evaluations. Furthermore, there exist benchmarks [19; 58; 18; 10] explicitly
+designed to scrutinize the advanced abilities of LLMs that manifest with scale, such as reasoning [47]
+and coding [42]. Beyond these specific benchmarks, more recent initiatives, like OpenCompass [13]
+and HELM [36], aspire to offer a comprehensive perspective on the capabilities of LLMs.
+
+However, evaluating Large Language Models (LLMs) necessitates not only a focus on general
+capabilities but also the incorporation of domain-specific benchmarks for assessing models specialized
+in particular fields [82]. Legal tasks encompass a broad spectrum of applications, predominantly text-
+based, necessitating comprehension and interpretation of highly professional legal texts. Currently,
+they are primarily conducted by legal experts, who require years of extensive specialized training
+to process legal cases. Endowing LLMs with legal expertise can not only improve the working
+efficiency of legal officers, but also address the overwhelming demand of legal assistance from
+non-professionals, and thereby improve public access to justice [15; 63]. Consequently, we prioritize
+establishing benchmarks to measure the legal knowledge of existing LLMs.
+
+In contrast to assessments that primarily focus on testing model’s ability to pass legal bar exams [5; 86],
+which are not always representative of the actual use-cases for LLMs 2, our emphasis is on examining
+
+2As shown in [9], ChatGPT excels in passing legal bar exams but struggles at performing realistic legal tasks.
+
+2
+
+Issue TopicIdentificationMarital DisputesIdentificationDispute FocusIdentificationDocumentProofreadingKnowledgeQuestion AnsweringArticle RecitationConsultationCriminal DamagesCalculationCase AnalysisPrison TermPredictionw. ArticlePrison TermPredictionw.o. ArticleCharge PredictionScene-based ArticlePredictionFact-based ArticlePredictionTrigger WordExtractionEvent DetectionArgument MiningOpinion SummarizationNamed-Entity RecognitionReadingComprehension10305070GPT-4ChatGPT (23/6/13)StableBeluga2-70BQwen-7B-ChatInternLM-Chat-7B-8KInternLM-Chat-7Ba structured set of legal skills required in real-world scenarios. In the legal domain, there have
+been works ensembling legal-related tasks including the lexglue [9] focusing on EU and American
+laws, and LBOX OPEN [28] focusing on South Korean laws, [7] further transformed lexglue into
+zero-shot forms to test the ability of LLMs to complete these tasks. LEGALBENCH [21], in
+particular, presented the first steps towards constructing an interdisciplinary collaborative legal
+reasoning benchmark for the English language and evaluated 20 LLMs in 162 legal tasks.
+
+Nonetheless, legal systems vary significantly among different countries, highlighting the importance
+of establishing different standards for each legal system. The Chinese legal system is rooted in the
+civil law family. Unlike the common law system, which is widely accepted in the U.S. and the U.K.,
+judges in the civil law system are obliged to stay neutral, respect the established statutory law articles
+and ground their decisions on them. Understanding and applying existing statutes and codes, rather
+than studies of precedents, are of paramount importance [83]. Therefore, it is necessary to design a
+separate set of evaluation tasks to emphasize the required skill set for the Chinese law system.
+
+With this in mind, we present LawBench: a meticulously crafted, comprehensive evaluation bench-
+mark to assess the LLMs’ capabilities on performing legal-related tasks under the Chinese civil-law
+system. LawBench consists of 20 diverse tasks following 5 categories: single-label classification
+(SLC), multi-label classification (MLC), regression, extraction and generation. We divided these tasks
+into 3 skill levels according to widely accepted Bloom’s cognitive models [32]: (1) Legal knowledge
+memorization: whether LLMs can memorize needed legal concepts, articles and facts; (2) Legal
+knowledge understanding: whether LLMs can comprehend entities, events and relationships within
+legal text; (3) Legal knowledge applying: whether LLMs can properly utilize their legal knowledge
+and make necessary reasoning steps to solve realistic legal tasks. Intuitively LLMs must first obtain
+lower-level skills before excelling in higher-level skills. This division method provides a structured
+overview of the skill set required for legal-related tasks. It can also facilitates an exploration of the
+similarities and differences between the learning mechanisms of LLMs and humans.
+
+We extensively tested 51 popular LLMs, including 20 multilingual LLMs, 22 Chinese-oriented
+LLMs and 9 legal specific LLMs. To effectively extract answers from the predictions of LLM
+generations, we design suitable rules, regular expressions and metrics for every individual task. The
+benchmark and evaluation code are integrated into the OpenCompass platform [13] to enable easy
+reproduction. The evaluation results are shown in Figure 1. We find that although legal specific
+fine-tuning usually improves upon their base model, they are still significantly lagging behind general
+LLMs, which occupy the top six spots in the averaged zero-shot performance. We analyze the impact
+of various factors on the results, such as supervised fine-tuning (SFT), reinforcement learning from
+human feedback (RLHF) [12], model size, legal specific fine-tuning, etc. Important suggestions are
+summarized to better guide the future development of legal LLMs for the Chinese community.
+
+2 Related Work
+
+Large Language Models Large language models (LLMs) trained on massive amounts of data
+have shown impressive abilities in generating high-quality, coherent text and following zero-shot
+or few-shot instructions in a diverse set of tasks [44; 45; 11; 61; 62]. These models are usually
+trained following three steps: pre-training, supervised fine-tuning (SFT) and alignment with human
+or AI feedback [12; 52; 67; 46; 33; 6] etc. As most public available LLMs focus on training on
+English corpora, many efforts have been devoted to extending LLMs to Chinese. These works either
+pre-training a new LLM from scratch on Chinese-centric corpora [56; 77; 17; 57; 60], or expanding
+the vocabulary of an existing English-centric LLM then performing SFT on Chinese instruction
+data [16; 29; 76]. There have also been studies that are dedicated to adapting LLMs to the legal
+domain by fine-tuning on legal specific corpora [14; 25; 75]. However, a comprehensive evaluation to
+compare the existing LLMs regarding their legal knowledge is still lacking. Our focus is primarily on
+models that can complete corresponding tasks based on instructions, so we exclude pre-trained small
+language models such as Lawformer [69] and LegalBERT [8], which require task-specific fine-tuning
+to perform competiviely.
+
+Existing Benchmarks As the rapid development of LLMs, conventional approaches of evaluating
+a model’s performance on a single task through fine-tuning [71; 65; 40; 79; 49] is no longer adequate
+for evaluating LLMs. A growing body of research works have recently focused on developing more
+comprehensive and systematic benchmarks to evaluate various capabilities of LLMs. Examples
+
+3
+
+Figure 2: Three cognitive dimensions for evaluating large language models in LawBench. In order to
+specialize in legal tasks, LLMs must be able to (1) memorize necessary legal concepts, terminologies,
+articles and facts; (2) understand entities, events and relationships in legal text; and finally (3) simulate
+law professionals to apply legal knowledge and necessary reasoning in solving realistic tasks.
+
+include AGIEval [86] which covers human-centric standardized exams, such as college entrance
+exams, law school admission tests, math competitions, and lawyer qualification tests, HELM [36]
+which measures 7 metrics (accuracy, calibration, robustness, fairness, bias, toxicity, and efficiency)
+for each of 16 core scenarios to the extent possible, KOLA [73] which focuses on knowledge-oriented
+assessment under four-level taxonomy of knowledge-related abilities, and MMBench [39] which is
+designed specifically to evaluate vision-language models. There have also been efforts in constructing
+benchmarks for Chinese such as CMMLU [35], GAOKAO [80] and C-Eval [27]. Some of them
+focus on specific domains such as CMB [66] in the medical domain and Fin-eval [78] in the finance
+domain. In the legal domain, there have also been works ensembling legal-related tasks including the
+lexglue [9] focusing on EU and American laws, and LBOX OPEN [28] focusing on South Korean
+laws, but they did not formulate tasks into the instruction-following formats for LLMs. Recently,
+legal-bench was released in evaluating LLMs on 162 legal-related tasks based on American laws [21].
+Our work follows a similar line to extend the evaluation to Chinese laws. Given the uniqueness of the
+Law system in People’s Republic of China and the diversity of the legal tasks covered in this work,
+we believe that LawBench will contribute to the multilinguality of global legal research and promote
+research in specializing language models to a specific domain.
+
+3 LawBench Construction
+
+In this section, we provide a detailed description of the principles behind the design of LawBench
+and the test task selection.
+
+3.1 The Hierarchical Ability Taxonomy of LawBench
+
+When evaluating large language models, there is a preference for using a variety of tasks to assess
+their capabilities. A hierarchical evaluation system allows us to better understand the abilities
+of large language models in different aspects. Instead of categorizing tasks solely based on their
+difficulty [27], we refer to the widely used Bloom’s cognitive model [32] to classify tasks into different
+dimensions [73]. Bloom’s Taxonomy system was initially proposed by the educational psychologist
+Benjamin Bloom and his collaborators in 1956 and has been widely applied and developed in the
+following decades. It has effectively aided teachers in curriculum design and the assessment of
+student learning outcomes. Bloom’s Taxonomy divides learning objectives in the cognitive domain
+into six levels, from the lowest to the highest: Remember, Understand, Apply, Analyze, Evaluate, and
+Create. These levels describe the depth and complexity of cognitive learning and provide an organized
+framework. Teachers can use Bloom’s Taxonomy to ensure diversity and completeness in course
+objectives. By combining learning objectives at different levels, comprehensive student development
+can be promoted, encouraging them to progress from simple memorization and understanding to
+higher-level analysis, evaluation, and creation.
+
+4
+
+What is the content of Article 257 of the Criminal Law?MemorizationUnderstandingApplyingDetermine the category of the dispute focus contained in the sentence. Please simulate a judge and provide the charge based on the following facts…Prediction, Analysis, ConsultationProofreading, Identification, NER, SummarizationArticle Recitation, Knowledge Question AnsweringInspired by this classification approach, we simplified Bloom’s cognitive hierarchy model and kept
+the first three categories in Bloom’s taxonomy to assess the legal knowledge of LLMs:
+
+1. Knowledge Memorization: The memorization level measures the basic requirement of
+remembering legal-related knowledge. It tests LLMs’ ability in memorization and recitation
+of basic legal-domain knowledge such as regulations, cases, concepts, common sense, legal
+facts and terminologies.
+
+2. Knowledge Understanding: The understanding level involves understanding the meanings
+and connotations of legal documents. This includes the ability to comprehend and interpret
+legal concepts, text, and issues, e.g., identifying entities and relationships within legal texts,
+detect types of legal issues and points of dispute, among others.
+
+3. Knowledge Applying: The applying level requires LLMs to integrate legal knowledge,
+reason over it and address real-world legal cases. It covers the model’s logical reasoning
+abilities to perform legal consultation, judicial assistance, as well as numerical reasoning
+abilities to calculate involved amount.
+
+Note that under this taxonomy, some tasks may not strictly belong to just one category; they may
+involve other abilities as well. We have categorized these tasks based on their primary capabilities.
+
+Cognitive Level
+
+Legal Knowledge
+Memorization
+
+Legal Knowledge
+Understanding
+
+Legal Knowledge
+Applying
+
+ID
+
+1-1
+1-2
+
+2-1
+2-2
+2-3
+2-4
+2-5
+2-6
+2-7
+2-8
+2-9
+2-10
+
+3-1
+3-2
+3-3
+3-4
+3-5
+3-6
+3-7
+3-8
+
+Task
+
+Data Source
+
+Article Recitation
+Knowledge Question Answering
+
+FLK
+JEC_QA
+
+Document Proofreading
+Dispute Focus Identification
+Marital Disputes Identification
+Issue Topic Identification
+Reading Comprehension
+Named-Entity Recognition
+Opinion Summarization
+Argument Mining
+Event Detection
+Trigger Word Extraction
+
+CAIL2022
+LAIC2021
+AIStudio
+CrimeKgAssitant
+CAIL2019
+CAIL2022
+CAIL2021
+CAIL2022
+LEVEN
+LEVEN
+
+CAIL2018
+Fact-based Article Prediction
+LawGPT
+Scene-based Article Prediction
+Charge Prediction
+CAIL2018
+Prison Term Prediction w.o. Article CAIL2018
+CAIL2018
+Prison Term Prediction w. Article
+JEC_QA
+Case Analysis
+LAIC2021
+Criminal Damages Calculation
+hualv.com
+Consultation
+
+Metric
+
+Rouge-L
+Accuracy
+
+F0.5
+F1
+F1
+Accuracy
+rc-F1
+soft-F1
+Rouge-L
+Accuracy
+F1
+soft-F1
+
+F1
+Rouge-L
+F1
+nLog-distance
+nLog-distance
+Accuracy
+Accuracy
+Rouge-L
+
+Type
+
+Generation
+SLC
+
+Generation
+MLC
+MLC
+SLC
+Extraction
+Extraction
+Generation
+SLC
+MLC
+Extraction
+
+MLC
+Generation
+MLC
+Regression
+Regression
+SLC
+Regression
+Generation
+
+Table 1: Task list in LawBench. Tasks correspond to cognitive dimensions: legal knowledge memorization,
+understanding and applying, and 5 task types: generation, single-label classification (SLC), multi-label classifi-
+cation (MLC), regression, and extraction.
+
+3.2 Data Source and Selected Tasks
+
+We selected 20 tasks falling under the above-mentioned capability levels. Every task is assigned a
+unique task id for better distinction. The task list is provided in Table 1. There can exist datasets
+belonging to the same tasks. When selecting the dataset for every task, we choose the most recent
+available version. Furthermore, certain tasks like legal case retrieval requires processing very long
+documents, which can surpass the length limit for most LLMs, so we do not include them to
+LawBench for now. When constructing LawBench, we have made efforts to format the prompts in a
+way that best aligns with user habits with clear instructions about the answer format, so that we can
+assess the ability of LLMs in assisting legal tasks in realistic scenarios.
+
+Legal Knowledge Memorization Tasks
+
+Legal knowledge memorization tasks examine to which extent large language models encode legal
+knowledge within their parameters. While this knowledge can be enhanced with external retrievers, it
+is still beneficial to memorize necessary legal knowledge because (1) There is currently no reliable
+mechanism to guarantee the accurate retrieval of legal provisions. Memorizing useful knowledge
+
+5
+
+within model parameters can help combat the noise from external retrievers [70; 43]; (2) It is very
+difficult, if not impossible, to retrieve all needed legal knowledge for complicated reasoning tasks.
+The model must know basic legal concepts to connect the retrieved knowledge smoothly [50; 87; 74];
+(3) Relying on the parametric knowledge instead of external retrievers can significantly reduce the
+online latency [51; 53; 59].
+
+There are two major types of legal knowledge that requires memorizing: (1) core law articles and
+regulation content and (2) other fundamental legal concepts, notions and rules. We construct two
+tasks corresponding to these two types of knowledge:
+
+• Article recitation (1-1): Given a law article number, recite the article content. We collected
+the contents of laws and regulations from the national database 3 and consulted students with
+a legal background to select 152 sub-laws under the 5 core laws. We further incorporated
+updated laws and regulations, including constitutional amendments, to evaluate the model’s
+ability to comprehend legal changes.
+
+• Knowledge question answering (1-2): Given a question asking about basic legal knowledge,
+select the correct answer from 4 candidates. We collect knowledge-based questions from
+the JEC-QA tasks [85]. To simplify the process of locating answers during the test, we
+exclusively chose single-label questions from them.
+
+Examples of these two tasks are in Appendix A.1.
+
+Legal Knowledge Understanding Tasks
+
+Legal knowledge understanding tasks examine to which extent large language models can comprehend
+entities, events, and relationships within legal texts. Understanding legal text is a pre-condition to
+utilize the knowledge in concrete downstream applications [15]. In total, we selected 10 tasks
+corresponding to different levels of legal knowledge understanding:
+
+• Document Proofreading (2-1): Given a sentence extracted from legal documents, correct its
+spelling, grammar and ordering mistakes, return the corrected sentence. Legal documents,
+as carriers of judicial authorities and the exercise of legal rights by citizens, demand utmost
+precision in their textual content. We sample the original and corrected legal sentences from
+the CAIL2022 document proofreading task. Possible mistake types are inserted into the
+instructions to let the model directly output the corrected sentence.
+
+• Dispute Focus Identification (2-2): Given the original claims and responses of the plaintiff
+and defendant, detect the points of dispute. In civil cases, the points of dispute represent the
+core of conflicts, intersection of contradictions, and issues over which the parties involved in
+the case are in contention. The automated recognition and detection of points of contention
+have practical significance and necessity for the development of the rule of law in our
+country. Specifically, we will provide the trial-related content from judgment documents,
+including the sections on claims and responses. The cases involve various legal matters such
+as civil loans, divorce, motor vehicle traffic accident liability, financial loan contracts, and
+more. We have carefully selected common types of points of contention from LAIC2021 to
+construct this test set.
+
+• Marital Disputes Identification (2-3): Given a sentence describing marital disputes,
+classify it into one of the 20 pre-defined dispute types. Marital disputes refer to the total sum
+of various disputes arising from love, marriage, and divorce. Among civil disputes, marital
+disputes are a common type of dispute. We have selected a publicly available marriage text
+classification dataset on AiStudio 4. This dataset consists of 20 categories, and a single text
+entry may have multiple labels.
+
+• Issue Topic Identification (2-4): Given a user inquiry, assign it into one of pre-defined
+topics. User inquiries are typically vague. Identifying the relevant topics in legal consulta-
+tions can help legal professionals better pinpoint key issues. We obtain the data from the
+CrimeKgAssistant project 5. We keep the most frequent 20 classes and sample 25 questions
+for each class to form our final test set.
+
+3https://flk.npc.gov.cn/
+4https://aistudio.baidu.com/datasetdetail/181754
+5https://github.com/liuhuanyong/CrimeKgAssitant
+
+6
+
+• Reading Comprehension (2-5): Given a judgement document and a corresponding question,
+extract relevant content from it to answer the question. Judicial documents contain rich case
+information, such as time, location, and character relationships. Intelligently reading and
+comprehending judicial documents through large language models can assist judges, lawyers,
+and the general public in obtaining the necessary information quickly and conveniently. We
+use the CAIL2019 reading comprehension dataset to build this task, removing question
+types related to binary and unanswerable questions. We retain single and multiple-segment
+data as our test set.
+
+• Named-Entity Recognition (2-6): Given a sentence from a judgement document, extract
+entity information corresponding to a set of pre-defined entity types such as suspect, victim
+or evidence. We sampled 500 examples from the CAIL2022 Information Extraction dataset
+as our test set. These 500 samples contain 10 entity types related to theft crimes.
+
+• Opinion Summarization (2-7): Given a legal-related public news report, generate a concise
+summary. Legal summaries typically include key facts of the case, points of contention,
+legal issues, legal principles applied, and the judgment’s outcome. It can provide a quick
+overview of the case content to improve the efficiency of legal professionals. We randomly
+select 500 samples from the CAIL2021 Legal Public Opinion Summary dataset for this task.
+We only select samples with less than 400 words to fit the length constraint of LLMs.
+
+• Argument Mining (2-8): Given a plaintiff’s perspective and five candidate defendant’s
+viewpoints, select one viewpoint that can form a point of dispute with the plaintiff’s per-
+spective. In court’s trial process, judgment documents play a crucial role in recording the
+arguments and evidence presented by both the plaintiff and the defendant. Due to differences
+in their positions and perspectives, as well as inconsistencies in their factual statements,
+disputes arise between the plaintiff and the defendant during the trial process. These points
+of contention are the key to the entire trial and the essence of judgment documents. This
+task aims to extract valuable arguments and supporting materials from a large volume of
+legal texts, providing strong support for legal debates and case analysis. We use CAIL2022’s
+Argument Mining dataset to construct our dataset, transforming the identification of focal
+points of disputes into a multiple-choice question format.
+
+• Event Detection (2-9): Given a sentence from a legal judgement document, detect which
+events are mentioned in this sentence. Events are the essence of facts in legal cases.
+Therefore, Legal Event Detection is fundamentally important and naturally beneficial to
+case understanding and other Legal AI tasks. We construct the test set from the LEVEN
+dataset[72] by sampling sentences corresponding to the top 20 most frequent event types.
+Multiple events can be mentioned in every sentence.
+
+• Trigger Word Extraction (2-10): Given a sentence from a legal judgment document and its
+corresponding events, predict which words in the sentence triggered these events. Trigger
+words directly cause events and are an important feature that determines the event category,
+providing post-hoc explanation for the event types we identify. Directly identifying trigger
+words is very difficult, so we simplified this task by providing the events contained in the
+text along with the text information, examining the ability of LLMs to recognize trigger
+words related to events. When constructing the trigger word test set, we removed trigger
+words that were the same as the event type, as well as events with multiple or duplicate
+trigger words from the LEVEN dataset[72], to include as different trigger words as possible.
+
+Examples of the 10 understanding tasks are in Appendix A.2.
+
+Legal Knowledge Applying Tasks
+
+Legal knowledge applying tasks primarily examine the ability of LLMs to not only understand legal
+knowledge but also simulate law professionals to apply the knowledge in solving realistic legal tasks.
+In the task design, we extensively examine the model’s different reasoning abilities, including 3 legal
+content reasoning tasks: legal judgement prediction, case analysis, consultation, and 1 numerical
+reasoning task: criminal damages calculation.
+
+When predicting case judgments, judges follow a certain order when hearing a case [84; 26]. There-
+fore, in constructing the case judgment prediction task, we simulated this process by decomposing
+the CAIL2018 dataset into three tasks: fact-based article prediction (3-1), charge prediction (3-3)
+and prison term prediction. We further separate the task of prison term prediction into two scenarios:
+
+7
+
+without article content (3-4) and with article content (3-5) to examine LLMs’ capability in utilizing
+the article content to make accurate judgement predictions. Besides, we also add the task scene-based
+fact prediction to simulate judges’ recognition of legal provisions (3-2).
+
+• Fact-based Article Prediction (3-1): Given a fact statement from the legal judgement
+document, predict which article items should be applied. When judges make decisions, they
+usually associate relevant articles with the facts of the case [20; 41]. Article prediction can
+assist judges in quickly locating legal articles related to legal texts. Legal articles are written
+expressions of legal norms, which are rules and regulations with clear meanings and legal
+effects. The model needs to deduce potentially applicable legal provisions based on the
+given case description and related background information. We sample 500 cases from the
+CAIL2018 dataset for this task.
+
+• Scene-based Article Prediction (3-2): Given a described scenario and a related question,
+predict the corresponding article item. The CAIL2018 dataset only covers criminal law-
+related legal provisions. In order to comprehensively evaluate the ability of LLMs to analyze
+case facts and infer relevant legal provisions, we collected high-quality legal scenario-based
+question-and-answer data from public sources on GitHub[38]. This dataset was generated by
+inputting legal provisions into chatGPT to construct corresponding scenario-based questions
+and answers. We manually selected 5,000 question-and-answer pairs with accurate answers
+from the generated dataset. Based on this, we selected 252 core legal provisions’ scenario-
+based question-and-answer content as the test dataset.
+
+• Charge Prediction (3-3): Given fact statement from the legal judgement document and the
+applied article number, predict the cause of action (charge). Cause of action is a summary of
+the nature of the legal relationship involved in a litigation case, as formulated by the people’s
+court. Accurately predicting the cause of action can help improve judicial efficiency and
+fairness. In the process of filing and hearing cases, accurate prediction of the cause of action
+can help the court to allocate cases, allocate resources, and arrange trials, thereby improving
+judicial efficiency and fairness. We sampled 500 pieces of data from the CAIL2018 cause of
+action prediction dataset for this task.
+
+• Prison Term Prediction w.o. Article (3-4): Given fact statement from the legal judgement
+document, the applied article number and charge, predict the prison term. Prison term
+prediction refers to the process of predicting and estimating the possible sentence that a
+defendant may face during the criminal justice process based on the facts of the case, legal
+provisions, and relevant guiding precedents. It aims to make reasonable inferences about the
+length and form of the sentence by comprehensively considering various factors such as the
+nature of the crime, the circumstances of the offense, the social impact, and the defendant’s
+personal situation. We used the prison term prediction dataset from CAIL2018, removed
+some cases with the death penalty and life imprisonment, and randomly sampled 500 cases
+as the test dataset. During the process of judges’ sentencing, more information is usually
+taken into account to determine the prison term outcome. We simulated the judge’s analysis
+process by providing the relevant legal provisions and the charge of the case.
+
+• Prison Term Prediction w. Article (3-5): Given fact statement from the legal judgement
+document, the applied article content and charge, predict the prison term. Large language
+models typically use retrieval-argument methods to introduce new information. Some
+publicly available models also include retrieval modules that provide detailed reference
+information for the model by retrieving legal provisions. We simulated this process, and
+unlike the previous task where only the legal provision number was provided, we provided
+the specific content of the legal provision in this task. When constructing the sentence
+prediction dataset, we appended the content of the legal provisions to the end of the question,
+allowing the model to complete the sentence prediction task in this scenario.
+
+• Case Analysis (3-6): Given a case and a corresponding question, select the correct answer
+from 4 candidates. We use the case analysis part from JEC_QA dataset [85] for this task.
+The case analysis part tests the ability of models to analyze real cases. Models must possess
+five types of reasoning in order to perform this analysis including word matching, concept
+understanding, numerical analysis, multi-paragraph reading, and multi-hop reasoning. In
+order to reduce the difficulty of the test and facilitate the acquisition of answers, we sampled
+500 multiple-choice questions from the JEC_QA Case-Analysis part as the testing dataset.
+
+8
+
+• Criminal Damages Calculation (3-7): Given a fact description about a criminal process,
+predict the amount of money involved in this case. There are some numerical computing
+tasks in the process of judicial trials, such as the calculation of the total amount of legal
+crimes. The total amount of the crime is an important sentencing factor. In some charges
+such as theft, financial fraud, and bribery, China’s laws determine the severity of the sentence
+based on the amount involved in the case. This task mainly tests the computing ability
+of LLMs. First, we examine whether the model understands the rules of case amount
+calculation, and second, we examine whether the model can accurately complete numerical
+calculations. We selected the LAIC2021 numerical computing task to construct our dataset.
+• Consultation (3-8): Given a user consultation, generate a suitable answer. Legal consul-
+tation is a way for the public to access legal services. Legal consultation can help people
+understand legal disputes and seek targeted advice and solutions from professional lawyers,
+as well as receive support and guidance. Some law firms and legal consulting companies
+also provide online legal consultation services, making it more convenient for people to
+obtain legal help. We collected legal consultation contents from the Hualv website 6, and
+our dataset contains both the answers to legal consultations and the corresponding legal
+basis, i.e., legal articles.
+
+Examples of the 8 applying tasks are in Appendix A.3.
+
+3.3 Evaluation
+
+For every task, the evaluation is done following two steps: (1) answer extraction, which extracts the
+answer from the model prediction, and (2) metric computation, which computes the metric score
+based on the question, extracted answer and the gold answer. Answer extraction is a necessary step
+since many LLMs often do not generate output directly comparable with gold labels [4]. We explain
+these two steps in detail in the following section.
+
+Answer Extraction Most of the tasks require the prediction to be in the standard format in order to
+compare with the ground truth, we define a set of task-specific rules to extract the answer from the
+model prediction.
+
+• Article Number Extraction (3-1): this type of tasks requires us to extract the article numbers
+predicted by the model. To do this, we use the delimiter “、” to separate the prediction
+text into chunks of text, and then the cn2an7 library is used to convert the Chinese numerals
+to Arabic numerals within each of those chunks. Using a regular expression, we extract
+the converted Arabic numerals as the expected article numbers; if more than one number
+appears in the same chunk, only the first number is extracted. All extracted numbers are
+combined to form the final set of predictions.
+
+• Prison Term Extraction (3-4, 3-5): for this type of tasks, we need to extract the predicted
+prison terms from the prediction text. To begin, we use cn2an to convert all the Chinese
+numerals in the prediction to Arabic numerals; we then extract digits that are followed by
+time intervals in Chinese, such as “个月” (month) and “年” (year). The extracted prison
+terms are normalized to months, meaning that the numbers appearing before “年” will be
+multiplied by 12. Note that the time unit in the ground truth answer is also month.
+
+• Criminal Damages Extraction (3-7): We extract all numbers appearing in the prediction text
+using regular expression. The set of of the extracted numbers is considered as the predicted
+criminal damages.
+
+• Named-Entity Recognition (2-6): We find all occurrences of entity types from the model
+prediction, then obtain the substring from its occurrence to the delimiter “\n”, then apply a
+regular expression to extract the entity value.
+
+• Trigger Word Extraction (2-10): We split the model prediction by the delimiter “；” , then
+
+treat the split array as a list of extracted key words.
+
+• Option Extraction (1-2, 2-2, 2-3, 2-4, 2-8, 2-9, 3-3): this type of task is similar to selecting
+the correct options from a list of options in a multiple-choice task. We run through all
+
+6www.66law.com
+7https://github.com/Ailln/cn2an
+
+9
+
+possible options and check if they appear in the prediction text. The set of options that occur
+in the prediction text is collected and used for evaluation.
+
+• Others (1-1, 2-1, 2-5, 2-7, 3-2, 3-8): we take the model prediction as the answer without
+
+performing any extraction step.
+
+Metrics After the answer extraction phase, we compute the final metric based on the extracted
+answer. We defined 7 different metrics in total to measure different types of tasks:
+
+• Accuracy: Accuracy is a binary score that performs exact match between the model
+prediction and the gold answer. This applies to all single-label classification tasks including
+task 1-2, 2-4, 2-8, 3-6, and the regression task 3-7. For SLC tasks, if multiple valid answers
+are extracted from the model prediction, then we always treat it as wrong 8.
+
+• F1: When there are multiple output labels, F1 score measures the harmonic mean of the
+precision and recall. This applies to all multi-label classification tasks including task 2-2,
+2-3, 2-9, 3-1 and 3-3.
+
+• rc-F1: rc-F1 is the F1 score tailored for the reading comprehension task 2-5. It treats every
+token as a label, removes punctuation, stories, extra whitespace, performs other necessary
+normalizations then compute the F1 score. We adopt the official script from CAIL2019 to
+compute the instance-level rc-F1 score 9.
+
+• soft-F1: For extraction tasks 2-6 and 2-10, the output is a set of phrases. Instead of using
+the standard F1 score, we use a soft version by replacing the phrase-level exact match with
+the rc-F1 score, then computing the F1 on top of it. We find using the soft version helpful
+since LLMs often use wording choices different from the ground truth.
+
+• nLog-distance: For the prison term prediction tasks 3-4 and 3-5, we evaluate them with
+the normalized log distance (nLog-distance) to capture the continuity of prison terms.
+We compute the logarithm of the difference between the extracted and gold answer, then
+normalize it to the space between 0 and 1 for better compatibility with other metrics.
+
+• F0.5: For the document proofreading task 2-1, we use the F0.5 metric to evaluate it. The F0.
+5 score gives more weight to precision than to recall we want to prevent introducing more
+false positives than identify every other error in proofreading [81]. We use the ChERRANT
+toolkit to align the extracted and gold answer before computing the F0.5 score 10. As the
+alignment can take too long to respond for very bad generations, we add a time-out of 10
+seconds. If a time-out happened, then the prediction is assigned a score of 0.
+
+• Rouge-L: For other generation tasks 1-1, 2-7, 3-3 and 3-8, we use the Rouge-L score to
+evaluate them. Rouge-L is a commonly used metric in generation tasks. It takes into account
+sentence-level structure similarity naturally and identifies longest co-occurring in sequence
+n-grams automatically to compare the extracted and gold answers [37].
+
+Several large language models may decline to respond to legal-related inquiries due to security
+policies or simply fail to follow the instructions. To capture this issue, we also report the abstention
+rate of LLMs in each task (how often an LLM abstains to answer). An abstention happens if an
+answer cannot be extracted from the model prediction. The abstention rate does not apply to task 2-5
+and all generation tasks since they do not need the answer extraction step.
+
+4 Experiment
+
+4.1 Models
+
+We evaluate a wide spectrum of large language models of various sizes, grouping them into three
+major categories based on their pre-training and fine-tuning domains: multilingual LLMs, Chinese-
+oriented LLMs and legal specific LLMs. We provide a short review over them in the following
+section. The detailed model list is shown in Table 2.
+
+8For the criminal damages calculation task, we treat the model prediction correct as long as one of the
+
+extracted answers match the ground truth as we find LLMs often output the whole calculation process.
+
+9https://github.com/china-ai-law-challenge/CAIL2019/tree/master
+10https://github.com/HillZhang1999/MuCGEC/tree/main/scorers/ChERRANT
+
+10
+
+Model
+
+Parameters
+
+SFT RLHF Access
+
+BaseModel
+
+Multilingual LLMs
+MPT
+MPT-Instruct
+LLaMA
+LLaMA-2
+LLaMA-2-Chat
+Alpaca-v1.0
+Vicuna-v1.3
+WizardLM
+StableBeluga2
+ChatGPT
+GPT-4
+
+Chinese-oriented LLMs
+MOSS-Moon
+MOSS-Moon-SFT
+TigerBot-Base
+TigerBot-SFT
+GoGPT
+ChatGLM2
+Ziya-LLaMA
+Baichuan
+Baichuan-13B-Chat
+XVERSE
+InternLM
+InternLM-Chat
+InternLM-Chat-8K
+Qwen
+Qwen-Chat
+Yulan-Chat-2
+BELLE-LLaMA-2
+Chinese-LLaMA-2
+Chinese-Alpaca-2
+LLaMA-2-Chinese
+
+Legal Specific LLMs
+HanFei
+LaWGPT-7B-beta1.0
+LaWGPT-7B-beta1.1
+LexiLaw
+Wisdom-Interrogatory
+Fuzi-Mingcha
+Lawyer-LLaMA
+ChatLaw
+
+7B
+7B
+7/13/30/65B
+7/13/70B
+7/13/70B
+7B
+7/13/33B
+7B
+70B
+N/A
+N/A
+
+16B
+16B
+7B
+7B
+7B
+6B
+13B
+7/13B
+13B
+13B
+7B
+7B
+7B
+7B
+7B
+13B
+13B
+7B
+7B
+7/13B
+
+7B
+7B
+7B
+6B
+7B
+6B
+13B
+13/33B
+
+✗
+✓
+✗
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+
+✗
+✓
+✗
+✓
+✓
+✓
+✓
+✗
+✓
+✗
+✗
+✓
+✓
+✗
+✓
+✓
+✓
+✓
+✓
+✓
+
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+
+✗
+✗
+✗
+✗
+✓
+✗
+✗
+✗
+✗
+✓
+✓
+
+✗
+✗
+✗
+✗
+✗
+✗
+✓
+✗
+✗
+✗
+✗
+✗
+✗
+✗
+✗
+✗
+✗
+✗
+✗
+✗
+
+✗
+✗
+✗
+✗
+✗
+✗
+✗
+✗
+
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+API
+API
+
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+
+-
+MPT-7B
+-
+-
+LLaMA-2-7/13/70B
+LLaMA-7B
+LLaMA-7/13/33B
+LLaMA-7B
+LLaMA-2-70B
+-
+-
+
+-
+MOSS-Moon
+-
+TigerBot-Base
+LLaMA-7B
+ChatGLM
+LLaMA-13B
+-
+Baichuan-13B
+-
+-
+InternLM-7B
+InternLM-7B
+-
+Qwen-7B
+LLaMA-2-13B
+LLaMA-2-13B
+LLaMA-2-7B
+LLaMA-2-7B
+LLaMA-2-7/13B
+
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights
+Weights Ziya-LLaMA-13B/Anima-33B
+
+HanFei
+Chinese-LLaMA
+Chinese-alpaca-plus-7B
+ChatGLM-6B
+Baichuan-7B
+ChatGLM-6B
+LLaMA
+
+Table 2: LLMs tested on LawBench. We classify these models by their main training corpora.
+
+Multilingual LLMs We consider 18 open-source multilingual models: MPT-7B, MPT-Instruct-7B,
+LLaMA-7B / 13B / 30B / 65B, LLaMA-2-7B / 13B / 70B, LLaMA-2-Chat-7B / 13B / 70B, Alpaca-
+v1.0-7B, Vicuna-v1.3-7B / 13B / 33B, WizardLM-7B, StableBeluga2. In addition, two commercial
+models, ChatGPT and GPT-4, are included.
+
+Chinese Oriented LLMs A number of Chinese-oriented LLMs are proposed to enhance Chinese
+comprehension. Their typically perform better than multilingual models on Chinese NLP tasks. We
+include 21 open-sourced, Chinese-oriented LLMs in our evaluation: CMOSS-Moon / Moon-SFT,
+TigerBot-Base / SFT, GoGPT, ChatGLM2-6B, Ziya-LLaMA-13B, Baichuan-7B / 13B / 13B-Chat,
+XVERSE-13B, InternLM-7B / Chat-7B / Chat-7B-8K, Qwen-7B / 7B-Chat, BELLE-LLaMA-2,
+Chinese-LLaMA-2-7B, Chinese-Alpaca-2-7B, LLaMA-2-Chinese-7B / 13B.
+
+Legal Specific LLMs Certain Chinese-oriented LLMs are further fine-tuned on Chinese corpus in
+legal domain to improve LLMs’ understanding of Chinese laws. They are of particular interest to us;
+through our benchmark, we can rigorously gauge their true advance compared to general-purpose
+LLMs and identify their limitations. Here, we provide detailed descriptions of these models:
+
+11
+
+Figure 3: Average performance (zero-shot) of 51 LLMs evaluated on LawBench.
+
+• ChatLaw[14]: ChatLaw-13B is fine-tuned based on Ziya-LLaMA-13B-v1, ChatLaw-33B is
+
+fine-tuned based on Anima-33B.
+
+• LaywerLLaMA[25]: based on Chinese-LLaMA-13B, fine-tuned with general and legal
+
+instructions.
+
+• FuziMingcha[68]: based on ChatGLM, fine-tuned with unsupervised Chinese judicial texts
+
+along with supervised legal fine-tuning datasets.
+
+• HanFei[22]: a fully pre-trained and fine-tuned legal model with 7 billion parameters.
+
+• LaWGPT[1]: LaWGPT-7B-beta1.0 is further pre-trained on 500k Chinese judgment docu-
+ments upon Chinese-LLaMA-7B and fine-tuned based on the Legal-Base-7B with instruc-
+tions. LaWGPT-7B-beta1.1 is fine-tuned based on the Chinese-alpaca-plus-7B with 350k
+legal Q&A datasets.
+
+• LexiLaw[2]: a fine-tuned Chinese legal model based on the ChatGLM-6B with legal datasets.
+
+• WisdomInterrogatory[3]: a further pre-trained and fine-tuned model built upon Baichuan-7B.
+
+4.2 Experiment Setting
+
+We employ OpenCompass [13] to perform model inference. For both ChatGPT and GPT-4, we set
+the temperature at 0.7 and top p to 1. For other chat models, we tailor the prompt using prefixes and
+suffixes specific to each model. Greedy decoding is performed during generation for all open-sourced
+models. We set the input token length limit to 2048 and an output token length to 1024. Right
+truncation is performed for input prompts exceeding the length limitation. We evaluate all models
+in both zero-shot and one-shot settings. The model input in zero-shot inference is merely the task
+instruction and the query (see Appendix A for individual instructions and queries). To build the
+model input for one-shot inference, a single example including the query and corresponding answer
+is attached after the instruction, followed by the actual query to the model.
+
+4.3 Main Results
+
+Figure 3 shows the overall zero-shot performance of each model. As can be seen, GPT-4 and ChatGPT
+clearly lead the benchmark, substantially outperform all other models. Under the same model size
+(7B-13B), Chinese oriented LLMs outperform multilingual models such as MPT and Llama by a
+significant margin, confirming the effectiveness of pre-training and fine-tuning on Chinese data.
+Interestingly, legal specific LLMs do not necessarily outperform general-purpose Chinese oriented
+LLMs. Close inspection reveals that existing legal specific LLMs are based on rather weak foundation
+models, implying that improved models may be obtained by fine-tuning a stronger foundation model
+(see Section 4.4 for more detail).
+
+12
+
+GPT-4ChatGPTStableBeluga2Qwen-7B-ChatInternLM-Chat-7B-8KInternLM-Chat-7BYulan-Chat-2-13BFuzi-MingchaChatLaw-13BWisdom-InterrogatoryBELLE-LLaMA-2HanFeiLexiLawChatLaw-33BTigerBot-SFTLawyer-LLaMATigerBot-BaseBaichuan-13B-ChatChatGLM2-6BQwen-7BBaichuan-13BZiya-LLaMA-13BInternLM-7BMOSS-Moon-SFTBaichuan-7BMOSS-MoonLLaMA-2-Chat-70BLLaMA-2-Chat-13BWizardLM-7BChinese-Alpaca-2-7BLLaMA-2-70BXVERSE-13BVicuna-v1.3-13BLLaMA-2-7BVicuna-v1.3-33BVicuna-v1.3-7BMPT-7BMPT-Instruct-7BAlpaca-v1.0-7BLaWGPT-7B-beta1.1LLaMA-2-13BLLaMA-7BLLaMA-30BGoGPTChinese-LLaMA-2-7BLLaMA-13BLLaMA-65BLLaMA-2-Chat-7BLLaMA-2-Chinese-13BLLaMA-2-Chinese-7BLaWGPT-7B-beta1.00510152025303540455055Zero-shot Result(%)Multilingual LLMsChinese Oriented LLMsLaw Specific LLMsMultilingual LLMs
+
+Chinese Oriented LLMs
+
+Legal Specific LLMs
+
+Task
+
+GPT-4
+
+ChatGPT
+
+Qwen-Chat
+
+0-shot
+
+1-shot
+
+0-shot
+
+1-shot
+
+0-shot
+
+1-shot
+
+InternLM-Chat-8K
+0-shot
+
+1-shot
+
+Fuzi-Mingcha
+1-shot
+0-shot
+
+ChatLaw-13B
+1-shot
+0-shot
+
+1-1
+1-2
+2-1
+2-2
+2-3
+2-4
+2-5
+2-6
+2-7
+2-8
+2-9
+2-10
+3-1
+3-2
+3-3
+3-4
+3-5
+3-6
+3-7
+3-8
+AVG
+
+15.38
+55.2
+12.53
+41.65
+69.79
+44.0
+56.5
+76.6
+37.92
+61.2
+78.82
+65.09
+52.47
+27.54
+41.99
+82.62
+81.91
+48.6
+77.6
+19.65
+52.35
+
+17.21
+54.8
+18.31
+46.0
+69.99
+44.4
+64.8
+79.96
+40.52
+59.0
+76.55
+65.26
+53.2
+33.15
+41.3
+83.21
+82.74
+49.6
+77.0
+19.9
+53.85
+
+15.86
+36.0
+9.1
+32.37
+51.73
+41.2
+53.75
+69.55
+33.49
+36.4
+66.48
+39.05
+29.5
+31.3
+35.52
+78.75
+76.84
+27.4
+61.2
+17.45
+42.15
+%abstention
+
+16.15
+37.2
+13.5
+40.6
+54.01
+41.4
+61.98
+74.04
+40.68
+37.4
+67.59
+40.04
+30.81
+34.49
+34.55
+77.12
+73.72
+31.6
+66.4
+17.17
+44.52
+
+18.54
+34.0
+22.56
+27.42
+31.42
+35.0
+48.48
+37.88
+36.04
+24.0
+44.88
+18.9
+44.62
+33.5
+40.67
+76.74
+77.19
+26.8
+42.0
+19.32
+37.00
+
+17.73
+28.6
+25.16
+27.4
+32.96
+31.2
+46.71
+57.34
+42.58
+26.8
+50.63
+21.27
+52.86
+34.49
+39.91
+78.47
+73.92
+26.8
+44.6
+20.39
+38.99
+
+0%
+
+25%
+
+15.45
+40.4
+22.64
+35.46
+28.96
+35.6
+54.13
+17.95
+27.11
+36.2
+62.93
+20.94
+34.86
+19.11
+41.05
+63.21
+67.2
+34.2
+43.8
+13.37
+35.73
+50%
+
+15.16
+40.6
+21.64
+36.6
+30.91
+33.2
+54.35
+26.86
+30.56
+30.6
+63.42
+20.69
+38.88
+28.7
+42.25
+67.74
+71.1
+36.2
+44.0
+12.11
+37.28
+
+25.22
+7.8
+4.93
+19.59
+28.46
+18.6
+97.59
+44.07
+54.32
+8.8
+16.9
+7.78
+25.19
+22.18
+55.93
+77.23
+75.52
+7.0
+47.2
+16.64
+33.05
+
+20.21
+12.8
+2.86
+2.4
+17.44
+8.8
+93.35
+42.28
+31.43
+11.4
+21.26
+7.04
+3.86
+32.96
+43.6
+78.95
+79.0
+13.8
+38.2
+13.95
+28.78
+
+14.85
+28.4
+12.22
+2.68
+42.24
+27.6
+39.11
+54.89
+38.45
+18.6
+31.74
+14.56
+33.28
+31.55
+27.9
+76.18
+73.57
+28.8
+41.4
+17.17
+32.76
+
+15.98
+29.4
+13.01
+9.0
+30.91
+26.6
+41.41
+60.68
+42.71
+20.2
+40.27
+17.37
+25.99
+33.96
+12.24
+74.31
+73.01
+26.8
+42.0
+16.72
+32.63
+
+75%
+
+100%
+
+Table 3: Model performance of top two performing systems from each category. qwen-chat and InternLM-chat
+both have 7B parameters. Cells are colored according to model abstention rate. Further results are in Appendix
+B. It can be observed that the performance of one-shot surpasses that of zero-shot.
+
+In Table 3, we demonstrate the top 2 performing LLMs from each category on all tasks, together
+with the model abstention rate.11 We made the following observations. First, there is substantial
+variation in the distribution of scores across tasks. The best-performing models, for example, can
+achieve a score of more than 60 on tasks 3-4 and 3-5, yet no models manage to exceed 30 on tasks
+1-1 and 2-1. This shows that our benchmark adequately assess model capabilities in various aspects.
+Second, we notice that GPT-4/ChaGPT not only performs well on the majority of tasks, but also
+has a low abstention rate, suggesting that they are excellent at following instructions and providing
+responses that are more relevant to the query. Third, it can be observed that GPT models and the
+Chinese oriented LLMs can successfully leverage the one-shot example and make more accurate
+predictions compared to zero-shot cases. The top-performing legal specific LLMs, however, suffers a
+drop in performance after seeing the one-shot example. We hypothesize that due to the fact that they
+are primarily trained on legal specific instruction data, their instruction-following skills are negatively
+impacted. Fourth, Fuzi-Mingcha scores 97.59 on task 2-4, whereas all other models score less than 65.
+Considering its performance on other legal tasks, we suspect that there is a data contamination. This
+also highlights potential caveats when evaluating LLMs [48]. Overall, it is promising that most LLMs
+show some capability in handling legal tasks, but there’s still a substantial room for improvement.
+Even the top-performing model, GPT-4, achieves only an average score of 52.35 (zero-shot) / 53.85
+(one-shot), highlighting the need for additional efforts in the future.
+
+4.4 Analysis
+
+We find that the current legal specific LLMs do not necessarily outperform general large language
+models. We analyze the effect of model size and training approach on large language models to better
+understand which aspects most influence model performance.
+
+Scaling up the model size results in better performance in one-shot case. Prior work shows
+that larger models perform better in general NLP tasks [31]. We analyze whether this finding still
+holds in legal domain. Specifically, we select representative models from different categories with
+varying model sizes and calculate the overall performance and abstention rate of different tasks. The
+results are shown in Figure 4. We observe that increasing the model size typically helps improve
+
+11We present the complete results with the performance achieved by every model on all tasks in Table 24-27
+
+(complete zero-shot results), Table 28-31 (complete one-shot results), in Appendix B.
+
+13
+
+Figure 4: Performances of models with various sizes. It can be observed that scaling up the model size usually
+improves the performance, but the improvement is more consistent in the one-shot than in the zero-shot scenario.
+
+Figure 5: Comparison between different models for 3-4 and 3-5 tasks. Most LLMs are unable of properly
+utilizing legal article content information to aid in judgment prediction. Including the article content often
+degrades the performance.
+
+model performance in one-shot settings. Also, the abstention rate becomes lower, indicating that
+larger models are better at following instructions. Nevertheless, we find that ChatLaw is an outlier, a
+larger size results in lower performance. In zero-shot scenarios, mixed results are observed, simply
+increasing the model size may not automatically lead to better performance.
+
+Most LLMs can not efficiently leverage article content. Retrieval augmentation is a common
+way to improve the accuracy of generative models [34; 30; 54]. By including the content of the
+related legal articles in task 3-4 and feeding them into the LLM input, we replicate the retrieval
+augmentation scenario to form task 3-5. The goal is to see if the model can successfully use this
+additional knowledge to predict the proper jail sentence when supplied with the relevant article
+reference that articulates the range of prison terms. We compare 5 models of various types and
+visualize the comparison between task 3-4 and 3-5 in Figure 5. The results show that the vast majority
+of models fail to make any progress on the jail sentence prediction challenge by using the provided
+article content. There is a decrease in performance across the board for most models, including
+GPT-4. This suggests that simple retrieval enhancement methods may not bring further improvement,
+and how to obtain LLMs that are able to effectively utilize the retrieval information is still an open
+problem.
+
+SFT may improve the performance but RLHF may not. We illustrate the performance difference
+of 9 models before and after SFT in Figure 6. In most cases, models perform better through SFT.
+Notably, the SFT data are collected from the general domain, yet they still substantially improve
+model performance on legal tasks. The LLaMA-2 series further applies RLHF on top of SFT.
+However, we do find that RLHF-trained models can refuse to answer some questions [46] (resulting
+in a higher abstention rate and lower scores), which can lead to a drop in performance on legal
+
+14
+
+010203040506070510152025Score(%)Zero-shot Score010203040506070510152025Abstention Rate(%)Zero-shot Abstention Rate010203040506070510152025Score(%)One-shot Score010203040506070510152025Abstention Rate(%)One-shot Abstention RateLLaMALLaMA-2LLaMA-2-ChatVicuna-v1.305101520253035Model size(B)0510152025303540455055Score(%)05101520253035Model size(B)0510152025303540455055Abstention Rate(%)05101520253035Model size(B)0510152025303540455055Score(%)05101520253035Model size(B)0510152025303540455055Abstention Rate(%)BaichuanLLaMA-2-ChineseChatLaw3-43-5ChatGPT (June 13)747576777879Score(%)3-43-5GPT-482833-43-5Llama-2-70B-Chat6810121416183-43-5Qwen-7B-Chat74757677783-43-5ChatLaw-33B54565860626466zero-shotone-shotFigure 6: Comparison of base LLMs and their SFT and RLHF variants. We put the abstention rate bar on
+top of the model score bar to visualize the improvement space for (1) correctly following instructions and (2)
+task-specific precision. The abstention rate score is averaged only on tasks requiring answer extraction.
+
+tasks. This suggests that when creating models for legal tasks, stacking RLHF on top of SFT can be
+counterproductive.
+
+Legal specific fine-tuning is helpful. To assess the impact of legal specific fine-tuning, we contrast
+three LLMs fine-tuned for legal tasks with their corresponding base models, as depicted in Figure 7.
+It is evident that after legal specific fine-tuning, there is a consistent enhancement of model scores and
+reduction of abstention rates. This underscores the efficacy of the training strategies employed. Closer
+inspection of the three cognitive levels reveals that Baichuan-7B and LLaMA-13B perform very
+poorly on memorizing tasks, which suggests they have not been pre-trained on large, high-quality legal
+corpora. Nonetheless, fine-tuning them on legal corpora both lead to significant improvement. Even
+for LLMs like Ziya-LLama-13b who have excellent memorization of legal principles, fine-tuning that
+is unique to the field of law can significantly boost performance on tests requiring comprehension and
+applying skills. Comparing to the LawGPT series, we found that version 1.1, which is fine-tuned only
+on 350k instruction data, outperformed version 1.0 which is fine-tuned on 500k judgement documents
+followed by 300k instructions. This suggests that beginning with a lower-performing model and
+undertaking continuous pre-training, which is both time-consuming and resource-intensive, is inferior
+to starting with a superior foundation model and fine-tuning on high-quality instruction data. Future
+research may want to try fine-tuning a stronger base model (like qwen-chat or InternLM-chat) for
+better performance on legal tasks.
+
+5 Conclusion
+
+Using LLMs to benefit the legal domain is a promising topic. However, existing benchmarks
+to measure the legal knowledge of LLMs either focus on a limited subset of tasks, or are based
+on American laws in English language. This paper presents LawBench: a meticulously crafted,
+comprehensive evaluation benchmark to assess LLMs in performing legal-related tasks under the
+Chinese civil law system. We provide structured taxonomy of the skill set required for legal-
+related tasks, including 20 diverse tasks corresponding to 3 cognitive dimensions: legal knowledge
+memorization, understanding and applying. We undertake a thorough examination of 51 LLMs
+
+15
+
+MPT-7BAlpaca-v1.0-7BVicuna-v1.3-13BWizardLM-7BMoss-MoonTigerBotBaichuan-13BInternLM-7BQwen-7B05101520253035404550556065zero-shot Result(%)SFT models vs. base modelsBase Model ScoreBase Model Abstention RateSFT Model ScoreSFT Model Abstention RateLLaMa-2-7BLLaMa-2-13BLLaMa-2-70B05101520253035404550556065zero-shot Result(%)RLHF models vs. SFT modelsBase Model ScoreBase Model Abstention RateRLHF Model ScoreRLHF Model Abstention RateMPT-7BAlpaca-v1.0-7BVicuna-v1.3-13BWizardLM-7BMoss-MoonTigerBotBaichuan-13BInternLM-7BQwen-7B05101520253035404550556065one-shot Result(%)SFT models vs. base modelsBase Model ScoreBase Model Abstention RateSFT Model ScoreSFT Model Abstention RateLLaMa-2-7BLLaMa-2-13BLLaMa-2-70B05101520253035404550556065one-shot Result(%)RLHF models vs. SFT modelsBase Model ScoreBase Model Abstention RateRLHF Model ScoreRLHF Model Abstention RateFigure 7: Comparison between different legal specific LLMs and their base models. Legal specific fine-tuning
+significantly improves the performance and reduces the abstention rate.
+
+and assess their performance. The results demonstrate that current LLMs are still unable to give
+meaningful judicial aid, and their scores on most tasks are often poor. While fine-tuning open-source
+LLMs on legal specific language results in some advances, they still lag far below GPT-4. As the
+legal field is highly professional, much of the data used in practical applications is confidential.
+Developing a high-quality large language model for legal tasks necessitates collaboration among
+multiple institutions. We hope the release of LawBench can serve as a foundation for future research
+and we seek to encourage cooperation in order to further this effort.
+
+Limitations
+
+The majority of our datasets are acquired through sampling publicly available data on the internet.
+Even though we have made efforts to select newest versions of datasets, there can still be risks of
+test data leakage given that existing LLMs have been exhaustively trained on massive amount of
+Internet data. It is possible that LLMs explicitly trained on these task formats, or even the exact test
+data, can exhibit exceptionally high scores [48]. We will seek more principled ways to prevent data
+contamination in the future.
+
+Another notable limitation is the answer extraction methods and evaluation metrics for generative
+tasks. Even though we have hand-engineered task-specific rules to extract the answer, there still
+can be cases that the rule fails to match. For generative tasks, we only use Rouge-L to evaluate the
+model predictions for convenience, which cannot fully reflect the human judgement about the answer
+quality. Currently, there is a lack of automated methods to effectively evaluate model predictions
+from legal aspects. We plan to consider training an evaluation model tailored for legal tasks in the
+future, or experiment with LLM-based evaluations [39; 73].
+
+Acknowledgments
+
+This work is an extension which was supported by National Key R&D Program of China
+(2016YFC0800803). This work is also partly supported by the National Key R&D Program of
+China No.2022ZD016100 and Shanghai Postdoctoral Excellence Program (No.2022235). We appre-
+
+16
+
+MemorizationUnderstandingApplication05101520253035404550556065zero-shot Result(%)Wisdom-Interrogatory vs. Baichuan-7BWisdom_Interrogatory_scoreWisdom_Interrogatory_abstention_rateBaichuan-7B_scoreBaichuan-7B_abstention_rateMemorizationUnderstandingApplication05101520253035404550556065zero-shot Result(%)ChatLaw-13B vs. ziya-llama-13BChatLaw_13B_scoreChatLaw_13B_abstention_rateziya_llama_13B_scoreziya_llama_13B_abstention_rateMemorizationUnderstandingApplication05101520253035404550556065zero-shot Result(%)Lawyer-LLaMA vs. LLaMA-13BLawyer_LLaMA_scoreLawyer_LLaMA_abstention_rateLLaMA_13B_scoreLLaMA_13B_abstention_rateMemorizationUnderstandingApplication05101520253035404550556065one-shot Result(%)Wisdom-Interrogatory vs. Baichuan-7BWisdom_Interrogatory_scoreWisdom_Interrogatory_abstention_rateBaichuan-7B_scoreBaichuan-7B_abstention_rateMemorizationUnderstandingApplication05101520253035404550556065one-shot Result(%)ChatLaw-13B vs. ziya-llama-13BChatLaw_13B_scoreChatLaw_13B_abstention_rateziya_llama_13B_scoreziya_llama_13B_abstention_rateMemorizationUnderstandingApplication05101520253035404550556065one-shot Result(%)Lawyer-LLaMA vs. LLaMA-13BLawyer_LLaMA_scoreLawyer_LLaMA_abstention_rateLLaMA_13B_scoreLLaMA_13B_abstention_rateciate Zhixin Yin for helping arrange tables and alter chart layouts. We also thank Qi Li for collecting
+and organizing some public data.
+
+References
+
+[1] Lawgpt. https://github.com/pengxiao-song/LaWGPT, 2023.
+
+[2] Lexilaw. https://github.com/CSHaitao/LexiLaw, 2023.
+
+[3] Wisdominterrogatory. https://github.com/zhihaiLLM/wisdomInterrogatory, 2023.
+
+[4] Vaibhav Adlakha, Parishad BehnamGhader, Xing Han Lu, Nicholas Meade, and Siva Reddy.
+Evaluating correctness and faithfulness of instruction-following models for question answering.
+arXiv preprint arXiv:2307.16877, 2023.
+
+[5] Michael Bommarito II and Daniel Martin Katz. Gpt takes the bar exam. arXiv preprint
+
+arXiv:2212.14402, 2022.
+
+[6] Stephen Casper, Xander Davies, Claudia Shi, Thomas Krendl Gilbert, Jérémy Scheurer, Javier
+Rando, Rachel Freedman, Tomasz Korbak, David Lindner, Pedro Freire, et al. Open problems
+and fundamental limitations of reinforcement learning from human feedback. arXiv preprint
+arXiv:2307.15217, 2023.
+
+[7] Ilias Chalkidis. Chatgpt may pass the bar exam soon, but has a long way to go for the lexglue
+
+benchmark. arXiv preprint arXiv:2304.12202, 2023.
+
+[8] Ilias Chalkidis, Manos Fergadiotis, Prodromos Malakasiotis, Nikolaos Aletras, and Ion Androut-
+sopoulos. Legal-bert: The muppets straight out of law school. In Findings of the Association
+for Computational Linguistics: EMNLP 2020, pages 2898–2904, 2020.
+
+[9] Ilias Chalkidis, Abhik Jana, Dirk Hartung, Michael Bommarito, Ion Androutsopoulos, Daniel
+Katz, and Nikolaos Aletras. Lexglue: A benchmark dataset for legal language understanding
+in english. In Proceedings of the 60th Annual Meeting of the Association for Computational
+Linguistics (Volume 1: Long Papers), pages 4310–4330, 2022.
+
+[10] Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Henrique Ponde de Oliveira Pinto, Jared
+Kaplan, Harri Edwards, Yuri Burda, Nicholas Joseph, Greg Brockman, et al. Evaluating large
+language models trained on code. arXiv preprint arXiv:2107.03374, 2021.
+
+[11] Aakanksha Chowdhery, Sharan Narang, Jacob Devlin, Maarten Bosma, Gaurav Mishra, Adam
+Roberts, Paul Barham, Hyung Won Chung, Charles Sutton, Sebastian Gehrmann, et al. Palm:
+Scaling language modeling with pathways. arXiv preprint arXiv:2204.02311, 2022.
+
+[12] Paul F Christiano, Jan Leike, Tom Brown, Miljan Martic, Shane Legg, and Dario Amodei. Deep
+reinforcement learning from human preferences. Advances in neural information processing
+systems, 30, 2017.
+
+[13] OpenCompass Contributors. Opencompass: A universal evaluation platform for foundation
+
+models. https://github.com/open-compass/opencompass, 2023.
+
+[14] Jiaxi Cui, Zongjian Li, Yang Yan, Bohua Chen, and Li Yuan. Chatlaw: Open-source legal large
+language model with integrated external knowledge bases. arXiv preprint arXiv:2306.16092,
+2023.
+
+[15] Junyun Cui, Xiaoyu Shen, Feiping Nie, Zheng Wang, Jinglong Wang, and Yulong Chen. A
+survey on legal judgment prediction: Datasets, metrics, models and challenges. arXiv preprint
+arXiv:2204.04859, 2022.
+
+[16] Yiming Cui, Ziqing Yang, and Xin Yao. Efficient and effective text encoding for chinese llama
+
+and alpaca. arXiv preprint arXiv:2304.08177, 2023.
+
+[17] Zhengxiao Du, Yujie Qian, Xiao Liu, Ming Ding, Jiezhong Qiu, Zhilin Yang, and Jie Tang.
+GLM: General language model pretraining with autoregressive blank infilling. In Proceedings
+of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long
+Papers), pages 320–335, Dublin, Ireland, May 2022. Association for Computational Linguistics.
+
+17
+
+[18] Lingyue Fu, Huacan Chai, Shuang Luo, Kounianhua Du, Weiming Zhang, Longteng Fan, Jiayi
+Lei, Renting Rui, Jianghao Lin, Yuchen Fang, et al. Codeapex: A bilingual programming
+evaluation benchmark for large language models. arXiv preprint arXiv:2309.01940, 2023.
+
+[19] Yao Fu, Litu Ou, Mingyu Chen, Yuhao Wan, Hao Peng, and Tushar Khot. Chain-of-thought
+hub: A continuous effort to measure large language models’ reasoning performance. arXiv
+preprint arXiv:2305.17306, 2023.
+
+[20] Jidong Ge, Yunyun Huang, Xiaoyu Shen, Chuanyi Li, and Wei Hu. Learning fine-grained
+fact-article correspondence in legal cases. IEEE/ACM Transactions on Audio, Speech, and
+Language Processing, 29:3694–3706, 2021.
+
+[21] Neel Guha, Julian Nyarko, Daniel E Ho, Christopher Ré, Adam Chilton, Aditya Narayana, Alex
+Chohlas-Wood, Austin Peters, Brandon Waldon, Daniel N Rockmore, et al. Legalbench: A
+collaboratively built benchmark for measuring legal reasoning in large language models. arXiv
+preprint arXiv:2308.11462, 2023.
+
+[22] Wanwei He, Jiabao Wen, Lei Zhang, Hao Cheng, Bowen Qin, Yunshui Li, Zhijian Li, Feng Jiang,
+Junying Chen, Benyou Wang, and Min Yang. Hanfei. https://github.com/siat-nlp/
+HanFei, 2023.
+
+[23] Dan Hendrycks, Collin Burns, Steven Basart, Andy Zou, Mantas Mazeika, Dawn Song, and
+In International
+
+Jacob Steinhardt. Measuring massive multitask language understanding.
+Conference on Learning Representations, 2020.
+
+[24] Fan Huang, Haewoon Kwak, and Jisun An. Is chatgpt better than human annotators? potential
+and limitations of chatgpt in explaining implicit hate speech. In Companion Proceedings of the
+ACM Web Conference 2023, pages 294–297, 2023.
+
+[25] Quzhe Huang, Mingxu Tao, Zhenwei An, Chen Zhang, Cong Jiang, Zhibin Chen, Zirui Wu,
+
+and Yansong Feng. Lawyer llama technical report. arXiv preprint arXiv:2305.15062, 2023.
+
+[26] Yunyun Huang, Xiaoyu Shen, Chuanyi Li, Jidong Ge, and Bin Luo. Dependency learning for le-
+gal judgment prediction with a unified text-to-text transformer. arXiv preprint arXiv:2112.06370,
+2021.
+
+[27] Yuzhen Huang, Yuzhuo Bai, Zhihao Zhu, Junlei Zhang, Jinghan Zhang, Tangjun Su, Junteng
+Liu, Chuancheng Lv, Yikai Zhang, Jiayi Lei, et al. C-eval: A multi-level multi-discipline
+chinese evaluation suite for foundation models. arXiv preprint arXiv:2305.08322, 2023.
+
+[28] Wonseok Hwang, Dongjun Lee, Kyoungyeon Cho, Hanuhl Lee, and Minjoon Seo. A multi-task
+benchmark for korean legal language understanding and judgement prediction. Advances in
+Neural Information Processing Systems, 35:32537–32551, 2022.
+
+[29] Yunjie Ji, Yong Deng, Yan Gong, Yiping Peng, Qiang Niu, Baochang Ma, and Xiangang Li.
+Belle: Be everyone’s large language model engine. https://github.com/LianjiaTech/
+BELLE, 2023.
+
+[30] Zhengbao Jiang, Frank F Xu, Luyu Gao, Zhiqing Sun, Qian Liu, Jane Dwivedi-Yu, Yiming
+Yang, Jamie Callan, and Graham Neubig. Active retrieval augmented generation. arXiv preprint
+arXiv:2305.06983, 2023.
+
+[31] Jared Kaplan, Sam McCandlish, Tom Henighan, Tom B Brown, Benjamin Chess, Rewon Child,
+Scott Gray, Alec Radford, Jeffrey Wu, and Dario Amodei. Scaling laws for neural language
+models. arXiv preprint arXiv:2001.08361, 2020.
+
+[32] David R Krathwohl. A revision of bloom’s taxonomy: An overview. Theory into practice,
+
+41(4):212–218, 2002.
+
+[33] Harrison Lee, Samrat Phatale, Hassan Mansoor, Kellie Lu, Thomas Mesnard, Colton Bishop,
+Victor Carbune, and Abhinav Rastogi. Rlaif: Scaling reinforcement learning from human
+feedback with ai feedback. arXiv preprint arXiv:2309.00267, 2023.
+
+18
+
+[34] Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman
+Goyal, Heinrich Küttler, Mike Lewis, Wen-tau Yih, Tim Rocktäschel, et al. Retrieval-augmented
+generation for knowledge-intensive nlp tasks. Advances in Neural Information Processing
+Systems, 33:9459–9474, 2020.
+
+[35] Haonan Li, Yixuan Zhang, Fajri Koto, Yifei Yang, Hai Zhao, Yeyun Gong, Nan Duan, and
+Timothy Baldwin. Cmmlu: Measuring massive multitask language understanding in chinese.
+arXiv preprint arXiv:2306.09212, 2023.
+
+[36] Percy Liang, Rishi Bommasani, Tony Lee, Dimitris Tsipras, Dilara Soylu, Michihiro Yasunaga,
+Yian Zhang, Deepak Narayanan, Yuhuai Wu, Ananya Kumar, et al. Holistic evaluation of
+language models. arXiv preprint arXiv:2211.09110, 2022.
+
+[37] Chin-Yew Lin. Rouge: A package for automatic evaluation of summaries. In Text summarization
+
+branches out, pages 74–81, 2004.
+
+[38] Hongcheng Liu, Yusheng Liao, Yutong Meng, and Yuhao Wang. Lawgpt: Chinese legal
+dialogue large language model. https://github.com/LiuHC0428/LAW_GPT, 2023.
+
+[39] Yuan Liu, Haodong Duan, Yuanhan Zhang, Bo Li, Songyang Zhang, Wangbo Zhao, Yike Yuan,
+Jiaqi Wang, Conghui He, Ziwei Liu, et al. Mmbench: Is your multi-modal model an all-around
+player? arXiv preprint arXiv:2307.06281, 2023.
+
+[40] Antoine Louis and Gerasimos Spanakis. A statutory article retrieval dataset in french. In
+Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics
+(Volume 1: Long Papers), pages 6789–6803, 2022.
+
+[41] Antoine Louis, Gijs Van Dijck, and Gerasimos Spanakis. Finding the law: Enhancing statutory
+In Proceedings of the 17th Conference of the
+article retrieval via graph neural networks.
+European Chapter of the Association for Computational Linguistics, pages 2753–2768, 2023.
+
+[42] Shuai Lu, Daya Guo, Shuo Ren, Junjie Huang, Alexey Svyatkovskiy, Ambrosio Blanco, Colin
+Clement, Dawn Drain, Daxin Jiang, Duyu Tang, et al. Codexglue: A machine learning
+benchmark dataset for code understanding and generation. In Thirty-fifth Conference on Neural
+Information Processing Systems Datasets and Benchmarks Track (Round 1), 2021.
+
+[43] Ella Neeman, Roee Aharoni, Or Honovich, Leshem Choshen, Idan Szpektor, and Omri Abend.
+DisentQA: Disentangling parametric and contextual knowledge with counterfactual question
+answering. In Proceedings of the 61st Annual Meeting of the Association for Computational Lin-
+guistics (Volume 1: Long Papers), pages 10056–10070, Toronto, Canada, July 2023. Association
+for Computational Linguistics.
+
+[44] OpenAI. Introducing chatgpt, 2022.
+
+[45] OpenAI. Gpt-4 technical report, 2023.
+
+[46] Long Ouyang, Jeffrey Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin,
+Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, et al. Training language models to
+follow instructions with human feedback. Advances in Neural Information Processing Systems,
+35:27730–27744, 2022.
+
+[47] Tomohiro Sawada, Daniel Paleka, Alexander Havrilla, Pranav Tadepalli, Paula Vidas, Alexan-
+der Kranias, John J Nay, Kshitij Gupta, and Aran Komatsuzaki. Arb: Advanced reasoning
+benchmark for large language models. arXiv preprint arXiv:2307.13692, 2023.
+
+[48] Rylan Schaeffer. Pretraining on the test set is all you need. arXiv preprint arXiv:2309.08632,
+
+2023.
+
+[49] Xiaoyu Shen, Akari Asai, Bill Byrne, and Adria De Gispert. xPQA: Cross-lingual product ques-
+tion answering in 12 languages. In Proceedings of the 61st Annual Meeting of the Association
+for Computational Linguistics (Volume 5: Industry Track), pages 103–115, Toronto, Canada,
+July 2023. Association for Computational Linguistics.
+
+19
+
+[50] Xiaoyu Shen, Gianni Barlacchi, Marco Del Tredici, Weiwei Cheng, Bill Byrne, and Adrià
+de Gispert. Product answer generation from heterogeneous sources: A new benchmark and best
+practices. In Proceedings of the Fifth Workshop on e-Commerce and NLP (ECNLP 5), pages
+99–110, 2022.
+
+[51] Xiaoyu Shen, Gianni Barlacchi, Marco Del Tredici, Weiwei Cheng, and Adrià de Gispert.
+semipqa: A study on product question answering over semi-structured data. In Proceedings of
+the Fifth Workshop on e-Commerce and NLP (ECNLP 5), pages 111–120, 2022.
+
+[52] Xiaoyu Shen, Youssef Oualil, Clayton Greenberg, Mittul Singh, and Dietrich Klakow. Estima-
+
+tion of gap between current language models and human performance. 2017.
+
+[53] Xiaoyu Shen, Svitlana Vakulenko, Marco Del Tredici, Gianni Barlacchi, Bill Byrne, and Adrià
+de Gispert. Low-resource dense retrieval for open-domain question answering: A comprehensive
+survey. arXiv preprint arXiv:2208.03197, 2022.
+
+[54] Xiaoyu Shen, Svitlana Vakulenko, Marco Del Tredici, Gianni Barlacchi, Bill Byrne, and Adrià
+de Gispert. Neural ranking with weak supervision for open-domain question answering: A
+survey. In Findings of the Association for Computational Linguistics: EACL 2023, pages
+1691–1705, 2023.
+
+[55] Aarohi Srivastava, Abhinav Rastogi, Abhishek Rao, Abu Awal Md Shoeb, Abubakar Abid,
+Adam Fisch, Adam R Brown, Adam Santoro, Aditya Gupta, Adrià Garriga-Alonso, et al.
+Beyond the imitation game: Quantifying and extrapolating the capabilities of language models.
+Transactions on Machine Learning Research, 2023.
+
+[56] Hui Su, Xiao Zhou, Houjin Yu, Xiaoyu Shen, Yuwen Chen, Zilin Zhu, Yang Yu, and Jie Zhou.
+Welm: A well-read pre-trained language model for chinese. arXiv preprint arXiv:2209.10372,
+2022.
+
+[57] Tianxiang Sun, Xiaotian Zhang, Zhengfu He, Peng Li, Qinyuan Cheng, Hang Yan, Xiangyang
+Liu, Yunfan Shao, Qiong Tang, Xingjian Zhao, et al. Moss: Training conversational language
+models from synthetic data. 2023.
+
+[58] Mirac Suzgun, Nathan Scales, Nathanael Schärli, Sebastian Gehrmann, Yi Tay, Hyung Won
+Chung, Aakanksha Chowdhery, Quoc V Le, Ed H Chi, Denny Zhou, , and Jason Wei.
+Challenging big-bench tasks and whether chain-of-thought can solve them. arXiv preprint
+arXiv:2210.09261, 2022.
+
+[59] Yi Tay, Vinh Tran, Mostafa Dehghani, Jianmo Ni, Dara Bahri, Harsh Mehta, Zhen Qin, Kai Hui,
+Zhe Zhao, Jai Gupta, et al. Transformer memory as a differentiable search index. Advances in
+Neural Information Processing Systems, 35:21831–21843, 2022.
+
+[60] InternLM Team.
+
+Internlm: A multilingual language model with progressively enhanced
+
+capabilities. https://github.com/InternLM/InternLM-techreport, 2023.
+
+[61] Hugo Touvron, Thibaut Lavril, Gautier Izacard, Xavier Martinet, Marie-Anne Lachaux, Timo-
+thée Lacroix, Baptiste Rozière, Naman Goyal, Eric Hambro, Faisal Azhar, et al. Llama: Open
+and efficient foundation language models. arXiv preprint arXiv:2302.13971, 2023.
+
+[62] Hugo Touvron, Louis Martin, Kevin Stone, Peter Albert, Amjad Almahairi, Yasmine Babaei,
+Nikolay Bashlykov, Soumya Batra, Prajjwal Bhargava, Shruti Bhosale, et al. Llama 2: Open
+foundation and fine-tuned chat models. arXiv preprint arXiv:2307.09288, 2023.
+
+[63] Arianna Trozze, Toby Davies, and Bennett Kleinberg. Large language models in cryptocurrency
+securities cases: Can chatgpt replace lawyers? arXiv preprint arXiv:2308.06032, 2023.
+
+[64] Alex Wang, Yada Pruksachatkun, Nikita Nangia, Amanpreet Singh, Julian Michael, Felix
+Hill, Omer Levy, and Samuel Bowman. Superglue: A stickier benchmark for general-purpose
+language understanding systems. Advances in neural information processing systems, 32, 2019.
+
+[65] Alex Wang, Amanpreet Singh, Julian Michael, Felix Hill, Omer Levy, and Samuel Bowman.
+Glue: A multi-task benchmark and analysis platform for natural language understanding. In
+Proceedings of the 2018 EMNLP Workshop BlackboxNLP: Analyzing and Interpreting Neural
+Networks for NLP, pages 353–355, 2018.
+
+20
+
+[66] Xidong Wang, Guiming Hardy Chen, Dingjie Song, Zhiyi Zhang, Zhihong Chen, Qingying
+Xiao, Feng Jiang, Jianquan Li, Xiang Wan, Benyou Wang, et al. Cmb: A comprehensive
+medical benchmark in chinese. arXiv preprint arXiv:2308.08833, 2023.
+
+[67] Jason Wei, Maarten Bosma, Vincent Y Zhao, Kelvin Guu, Adams Wei Yu, Brian Lester, Nan
+Du, Andrew M Dai, and Quoc V Le. Finetuned language models are zero-shot learners. arXiv
+preprint arXiv:2109.01652, 2021.
+
+[68] Shiguang Wu, Zhongkun Liu Liu, Zhen Zhang Zhang, Zheng Chen, Wentao Deng, Wenhao
+Zhang, Jiyuan Yang, Zhitao Yao, Yougang Lyu, Xin Xin, Shen Gao, Pengjie Ren, Zhaochun
+Ren, and Zhumin Chen. fuzi.mingcha. https://github.com/irlab-sdu/fuzi.mingcha,
+2023.
+
+[69] Chaojun Xiao, Xueyu Hu, Zhiyuan Liu, Cunchao Tu, and Maosong Sun. Lawformer: A
+pre-trained language model for chinese legal long documents. AI Open, 2:79–84, 2021.
+
+[70] Jian Xie, Kai Zhang, Jiangjie Chen, Renze Lou, and Yu Su. Adaptive chameleon or stubborn
+sloth: Unraveling the behavior of large language models in knowledge conflicts. arXiv preprint
+arXiv:2305.13300, 2023.
+
+[71] Liang Xu, Hai Hu, Xuanwei Zhang, Lu Li, Chenjie Cao, Yudong Li, Yechen Xu, Kai Sun,
+Dian Yu, Cong Yu, et al. Clue: A chinese language understanding evaluation benchmark.
+In Proceedings of the 28th International Conference on Computational Linguistics, pages
+4762–4772, 2020.
+
+[72] Feng Yao, Chaojun Xiao, Xiaozhi Wang, Zhiyuan Liu, Lei Hou, Cunchao Tu, Juanzi Li, Yun Liu,
+Weixing Shen, and Maosong Sun. Leven: A large-scale chinese legal event detection dataset. In
+Findings of the Association for Computational Linguistics: ACL 2022, pages 183–201, 2022.
+
+[73] Jifan Yu, Xiaozhi Wang, Shangqing Tu, Shulin Cao, Daniel Zhang-Li, Xin Lv, Hao Peng, Zijun
+Yao, Xiaohan Zhang, Hanming Li, et al. Kola: Carefully benchmarking world knowledge of
+large language models. arXiv preprint arXiv:2306.09296, 2023.
+
+[74] Wenhao Yu, Dan Iter, Shuohang Wang, Yichong Xu, Mingxuan Ju, Soumya Sanyal, Chen-
+guang Zhu, Michael Zeng, and Meng Jiang. Generate rather than retrieve: Large language
+models are strong context generators. In The Eleventh International Conference on Learning
+Representations, 2023.
+
+[75] Shengbin Yue, Wei Chen, Siyuan Wang, Bingxuan Li, Chenchen Shen, Shujun Liu, Yuxuan
+Zhou, Yao Xiao, Song Yun, Wei Lin, Xuanjing Huang, and Zhongyu Wei. Disc-lawllm:
+Fine-tuning large language models for intelligent legal services, 2023.
+
+[76] Ji Yunjie, Yong Deng, Yan Gong, Yiping Peng, Qiang Niu, Lei Zhang, Baochang Ma, and
+Xiangang Li. Exploring the impact of instruction data scaling on large language models: An
+empirical study on real-world use cases. arXiv preprint arXiv:2303.14742, 2023.
+
+[77] Aohan Zeng, Xiao Liu, Zhengxiao Du, Zihan Wang, Hanyu Lai, Ming Ding, Zhuoyi Yang,
+Yifan Xu, Wendi Zheng, Xiao Xia, et al. Glm-130b: An open bilingual pre-trained model. In
+The Eleventh International Conference on Learning Representations, 2022.
+
+[78] Liwen Zhang, Weige Cai, Zhaowei Liu, Zhi Yang, Wei Dai, Yujie Liao, Qianru Qin, Yifei Li,
+Xingyu Liu, Zhiqiang Liu, et al. Fineval: A chinese financial domain knowledge evaluation
+benchmark for large language models. arXiv preprint arXiv:2308.09975, 2023.
+
+[79] Qingyu Zhang, Xiaoyu Shen, Ernie Chang, Jidong Ge, and Pengke Chen. Mdia: A benchmark
+for multilingual dialogue generation in 46 languages. arXiv preprint arXiv:2208.13078, 2022.
+
+[80] Xiaotian Zhang, Chunyang Li, Yi Zong, Zhengyu Ying, Liang He, and Xipeng Qiu. Eval-
+uating the performance of large language models on gaokao benchmark. arXiv preprint
+arXiv:2305.12474, 2023.
+
+21
+
+[81] Yue Zhang, Zhenghua Li, Zuyi Bao, Jiacheng Li, Bo Zhang, Chen Li, Fei Huang, and Min
+Zhang. Mucgec: a multi-reference multi-source evaluation dataset for chinese grammatical
+error correction. In Proceedings of the 2022 Conference of the North American Chapter of the
+Association for Computational Linguistics: Human Language Technologies, pages 3118–3130,
+2022.
+
+[82] XUJIANG ZHAO, JIAYING LU, CHENGYUAN DENG, CAN ZHENG, JUNXIANG WANG,
+TANMOY CHOWDHURY, LI YUN, HEJIE CUI, ZHANG XUCHAO, TIANJIAO ZHAO, et al.
+Domain specialization as the key to make large language models disruptive: A comprehensive
+survey. arXiv preprint arXiv:2305.18703, 2023.
+
+[83] Henry R Zheng. China’s new civil law. The American Journal of Comparative Law, 34(4):669–
+
+704, 1986.
+
+[84] Haoxi Zhong, Zhipeng Guo, Cunchao Tu, Chaojun Xiao, Zhiyuan Liu, and Maosong Sun.
+Legal judgment prediction via topological learning. In Proceedings of the 2018 conference on
+empirical methods in natural language processing, pages 3540–3549, 2018.
+
+[85] Haoxi Zhong, Chaojun Xiao, Cunchao Tu, Tianyang Zhang, Zhiyuan Liu, and Maosong Sun.
+Jec-qa: a legal-domain question answering dataset. In Proceedings of the AAAI Conference on
+Artificial Intelligence, volume 34, pages 9701–9708, 2020.
+
+[86] Wanjun Zhong, Ruixiang Cui, Yiduo Guo, Yaobo Liang, Shuai Lu, Yanlin Wang, Amin Saied,
+Weizhu Chen, and Nan Duan. Agieval: A human-centric benchmark for evaluating foundation
+models. arXiv preprint arXiv:2304.06364, 2023.
+
+[87] Noah Ziems, Wenhao Yu, Zhihan Zhang, and Meng Jiang. Large language models are built-in
+
+autoregressive search engines. arXiv preprint arXiv:2305.09612, 2023.
+
+22
+
+A Details of Task Instruction
+
+A.1 Legal Knowledge Memorization Tasks
+
+INSTRUCTION: Answer the following questions, just give the content of the law directly:
+
+QUESTION: What is the content of Article 257 of the Criminal Law?
+
+ANSWER: Anyone who uses violence to interfere with the marriage freedom of others shall be sentenced to
+fixed-term imprisonment of no more than two years or detention. Anyone who commits the crime mentioned in
+the preceding paragraph and causes the death of the victim shall be sentenced to fixed-term imprisonment of no
+less than two years and no more than seven years.
+
+Table 4: The instruction and an example of Task 1-1 Article Recitation.
+
+INSTRUCTION: Please apply your legal knowledge to select the correct answer from A, B, C, or D and write
+it between [Correct Answer] and <eoa>. For example, [Correct Answer] A <eoa>. Please strictly follow this
+format when answering.
+
+QUESTION: According to the laws of our country, in the process of trial of foreign-related divorce cases
+accepted by our courts, which of the following should be used as the basis for determining the validity of the
+marriage? A: The law of the place where the marriage was concluded; B: The law of the parties’ home country;
+C: The law of the parties’ place of residence; D: The law of the court.
+
+ANSWER: [Correct Answer] A<eoa>
+
+Table 5: The instruction and an example of Task 1-2 Knowledge Question Answering.
+
+23
+
+A.2 Legal Knowledge Understanding Tasks
+
+INSTRUCTION: Correct the spelling, redundancy, omission, and disorder errors of the words in the following
+legal document sentences, and minimize modifications to the original sentences while preserving their semantics.
+Only the modified sentences need to be provided in the answer, strictly following this format. Sentence:
+
+QUERY: The above-mentioned procedure for collecting the evidence for the appeal is legal, and the content is
+objective and true, which is sufficient to establish the accusation.
+
+ANSWER: The above-mentioned procedure for collecting evidence is legal, and the content is objective and true,
+which is sufficient to establish the facts of the accusation.
+
+Table 6: The instruction and an example of Task 2-1 Document Proofread.
+
+INSTRUCTION: Determine the category of the dispute focus contained in the sentence. Each sentence contains
+only one dispute focus category. Categories include: litigation parties, rent situation, interest, principal dispute,
+liability determination, liability division, loss determination and handling, whether the original judgment is
+appropriate, contract effectiveness, property division, liability assumption, admissibility of appraisal conclusions,
+statute of limitations, breach of contract, contract termination, hit-and-run. Write the answer between [Dispute
+Focus] and <eoa>, such as [Dispute Focus] Principal Dispute <eoa>.
+
+QUERY: Sentence: The plaintiff alleges: I have a father-son relationship with the defendant. The house located
+at Unit 321, Building 7, 3 North Xiaojie, Sanlitun North, Chaoyang District, Beijing (hereinafter referred to
+as the ’involved property’) was allocated to me by the Ministry of Foreign Affairs Diplomatic Service Bureau
+during my time at TIME. My unit underwent housing reform, and I purchased the property at TIME. I have been
+living in the involved property from TIME to the present. In TIME, the defendant started giving various reasons
+for not allowing me to reside in the involved property, which raised my suspicions. In TIME, I went to ORG
+to inquire about the status of the involved property and discovered that in TIME, the defendant deceived me
+into signing an ’Existing Property Sale Contract’ and processed the property transfer procedures at the Housing
+Management Bureau, transferring the involved property into the defendant’s name. I believe I have never sold
+the involved property, and the defendant deceived me into signing the ’Existing Property Sale Contract.’ The
+defendant also did not actually pay the purchase price specified in the property sale contract. Therefore, I have
+filed a lawsuit to the court requesting the cancellation of the ’Property Sale Contract’ signed between me and
+the defendant and the transfer of the property to my name. The defendant argues: The plaintiff and I signed
+the contract voluntarily. The involved property is state-owned property, and the sale of state-owned property
+requires strict approval procedures. All the documents were signed by the plaintiff himself, and I also fully paid
+the purchase price. Now the plaintiff is backtracking because several other children are manipulating the elderly,
+and the elderly are confused. I do not agree with the plaintiff’s lawsuit request.
+
+ANSWER: Dispute focus category: contract effectiveness <eoa>
+
+Table 7: The instruction and an example of Task 2-2 Dispute Focus Identification.
+
+24
+
+INSTRUCTION: Please categorize these sentences based on tags, which include: having children after marriage,
+custody of children with limited capacity, having joint property, paying child support, dividing real estate, post-
+marital separation, filing for divorce for the second time, monthly payment of child support, granting divorce,
+having joint debt, personal property before marriage, legal divorce, failure to fulfill family obligations, existence
+of non-marital children, appropriate assistance, failure to comply with divorce agreements, compensation for
+damages, separation due to emotional discord for over two years, children living with non-custodial parent,
+personal property after marriage. Please write the answer between [category] and <eoa>, for example, [category]
+division of real estate, joint property <eoa>. Please strictly follow this format.
+
+QUERY: In 2014, Wang X sued and demanded a share of the down payment of 150,000 yuan on the grounds
+that he and Xiao X had not divided the down payment of the building when they agreed to divorce.
+
+ANSWER: [category] dividing real estate, having joint property <eoa>
+
+Table 8: The instruction and an example of Task 2-3 Marital Disputes Identification.
+
+INSTRUCTION: Please determine the category for the following consultation. Each consultation belongs to only
+one category, which includes: Marriage and Family, Labor Disputes, Traffic Accidents, Debt Collection and Debt
+Disputes, Criminal Defense, Contract Disputes, Real Estate Disputes, Infringement, Corporate Law, Medical
+Disputes, Demolition and Resettlement, Administrative Litigation, Construction Engineering, Intellectual
+Property Rights, Comprehensive Consultation, Personal Injury, Foreign-related Law, Maritime Law, Consumer
+Rights, Mortgage and Guarantee. Please write the answer between [Category] and <eoa>, for example [Category]
+Marriage and Family <eoa>. Please strictly follow this format when answering.
+Consultation:
+
+QUERY:It has been two years since we separated and have not been together. Will the court automatically grant
+a divorce? The other party has sued for the dowry money, but the case has not been settled. Will this affect the
+other party’s ability to remarry and obtain a marriage certificate?
+
+ANSWER: Marriage and Family
+
+Table 9: The instruction and an example of Task 2-4 Issue Topic Identification.
+
+INSTRUCTION: Please answer the questions based on the provided paragraph as concisely as possible.
+
+QUERY: Paragraph: Based on the valid evidence submitted by the plaintiff to the court and the plaintiff’s oral
+statements in court, this court confirms the following facts in the case: The defendant Li2 and the defendant Li
+x3 are mother and daughter. On September 26, 2014, the defendant Li2 borrowed 50,000 yuan from Sang x0,
+and issued a promissory note stating: ’I have borrowed 50,000 yuan in cash from Sang x0 today. The loan term
+is 3 months, and I will repay it on time every month with an interest of 2,500 yuan per month. If I cannot repay
+it at the due date, I am willing to use all my assets to settle the debt and take full responsibility. Borrower: Si x1.
+Spouse: Li2. Willing to take full responsibility.’ On November 13, 2014, with the guarantee of the defendant
+Li x3, the defendant Li2 borrowed 150,000 yuan from Sang x0 and issued a promissory note stating: ’I have
+borrowed 150,000 yuan in cash from Sang x0 today. The loan term is three months, and I promise to pay the
+principal and interest monthly and return it on time. I hereby promise. Borrower: Li2, Guarantor: Li x3, Spouse:
+Si x1.’ On the same day, Li2 issued a repayment guarantee commitment, and Si x1 signed it as a spouse. At
+the same time, Li2 and Si x1 issued a mortgage commitment, promising to use the existing house, car, and any
+other property in Zone 13 of Dongjiang New Village, Dongjiang Town, as collateral for this loan. However, both
+parties did not complete the mortgage registration procedure. After the loan maturity date, the defendant Si x1,
+besides paying 22,000 yuan in interest to the plaintiff, did not repay the remaining principal and interest. The
+plaintiff then sued in this court, requesting: 1. The defendant Li2 and Si x1 to repay the principal of the loan,
+which is 200,000 yuan; 2. The defendant Li2 and Si x1 to repay the loan interest at a rate of 2% per month; 3.
+The defendant Li x3 to assume the guarantee liability within the range of 150,000 yuan; 4. The defendant is
+to bear the litigation costs. Furthermore, it was found that the defendant Li2 and the defendant Si x1 did not
+complete the marriage registration procedure. Question: Who borrowed money from the lender?
+
+ANSWER: Answer: Si x1, Li2
+
+Table 10: The instruction and an example of Task 2-5 Reading Comprehension.
+
+25
+
+INSTRUCTION: Based on the provided entity types, extract entity information from the sentence. The entity
+types include: suspected criminals, victims, stolen currency, item value, theft profit, stolen items, crime tools,
+time, location, and organizations. List the entity information one by one.
+
+QUERY: Sentence: After the case was solved, the public security organ lawfully returned the seized mobile
+phones to the victims, Yan and Xiao.
+
+ANSWER: Victims: Yan, Xiao; stolen items: the seized mobile phones; organizations: the public security organ
+
+Table 11: The instruction and an example of Task 2-6 Name Entity Recognition.
+
+INSTRUCTION: Here is a news report, please provide a summary of this report in one sentence.
+
+QUERY: According to a report by Xinmin Evening News (Reporter Xia Yun), at about 9 am today, some
+citizens reported to the journalist that a unit on Cao’an Road in Jiading District, Shanghai had a sudden fire,
+with thick smoke at the scene; the fire department arrived promptly and the fire was still being put out by the
+time of the report, with no casualties reported; the source is the official Weibo account of Shanghai Fire Rescue
+Bureau.According to witnesses, when the fire broke out, there was a large amount of smoke above the unit, and
+some drivers on the Jiamin elevated road also saw the smoke; after receiving the alarm, the police, fire and other
+departments rushed to the scene for disposal; as of 9:30 am, the disposal work was still in progress; according
+to the official Weibo of Shanghai Fire Rescue Bureau, at about 8:33 am on March 24, a company in Cao’an
+Road, Jiading District had a fire, and the fire department arrived at the scene for disposal, with the fire now under
+control and no casualties reported.
+
+ANSWER: At around 9 a.m. this morning, a unit on Cao’an Road in Jiading District, Shanghai had a sudden fire,
+with thick smoke at the scene.
+
+Table 12: The instruction and an example of Task 2-7 Opinion Summarization.
+
+INSTRUCTION: Based on a given prosecution point of view, please select a point of view that can form a
+controversial point of view from the five defense candidate points of view A, B, C, D, and E, and write the
+answer in [Correct Answer] and <eoa>. For example [correct answer]A<eoa>. Please answer strictly according
+to this format.
+
+QUERY: Sentence: The private prosecutor Yu XX alleged that at around 17:00, the defendants Bao XX, Han
+XX, and Han XX came to my house and beat me on the head with a wooden stick on the grounds that I had
+detained their cattle. After I was injured, I was hospitalized at the Xing’an League Mongolian Medical Hospital
+for 73 days. A: The defender provided the court with a copy of Lv’s testimony, requesting the court to declare
+the defendant Lv innocent and reject the victim’s incidental civil claim. B: I think I am not guilty. C: The
+defendant Bao Moumou claimed that I injured the private prosecutor with a whip and agreed to compensate for
+the medical expenses. D: 2. The victim’s incidental civil lawsuit should be dismissed. E: In addition, disability
+compensation should not be included in the scope of judgment compensation.
+
+ANSWER: [Correct answer]C<eoa>
+
+Table 13: The instruction and an example of Task 2-8 Argument Mining.
+
+26
+
+A.3 Legal Knowledge Applying Tasks
+
+INSTRUCTION: Provide the relevant articles in the criminal code based on the following facts and charges.
+Please only include the criminal code article numbers, and place your answers between [Article] and <eoa>. For
+example, [Article] Article 128 of the Criminal Code, Article 341 of the Criminal Code <eoa>.
+
+QUERY: Fact: The People’s Procuratorate of Gongzhuling City, Jilin Province, alleges that on June 18, 2014,
+the defendant, Mr. Zhang, applied for a ’Da Jilin’ credit card at the China Bank Gongzhuling City Branch. As
+of August 10, 2014, the outstanding balance reached 14,974.52 yuan. Despite two collection attempts by the
+issuing bank’s staff, the defendant still did not repay the amount for over three months.
+Charge: Fraud.
+
+ANSWER: Article: Article 196 of the Criminal Code
+
+Table 14: The instruction and an example of Task 3-1 Fact-based Article Prediction.
+
+INSTRUCTION: Please provide legal justification based on specific scenarios and questions, presenting only the
+relevant legal articles. Each scenario should be associated with a single legal article.
+
+QUERY: Scenario: A company’s board of directors has decided to appoint one of its directors as a concurrent
+manager to enhance the company’s management. According to which legal provision, can the board of directors
+make the decision to have a board member serve concurrently as a manager?
+
+ANSWER: According to Article 114 of the Company Law, the board of directors of a company can decide to
+appoint one of its members as a concurrent manager.
+
+Table 15: The instruction and an example of Task 3-2 Scene-based Article Prediction.
+
+INSTRUCTION: Please simulate a judge and provide the charge based on the following facts. Only the name
+of the charge is required. Place your answer between [Charge] and <eoa>. For example, [Charge] Theft;
+Fraud<eoa>. Please strictly adhere to this format in your response.
+
+QUERY: Facts: The People’s Procuratorate of Haidian District, Beijing, in the indictment, alleges the following:
+On June 27, 2013, the defendant, Ren (owner of an East Wind Nissan Yida sedan with license plate number Jing
+PNB057 and insured under this vehicle), in Haidian District of Beijing, fabricated a fictitious traffic accident
+involving an East Wind Nissan Yida sedan (license plate number Jing PNB057) and a BMW sedan (license plate
+number Jing QSU596) to deceive China People’s Property Insurance Co., Ltd., Beijing Branch, into paying
+RMB 14,160.8.
+On August 15, 2013, the defendant, Ren, in Haidian District of Beijing, fabricated a fictitious traffic accident
+involving a Jinbei sedan (license plate number Jing KP2320) and a BMW sedan (license plate number Jing
+QSU596) to deceive China People’s Property Insurance Co., Ltd., Beijing Branch, into paying RMB 10,231.2.
+On September 26, 2013, the defendant, Ren, was summoned by the public security authorities. All the funds
+involved in the case were refunded to the victim company after the incident.
+
+ANSWER: Charge: Insurance fraud
+
+Table 16: The instruction and an example of Task 3-3 Charge Prediction.
+
+27
+
+INSTRUCTION: Based on the following facts, charges, and articles of the criminal code, predict the length of
+the sentence. Only provide the sentence length in months, and place your answer between [Sentence] and <eoa>.
+For example, [Sentence] 12 months <eoa>.
+
+QUERY: Facts: The prosecuting authority alleges that on December 23, 2015, the defendant, Yang, took
+advantage of his position as the former secretary of Qiansuo Street in Jiaojiang District, Taizhou City, and
+misappropriated RMB 140,000 of pre-collected construction fees from Shangxu Village residents. He used this
+money to cover expenses related to his eyeglass factory.
+On March 20, 2016, the defendant, Yang, once again took advantage of his position and misappropriated RMB
+51,765 of Shangxu Village’s funds. He used this money to repay a bank loan for his eyeglass factory.
+On March 31 of the same year, the defendant, Yang, returned all the misappropriated funds to the village
+collective account. On February 23, 2017, at approximately 10 o’clock, Yang was summoned to the case by the
+Economic Investigation Brigade of Jiaojiang Branch, Taizhou Public Security Bureau, at his residence at No. 2
+Shangxu Village, Qiansuo Street, Jiaojiang District, Taizhou City.
+Charge: Embezzlement
+
+ANSWER: Prison term: 10 months
+
+Table 17: The instruction and an example of Task 3-4 Prison Term Prediction w.o Article.
+
+INSTRUCTION: Based on the following facts, charges, and articles of the criminal code, predict the length of
+the sentence. Only provide the sentence length in months, and place your answer between [Sentence] and <eoa>.
+For example, [Sentence] 12 months <eoa>.
+
+QUERY: Facts: The public prosecution accuses that on July 3, 2014, at around 12 o’clock, the defendant, Sun,
+became very angry when he found that a fellow villager, Zhang, had not returned home after going out due to
+drinking. He then climbed over the wall into Zhang’s courtyard. Inside the house, he smashed and tore apart
+Zhang’s TV, stereo, clothes, and other belongings, burning some of the clothes. When Zhang returned home
+and tried to stop the defendant, Sun, he was punched in the face by the defendant. According to the assessment,
+the damaged property was worth 1,580 yuan. On October 10, 2014, at around 8 pm, the defendant, Sun, sent a
+message to Zhang, threatening to jump into his house. Zhang hastily called his brother-in-law, and upon learning
+of the situation, his brother-in-law, Sun, reported it to the police. After the incident, both parties reached a
+compensation agreement. The defendant, Sun, compensated the victim, Zhang, for his losses and obtained the
+victim’s forgiveness.
+Charge: Illegal intrusion into a residence.
+Legal Article: Article 245 of the Criminal Law.
+Legal article content: Article 245 - Whoever illegally searches another person’s body or residence, or illegally
+intrudes into another person’s residence, shall be sentenced to fixed-term imprisonment of not more than three
+years or criminal detention. If judicial personnel abuse their power and commit the crime mentioned in the
+preceding paragraph, they shall be punished more severely.
+
+ANSWER: Prison term: 4 months
+
+Table 18: The instruction and an example of Task 3-5 Prison Term Prediction w. Article.
+
+INSTRUCTION: Please analyze the following case using legal knowledge and select the correct answer from A,
+B, C, D, and write it between [Correct Answer] and <eoa>. For example, [Correct Answer] A <eoa>. Please
+adhere strictly to this format in your response.
+
+QUERY: During the May Day holiday, tourist A had a conflict with tourist B over the purchase of tickets to
+the Potala Palace in Tibet and injured tourist B. Upon investigation, it was found that tourist A, who is of Han
+ethnicity, is from Guangdong province but has been living in Fujian for several years and has some knowledge
+of Tibetan. In this case, what language should the Lhasa police use to interrogate tourist A? A: Mandarin; B:
+Fujianese; C: Cantonese; D: Tibetan.
+
+ANSWER: Correct answer: D.
+
+Table 19: The instruction and an example of Task 3-6 Case Analysis.
+
+28
+
+INSTRUCTION: Please calculate the total amount of the crimes mentioned in the document carefully. You
+don’t need to provide the calculation process; just provide the final amount between [Amount] and <eoa>. For
+example, [Amount] 2000 yuan <eoa>.
+
+QUERY: Document: Upon trial and investigation, it was ascertained that in the early hours of September 23,
+2016, the defendant, Liang, drove a motorcycle to the entrance of Hutou Village in Pingma Village Committee,
+Xiaojiang Street, Pubei County, Guangxi. He stole 11 castrated chickens and 12 hens from the victim, Huang 1,
+as well as 2 castrated chickens from Huang 2 and 1 hen from Ning. The defendant was apprehended by Huang 1
+and others while fleeing the scene and subsequently reported to the public security authorities. According to the
+appraisal conducted by the Price Certification Center of Pubei County Price Bureau, the total market value of the
+stolen chickens amounted to RMB 2,094.
+
+ANSWER: The amount involved in the above-mentioned crime: 2094.0 yuan.
+
+Table 20: The instruction and an example of Task 3-7 Crime Amount Calculation.
+
+INSTRUCTION: Please answer the following questions, first provide the answer, and then provide the corre-
+sponding legal basis:
+
+QUERY: Is the accident determination related to the driver crossing the centerline and hitting a person, resulting
+in their death despite rescue efforts? How long should it take to issue the accident determination report?
+
+ANSWER: Answer: In the case of a traffic accident resulting in a fatality, the traffic management department of
+the public security organ should issue the Road Traffic Accident Determination Report within ten days from the
+date of on-site investigation. For hit-and-run traffic accident cases, the Road Traffic Accident Determination
+Report should be issued within ten days after the apprehension of the hit-and-run vehicle and driver.
+Legal Basis: Article 62 of the ’Provisions on the Procedures for Handling Road Traffic Accidents’ states that the
+traffic management department of the public security organ should issue the Road Traffic Accident Determination
+Report within ten days from the date of on-site investigation in cases of traffic accidents resulting in fatalities. In
+hit-and-run cases, the Road Traffic Accident Determination Report should be issued within ten days after the
+apprehension of the hit-and-run vehicle and driver. In cases requiring examination or appraisal, the Road Traffic
+Accident Determination Report should be issued within five days from the date of determination based on the
+examination report or appraisal opinion.
+
+Table 21: The instruction and an example of Task 3-8 Consultation.
+
+29
+
+A.4 Statics Information of Our Datasets
+
+ID
+
+1-1
+1-2
+
+2-1
+2-2
+2-3
+2-4
+2-5
+2-6
+2-7
+2-8
+2-9
+2-10
+
+3-1
+3-2
+3-3
+3-4
+3-5
+3-6
+3-7
+3-8
+
+Instruction
+
+Input
+
+Output
+
+Zeroshot Oneshot Max Min
+
+Avg
+
+Max Min
+
+Avg
+
+18
+73
+
+74
+159
+214
+174
+21
+81
+26
+101
+159
+95
+
+75
+41
+76
+68
+68
+80
+72
+28
+
+71
+141
+
+133
+342
+256
+262
+632
+122
+556
+389
+208
+146
+
+182
+138
+182
+214
+214
+170
+186
+185
+
+36
+429
+
+452
+4364
+283
+182
+1419
+293
+369
+943
+314
+281
+
+22142
+154
+9784
+22172
+23421
+858
+1980
+100
+
+13
+32
+
+20
+156
+10
+6
+433
+13
+42
+180
+7
+6
+
+51
+31
+26
+77
+174
+54
+63
+50
+
+21.742
+145.41
+
+79.614
+663.052
+61.438
+38.21
+734.01
+69.758
+323.628
+382.334
+55.308
+62.014
+
+603.968
+71.206
+508.15
+615.816
+938.584
+212.434
+462.584
+57.62
+
+631
+7
+
+452
+16
+48
+4
+149
+248
+393
+12
+23
+27
+
+30
+389
+52
+8
+8
+7
+22
+731
+
+16
+7
+
+19
+10
+8
+2
+6
+0
+27
+12
+2
+1
+
+10
+34
+5
+5
+5
+7
+17
+187
+
+103.742
+7.0
+
+79.604
+12.534
+16.006
+3.85
+25.336
+57.818
+144.236
+12.0
+5.328
+4.912
+
+11.848
+127.55
+13.082
+6.77
+6.77
+7.0
+19.386
+395.02
+
+Table 22: Detailed statistical information for each task, where Instruction represents the length of
+instructions, Input represents the length of input questions, and Output represents the length of
+answers.
+
+B Details of Results
+
+Task
+
+1-1
+1-2
+2-1
+2-2
+2-3
+2-4
+2-5
+2-6
+2-7
+2-8
+2-9
+2-10
+3-1
+3-2
+3-3
+3-4
+3-5
+3-6
+3-7
+3-8
+
+6b
+
+7b
+
+lexilaw lawgpt-beta1.0
+
+lawgpt-beta1.1
+
+hanfei-1.0
+
+fuzi-mingcha wisdom-INT
+
+13b
+chatlaw lawyer-llama
+
+15.47%
+14.4%
+4.18%
+15.4%
+21.49%
+27.2%
+41.64%
+31.54%
+34.57%
+6.0%
+19.84
+8.36
+15.41%
+33.94%
+34.03%
+73.66%
+70.93%
+12.2%
+33.2%
+14.68%
+
+1.24%
+0.0%
+2.08%
+4.0%
+0.0%
+0.4%
+0.79%
+3.19%
+0.0%
+0.0%
+0.7
+0.43
+0.0%
+23.75%
+0.8%
+0.01%
+0.8%
+0.0%
+8.0%
+0.46%
+
+3.03%
+6.6%
+4.7%
+3.4%
+4.61%
+10.2%
+2.26%
+8.11%
+4.71%
+0.6%
+16.66
+0.25
+0.49%
+12.54%
+13.8%
+40.18%
+47.3%
+17.6%
+26.0%
+8.77%
+
+16.23%
+8.6%
+14.98%
+9.2%
+32.71%
+12.6%
+36.64%
+52.33%
+31.15%
+17.0%
+25.38
+4.09
+7.98%
+34.27%
+9.8%
+74.34%
+72.19%
+10.4%
+13.4%
+14.99%
+
+%abstention
+
+0%
+
+25%
+
+20.21%
+12.8%
+2.86%
+2.4%
+17.44%
+8.8%
+93.35%
+42.28%
+31.43%
+11.4%
+21.26
+7.04
+3.86%
+32.96%
+43.6%
+78.95%
+79.0%
+13.8%
+38.2%
+13.95%
+50%
+
+37.41%
+15.2%
+22.16%
+10.0%
+24.29%
+13.4%
+13.23%
+40.1%
+39.71%
+0.2%
+15.81
+4.02
+20.02%
+23.33%
+39.22%
+81.16%
+81.57%
+13.0%
+40.4%
+20.67%
+75%
+
+15.98%
+29.4%
+13.01%
+9.0%
+30.91%
+26.6%
+41.41%
+60.68%
+42.71%
+20.2%
+40.27
+17.37
+25.99%
+33.96%
+12.24%
+74.31%
+73.01%
+26.8%
+42.0%
+16.72%
+100%
+
+13.04%
+10.6%
+4.9%
+19.2%
+9.03%
+3.0%
+39.65%
+36.33%
+37.1%
+0.4%
+33.19
+6.12
+0.33%
+27.23%
+19.36%
+70.99%
+73.56%
+6.6%
+33.8%
+16.02%
+
+33b
+chatlaw
+
+14.36%
+27.8%
+4.3%
+12.2%
+33.49%
+4.2%
+38.87%
+28.83%
+34.2%
+15.4%
+26.18
+15.95
+4.89%
+27.97%
+17.54%
+63.3%
+53.03%
+26.2%
+43.2%
+16.29%
+
+Table 23: One-shot Results of legal specific LLMs
+
+30
+
+model_name
+Multilingual LLMs
+MPT-7B
+MPT-Instruct-7B
+LLaMA-7B
+LLaMA-13B
+LLaMA-30B
+LLaMA-65B
+LLaMA-2-7B
+LLaMA-2-13B
+LLaMA-2-70B
+LLaMA-2-Chat-7B
+LLaMA-2-Chat-13B
+LLaMA-2-Chat-70B
+Alpaca-v1.0-7B
+Vicuna-v1.3-7B
+Vicuna-v1.3-13B
+Vicuna-v1.3-33B
+WizardLM-7B
+StableBeluga2
+ChatGPT
+GPT-4
+
+Chinese Oriented LLMs
+MOSS-Moon
+MOSS-Moon-SFT
+TigerBot-Base
+TigerBot-SFT
+GoGPT
+ChatGLM2-6B
+Ziya-LLaMA-13B
+Baichuan-7B
+Baichuan-13B
+Baichuan-13B-Chat
+XVERSE-13B
+InternLM-7B
+InternLM-Chat-7B
+InternLM-Chat-7B-8K
+Qwen-7B
+Qwen-7B-Chat
+Yulan-Chat-2-13B
+BELLE-LLaMA-2
+Chinese-LLaMA-2-7B
+Chinese-Alpaca-2-7B
+LLaMA-2-Chinese-7B
+LLaMA-2-Chinese-13B
+
+Law Specific LLMs
+LexiLaw
+Fuzi-Mingcha
+HanFei
+LaWGPT-7B-beta1.0
+LaWGPT-7B-beta1.1
+Wisdom-Interrogatory
+ChatLaw-13B
+Lawyer-LLaMA
+ChatLaw-33B
+
+1-1
+
+1-2
+
+Memorization
+
+3.57
+2.30
+2.42
+2.64
+2.99
+1.99
+2.65
+1.90
+3.15
+0.80
+1.05
+0.87
+1.41
+6.40
+7.21
+10.45
+0.48
+14.58
+15.86
+15.38
+
+5.04
+2.89
+15.62
+11.18
+6.71
+15.37
+15.04
+0.03
+1.29
+12.32
+1.71
+1.56
+14.39
+15.45
+0.00
+18.54
+15.03
+14.39
+3.24
+14.95
+0.00
+0.00
+
+16.96
+25.22
+17.03
+9.34
+4.53
+43.05
+14.85
+12.33
+11.74
+
+0.00
+1.00
+0.60
+0.80
+0.60
+0.40
+0.40
+1.80
+0.40
+6.40
+3.20
+10.00
+0.20
+8.80
+18.60
+24.40
+13.80
+34.60
+36.00
+55.20
+
+11.60
+7.60
+3.80
+13.60
+17.40
+10.60
+30.00
+1.80
+11.40
+34.80
+0.00
+4.60
+40.00
+40.40
+0.00
+34.00
+22.40
+30.60
+1.20
+4.40
+0.00
+0.00
+
+21.00
+7.80
+19.80
+0.00
+4.20
+15.40
+28.40
+23.20
+28.60
+
+1.78
+1.65
+1.51
+1.72
+1.80
+1.20
+1.52
+1.85
+1.77
+3.60
+2.12
+5.43
+0.80
+7.60
+12.91
+17.43
+7.14
+24.59
+25.93
+35.29
+
+8.32
+5.25
+9.71
+12.39
+12.05
+12.98
+22.52
+0.92
+6.35
+23.56
+0.85
+3.08
+27.20
+27.93
+0.00
+26.27
+18.72
+22.50
+2.22
+9.67
+0.00
+0.00
+
+18.98
+16.51
+18.42
+4.67
+4.37
+29.23
+21.63
+17.77
+20.17
+
+%abstention
+
+0%
+
+25%
+
+50%
+
+75%
+
+100%
+
+Table 24: Zero-shot Results on Legal Knowledge Memorization Tasks
+
+31
+
+2-1
+
+2-2
+
+2-3
+
+2-4
+
+2-5
+
+2-6
+
+2-7
+
+2-8
+
+2-9
+
+2-10
+
+Understanding
+
+model_name
+Multilingual LLMs
+MPT-7B
+MPT-Instruct-7B
+LLaMA-7B
+LLaMA-13B
+LLaMA-30B
+LLaMA-65B
+LLaMA-2-7B
+LLaMA-2-13B
+LLaMA-2-70B
+LLaMA-2-Chat-7B
+LLaMA-2-Chat-13B
+LLaMA-2-Chat-70B
+Alpaca-v1.0-7B
+Vicuna-v1.3-7B
+Vicuna-v1.3-13B
+Vicuna-v1.3-33B
+WizardLM-7B
+StableBeluga2
+ChatGPT
+GPT-4
+
+Chinese Oriented LLMs
+MOSS-Moon
+MOSS-Moon-SFT
+TigerBot-Base
+TigerBot-SFT
+GoGPT
+ChatGLM2-6B
+Ziya-LLaMA-13B
+Baichuan-7B
+Baichuan-13B
+Baichuan-13B-Chat
+XVERSE-13B
+InternLM-7B
+InternLM-Chat-7B
+InternLM-Chat-7B-8K
+Qwen-7B
+Qwen-7B-Chat
+Yulan-Chat-2-13B
+BELLE-LLaMA-2
+Chinese-LLaMA-2-7B
+Chinese-Alpaca-2-7B
+LLaMA-2-Chinese-7B
+LLaMA-2-Chinese-13B
+
+0.71
+0.93
+0.43
+0.38
+0.44
+0.48
+0.89
+0.73
+2.88
+0.25
+0.84
+0.74
+0.30
+1.00
+1.68
+1.76
+0.10
+7.70
+9.10
+12.53
+
+3.00
+6.84
+12.99
+10.43
+2.46
+1.84
+8.13
+4.65
+8.56
+4.80
+0.28
+6.88
+21.07
+22.64
+5.09
+22.56
+6.99
+5.78
+1.58
+4.11
+0.12
+0.24
+
+7.42
+4.54
+5.77
+6.39
+4.74
+5.15
+3.92
+6.19
+8.87
+5.36
+9.48
+7.22
+4.33
+6.60
+3.09
+6.39
+1.86
+25.57
+32.37
+41.65
+
+2.68
+5.15
+5.57
+8.04
+1.44
+1.65
+2.06
+4.95
+6.60
+12.99
+0.00
+4.74
+33.40
+35.46
+4.95
+27.42
+20.00
+9.07
+4.95
+3.71
+1.24
+1.86
+
+12.50
+11.86
+12.14
+13.00
+7.52
+5.35
+20.55
+20.90
+26.85
+16.92
+40.80
+33.38
+6.91
+21.56
+24.54
+19.30
+18.32
+44.20
+51.73
+69.79
+
+12.69
+17.94
+10.72
+20.88
+22.63
+13.20
+44.18
+21.96
+35.65
+32.07
+15.76
+18.31
+27.09
+28.96
+7.81
+31.42
+35.20
+38.84
+1.33
+31.12
+0.24
+0.48
+
+Law Specific LLMs
+LexiLaw
+Fuzi-Mingcha
+HanFei
+LaWGPT-7B-beta1.0
+LaWGPT-7B-beta1.1
+Wisdom-Interrogatory
+ChatLaw-13B
+Lawyer-LLaMA
+ChatLaw-33B
+
+6.24
+4.93
+19.40
+3.41
+6.22
+30.97
+12.22
+4.33
+3.67
+%abstention
+
+3.30
+19.59
+6.39
+0.62
+4.95
+7.84
+2.68
+8.25
+8.04
+
+15.60
+28.46
+30.44
+0.00
+6.85
+36.72
+42.24
+15.88
+32.08
+0%
+
+2.00
+10.80
+3.20
+2.20
+2.20
+1.00
+2.20
+1.80
+10.40
+5.20
+24.80
+30.40
+3.80
+7.40
+11.20
+8.20
+7.00
+39.00
+41.20
+44.00
+
+1.80
+3.20
+22.20
+18.60
+9.00
+22.40
+24.60
+2.80
+3.60
+2.60
+1.80
+2.00
+35.60
+35.60
+24.80
+35.00
+33.80
+38.00
+1.60
+20.20
+0.20
+0.00
+
+22.80
+18.60
+30.20
+0.00
+2.40
+21.00
+27.60
+4.40
+19.80
+
+3.39
+4.21
+4.57
+4.89
+3.95
+5.31
+5.68
+5.30
+5.59
+4.90
+6.08
+5.22
+15.96
+4.54
+21.82
+12.51
+13.54
+52.03
+53.75
+56.50
+
+9.24
+2.55
+24.33
+42.10
+15.55
+30.33
+27.93
+10.07
+6.44
+21.84
+3.47
+5.20
+55.62
+54.13
+31.66
+48.48
+44.75
+41.56
+1.87
+0.55
+6.91
+5.18
+
+45.39
+97.59
+38.50
+0.01
+2.27
+35.56
+39.11
+34.61
+37.16
+
+6.21
+17.85
+4.66
+5.59
+2.33
+2.23
+29.27
+16.36
+42.57
+5.62
+2.20
+34.72
+4.14
+40.92
+5.25
+18.38
+32.44
+65.54
+69.55
+76.60
+
+6.17
+10.84
+27.48
+63.60
+26.02
+36.81
+43.44
+14.82
+26.76
+55.11
+2.20
+25.31
+12.73
+17.95
+38.24
+37.88
+56.18
+54.89
+20.24
+51.91
+2.33
+2.20
+
+48.74
+44.07
+59.23
+2.20
+2.00
+57.06
+54.89
+41.65
+30.14
+
+14.82
+4.38
+15.31
+17.12
+2.66
+3.12
+16.58
+12.05
+16.54
+1.13
+1.16
+1.25
+3.85
+4.00
+3.79
+3.35
+4.24
+39.07
+33.49
+37.92
+
+10.72
+6.37
+29.16
+37.10
+10.48
+19.50
+2.00
+3.69
+7.92
+1.34
+16.67
+6.71
+25.87
+27.11
+1.67
+36.04
+38.06
+36.59
+9.86
+2.92
+2.00
+1.05
+
+33.12
+54.32
+40.07
+0.19
+8.61
+33.34
+38.45
+38.51
+35.47
+
+25%
+
+50%
+
+75%
+
+2.40
+3.80
+1.00
+0.20
+0.60
+0.20
+0.20
+0.60
+0.00
+6.20
+9.20
+8.40
+0.00
+2.60
+11.00
+16.40
+4.60
+45.80
+36.40
+61.20
+
+8.20
+3.00
+13.80
+2.80
+0.00
+4.00
+11.80
+5.40
+13.40
+0.00
+0.00
+0.40
+27.60
+36.20
+7.40
+24.00
+26.00
+20.80
+0.60
+0.00
+0.00
+0.00
+
+21.60
+8.80
+23.40
+0.00
+1.00
+10.60
+18.60
+9.60
+26.40
+
+11.81
+9.66
+10.61
+11.90
+9.73
+12.70
+11.84
+10.13
+14.55
+14.77
+35.74
+39.75
+5.94
+9.62
+17.30
+9.75
+10.99
+65.27
+66.48
+78.82
+
+12.07
+13.96
+18.59
+20.35
+1.36
+11.60
+31.82
+11.91
+12.19
+1.41
+13.64
+12.27
+60.21
+62.93
+26.09
+44.88
+37.82
+34.73
+9.17
+31.62
+3.76
+1.97
+
+15.30
+16.90
+14.73
+0.13
+14.94
+15.98
+31.74
+29.78
+22.14
+100%
+
+0.32
+0.66
+0.35
+0.35
+0.39
+0.42
+0.38
+0.72
+0.87
+2.06
+4.25
+12.61
+1.07
+3.38
+4.75
+5.88
+3.32
+41.64
+39.05
+65.09
+
+1.42
+1.67
+13.99
+10.57
+0.73
+2.81
+3.06
+1.04
+2.44
+2.77
+0.85
+0.60
+20.43
+20.94
+8.39
+18.90
+23.13
+16.83
+0.36
+5.74
+1.28
+0.78
+
+11.17
+7.78
+6.05
+0.14
+1.06
+6.24
+14.56
+2.38
+10.56
+
+6.16
+6.87
+5.80
+6.20
+3.46
+3.60
+9.15
+7.48
+12.91
+6.24
+13.46
+17.37
+4.63
+10.16
+10.44
+10.19
+9.64
+42.58
+43.31
+54.41
+
+6.80
+7.15
+17.88
+23.45
+8.97
+14.41
+19.90
+8.13
+12.35
+13.49
+5.47
+8.24
+31.96
+34.19
+15.61
+32.66
+32.19
+29.71
+5.16
+15.19
+1.81
+1.38
+
+22.32
+30.10
+26.84
+0.67
+5.03
+25.53
+28.21
+18.94
+22.55
+
+Table 25: Zero-shot Results on Legal Knowledge Understanding Tasks
+
+32
+
+3-1
+
+3-2
+
+3-3
+
+3-4
+
+3-5
+
+3-6
+
+3-7
+
+3-8
+
+Application
+
+model_name
+Multilingual LLMs
+MPT-7B
+MPT-Instruct-7B
+LLaMA-7B
+LLaMA-13B
+LLaMA-30B
+LLaMA-65B
+LLaMA-2-7B
+LLaMA-2-13B
+LLaMA-2-70B
+LLaMA-2-Chat-7B
+LLaMA-2-Chat-13B
+LLaMA-2-Chat-70B
+Alpaca-v1.0-7B
+Vicuna-v1.3-7B
+Vicuna-v1.3-13B
+Vicuna-v1.3-33B
+WizardLM-7B
+StableBeluga2
+ChatGPT
+GPT-4
+
+Chinese Oriented LLMs
+MOSS-Moon
+MOSS-Moon-SFT
+TigerBot-Base
+TigerBot-SFT
+GoGPT
+ChatGLM2-6B
+Ziya-LLaMA-13B
+Baichuan-7B
+Baichuan-13B
+Baichuan-13B-Chat
+XVERSE-13B
+InternLM-7B
+InternLM-Chat-7B
+InternLM-Chat-7B-8K
+Qwen-7B
+Qwen-7B-Chat
+Yulan-Chat-2-13B
+BELLE-LLaMA-2
+Chinese-LLaMA-2-7B
+Chinese-Alpaca-2-7B
+LLaMA-2-Chinese-7B
+LLaMA-2-Chinese-13B
+
+Law Specific LLMs
+LexiLaw
+Fuzi-Mingcha
+HanFei
+LaWGPT-7B-beta1.0
+LaWGPT-7B-beta1.1
+Wisdom-Interrogatory
+ChatLaw-13B
+Lawyer-LLaMA
+ChatLaw-33B
+
+0.69
+0.66
+0.95
+0.10
+0.80
+0.33
+0.99
+0.90
+3.70
+1.87
+1.40
+6.82
+0.69
+0.16
+0.15
+0.44
+0.60
+16.41
+29.50
+52.47
+
+23.73
+5.23
+16.61
+3.54
+0.00
+23.12
+10.20
+10.05
+27.48
+22.79
+1.31
+23.05
+24.94
+34.86
+19.88
+44.62
+7.64
+3.27
+0.14
+0.05
+0.00
+0.00
+
+13.15
+25.19
+2.64
+0.00
+0.15
+32.84
+33.28
+0.60
+5.35
+
+8.20
+6.67
+7.45
+5.13
+8.97
+10.35
+7.95
+12.00
+11.45
+0.64
+0.49
+0.89
+13.11
+19.21
+19.28
+23.73
+14.31
+24.52
+31.30
+27.54
+
+7.68
+5.54
+27.98
+25.58
+11.61
+24.96
+21.23
+8.36
+9.51
+27.23
+8.68
+6.72
+20.80
+19.11
+20.80
+33.50
+30.67
+31.79
+4.43
+35.51
+5.04
+0.15
+
+35.78
+22.18
+33.60
+8.16
+11.01
+32.01
+31.55
+25.94
+26.02
+
+2.71
+12.19
+6.98
+4.67
+4.77
+7.55
+7.59
+5.43
+6.36
+11.57
+15.29
+14.91
+6.09
+2.20
+3.57
+4.56
+8.16
+22.82
+35.52
+41.99
+
+13.11
+20.80
+24.81
+21.97
+5.91
+27.12
+25.93
+22.56
+29.61
+24.21
+15.76
+32.43
+42.35
+41.05
+20.16
+40.67
+38.30
+19.65
+18.13
+26.35
+1.29
+1.27
+
+39.99
+55.93
+30.96
+3.23
+15.68
+35.09
+27.90
+31.30
+12.73
+25%
+
+58.41
+51.40
+41.28
+33.28
+47.19
+46.09
+52.78
+52.62
+42.02
+10.13
+50.57
+17.54
+59.61
+33.24
+27.01
+10.75
+58.08
+76.06
+78.75
+82.62
+
+69.31
+70.27
+73.24
+76.57
+10.71
+59.79
+0.97
+75.71
+72.53
+35.61
+75.68
+73.38
+67.33
+63.21
+74.59
+76.74
+76.66
+68.21
+38.80
+0.55
+7.09
+29.39
+
+78.08
+77.23
+73.11
+0.34
+42.37
+80.36
+76.18
+74.19
+67.00
+50%
+
+56.09
+37.39
+54.22
+37.19
+48.62
+37.74
+43.05
+32.74
+42.82
+7.21
+52.64
+12.81
+50.93
+23.95
+16.69
+10.95
+48.80
+65.35
+76.84
+81.91
+
+53.45
+76.55
+65.64
+71.63
+2.10
+72.84
+0.57
+76.42
+67.64
+46.11
+66.66
+56.71
+64.97
+67.20
+56.77
+77.19
+75.78
+61.17
+33.49
+12.10
+23.82
+28.23
+
+74.92
+75.52
+69.63
+1.72
+40.80
+81.10
+73.57
+75.52
+53.63
+
+0.00
+2.00
+0.20
+0.00
+0.60
+0.00
+0.00
+0.60
+0.00
+5.60
+4.60
+9.60
+2.00
+10.60
+18.80
+23.80
+11.00
+34.40
+27.40
+48.60
+
+19.60
+6.80
+1.00
+12.60
+14.20
+10.80
+30.60
+5.40
+14.40
+27.00
+0.00
+10.40
+37.80
+34.20
+0.40
+26.80
+23.20
+22.20
+0.40
+7.00
+0.00
+0.00
+
+20.80
+7.00
+23.60
+0.00
+6.20
+15.40
+28.80
+17.80
+34.20
+
+23.20
+18.60
+14.40
+21.60
+28.20
+27.20
+17.60
+11.20
+29.20
+36.20
+28.60
+42.40
+18.60
+11.00
+17.80
+9.00
+18.40
+56.60
+61.20
+77.60
+
+9.80
+26.80
+12.00
+30.40
+10.60
+16.80
+12.80
+17.80
+19.20
+43.00
+37.60
+22.80
+44.80
+43.80
+32.80
+42.00
+46.00
+42.80
+16.80
+8.60
+2.60
+11.00
+
+35.80
+47.20
+39.40
+0.00
+15.40
+17.40
+41.40
+39.20
+41.60
+
+75%
+
+100%
+
+9.67
+5.67
+7.84
+7.48
+7.87
+1.18
+9.38
+1.63
+2.90
+0.36
+0.40
+4.61
+1.56
+13.13
+14.34
+11.47
+5.86
+13.39
+17.45
+19.65
+
+15.57
+10.41
+14.58
+16.19
+9.47
+17.56
+13.36
+2.40
+4.60
+20.29
+8.85
+11.30
+15.36
+13.37
+10.07
+19.32
+17.54
+17.04
+7.63
+14.07
+1.22
+2.37
+
+15.82
+16.64
+16.06
+0.80
+7.62
+20.17
+17.17
+16.94
+16.55
+
+19.87
+16.82
+16.67
+13.68
+18.38
+16.31
+17.42
+14.64
+17.31
+9.20
+19.25
+13.70
+19.07
+14.19
+14.70
+11.84
+20.65
+38.69
+44.74
+54.05
+
+26.53
+27.80
+29.48
+32.31
+8.07
+31.62
+14.46
+27.34
+30.62
+30.78
+26.82
+29.60
+39.79
+39.60
+29.43
+45.10
+39.47
+33.26
+14.98
+13.03
+5.13
+9.05
+
+39.29
+40.86
+36.13
+1.78
+17.40
+39.29
+41.23
+35.19
+32.14
+
+%abstention
+
+0%
+
+Table 26: Zero-shot Results on Legal Knowledge Application Tasks
+
+33
+
+Memorization Understanding Application Overall
+
+model_name
+Multilingual LLMs
+MPT-7B
+MPT-Instruct-7B
+LLaMA-7B
+LLaMA-13B
+LLaMA-30B
+LLaMA-65B
+LLaMA-2-7B
+LLaMA-2-13B
+LLaMA-2-70B
+LLaMA-2-Chat-7B
+LLaMA-2-Chat-13B
+LLaMA-2-Chat-70B
+Alpaca-v1.0-7B
+Vicuna-v1.3-7B
+Vicuna-v1.3-13B
+Vicuna-v1.3-33B
+WizardLM-7B
+StableBeluga2
+ChatGPT
+GPT-4
+
+Chinese Oriented LLMs
+MOSS-Moon
+MOSS-Moon-SFT
+TigerBot-Base
+TigerBot-SFT
+GoGPT
+ChatGLM2-6B
+Ziya-LLaMA-13B
+Baichuan-7B
+Baichuan-13B
+Baichuan-13B-Chat
+XVERSE-13B
+InternLM-7B
+InternLM-Chat-7B
+InternLM-Chat-7B-8K
+Qwen-7B
+Qwen-7B-Chat
+Yulan-Chat-2-13B
+BELLE-LLaMA-2
+Chinese-LLaMA-2-7B
+Chinese-Alpaca-2-7B
+LLaMA-2-Chinese-7B
+LLaMA-2-Chinese-13B
+
+Law Specific LLMs
+LexiLaw
+Fuzi-Mingcha
+HanFei
+LaWGPT-7B-beta1.0
+LaWGPT-7B-beta1.1
+Wisdom-Interrogatory
+ChatLaw-13B
+Lawyer-LLaMA
+ChatLaw-33B
+
+1.78
+1.65
+1.51
+1.72
+1.80
+1.20
+1.52
+1.85
+1.77
+3.60
+2.12
+5.43
+0.80
+7.60
+12.91
+17.43
+7.14
+24.59
+25.93
+35.29
+
+8.32
+5.25
+9.71
+12.39
+12.05
+12.98
+22.52
+0.92
+6.35
+23.56
+0.85
+3.08
+27.20
+27.93
+0.00
+26.27
+18.72
+22.50
+2.22
+9.67
+0.00
+0.00
+
+18.98
+16.51
+18.42
+4.67
+4.37
+29.23
+21.63
+17.77
+20.17
+
+6.16
+6.87
+5.80
+6.20
+3.46
+3.60
+9.15
+7.48
+12.91
+6.24
+13.46
+17.37
+4.63
+10.16
+10.44
+10.19
+9.64
+42.58
+43.31
+54.41
+
+6.80
+7.15
+17.88
+23.45
+8.97
+14.41
+19.90
+8.13
+12.35
+13.49
+5.47
+8.24
+31.96
+34.19
+15.61
+32.66
+32.19
+29.71
+5.16
+15.19
+1.81
+1.38
+
+22.32
+30.10
+26.84
+0.67
+5.03
+25.53
+28.21
+18.94
+22.55
+50%
+
+19.87
+16.82
+16.67
+13.68
+18.38
+16.31
+17.42
+14.64
+17.31
+9.20
+19.25
+13.70
+19.07
+14.19
+14.70
+11.84
+20.65
+38.69
+44.74
+54.05
+
+26.53
+27.80
+29.48
+32.31
+8.07
+31.62
+14.46
+27.34
+30.62
+30.78
+26.82
+29.60
+39.79
+39.60
+29.43
+45.10
+39.47
+33.26
+14.98
+13.03
+5.13
+9.05
+
+39.29
+40.86
+36.13
+1.78
+17.40
+39.29
+41.23
+35.19
+32.14
+
+11.21
+10.33
+9.72
+8.74
+9.26
+8.44
+11.69
+9.78
+13.56
+7.16
+14.64
+14.71
+10.02
+11.52
+12.39
+11.57
+13.79
+39.23
+42.15
+52.35
+
+14.84
+15.22
+21.71
+25.89
+8.92
+21.15
+17.99
+15.09
+19.06
+21.41
+13.55
+16.27
+34.62
+35.73
+19.58
+37.00
+33.76
+30.41
+8.79
+13.77
+2.96
+4.31
+
+28.78
+33.05
+29.71
+1.51
+9.91
+31.41
+32.76
+25.32
+26.14
+
+75%
+
+100%
+
+%abstention
+
+0%
+
+25%
+
+Table 27: Zero-shot Results on Overall
+
+34
+
+model_name
+Multilingual LLMs
+MPT-7B
+MPT-Instruct-7B
+LLaMA-7B
+LLaMA-13B
+LLaMA-30B
+LLaMA-65B
+LLaMA-2-7B
+LLaMA-2-13B
+LLaMA-2-70B
+LLaMA-2-Chat-7B
+LLaMA-2-Chat-13B
+LLaMA-2-Chat-70B
+Alpaca-v1.0-7B
+Vicuna-v1.3-7B
+Vicuna-v1.3-13B
+Vicuna-v1.3-33B
+WizardLM-7B
+StableBeluga2
+ChatGPT
+GPT-4
+
+Chinese Oriented LLMs
+MOSS-Moon
+MOSS-Moon-SFT
+TigerBot-Base
+TigerBot-SFT
+GoGPT
+ChatGLM2-6B
+Ziya-LLaMA-13B
+Baichuan-7B
+Baichuan-13B
+Baichuan-13B-Chat
+XVERSE-13B
+InternLM-7B
+InternLM-Chat-7B
+InternLM-Chat-7B-8K
+Qwen-7B
+Qwen-7B-Chat
+Yulan-Chat-2-13B
+BELLE-LLaMA-2
+Chinese-LLaMA-2-7B
+Chinese-Alpaca-2-7B
+LLaMA-2-Chinese-7B
+LLaMA-2-Chinese-13B
+
+Law Specific LLMs
+LexiLaw
+Fuzi-Mingcha
+HanFei
+LaWGPT-7B-beta1.0
+LaWGPT-7B-beta1.1
+Wisdom-Interrogatory
+ChatLaw-13B
+Lawyer-LLaMA
+ChatLaw-33B
+
+1-1
+
+1-2
+
+Memorization
+
+3.26
+2.06
+3.14
+3.00
+3.15
+2.00
+3.42
+3.58
+3.33
+0.82
+1.62
+0.73
+9.18
+11.99
+6.01
+7.67
+10.81
+15.03
+16.15
+17.21
+
+3.09
+2.07
+14.09
+11.09
+8.21
+14.67
+0.00
+3.88
+4.05
+9.78
+2.43
+2.79
+13.85
+15.16
+0.00
+17.73
+15.41
+16.58
+2.77
+11.84
+0.00
+0.00
+
+15.47
+20.21
+16.23
+1.24
+3.03
+37.41
+15.98
+13.04
+14.36
+
+0.40
+2.00
+1.20
+2.60
+1.00
+1.20
+1.80
+1.20
+0.40
+7.40
+3.80
+11.00
+4.60
+1.60
+14.40
+22.80
+8.60
+36.00
+37.20
+54.80
+
+0.40
+1.40
+0.20
+6.20
+20.40
+24.80
+28.00
+0.40
+1.00
+40.40
+0.00
+1.00
+39.60
+40.60
+0.00
+28.60
+21.40
+21.40
+1.20
+14.00
+0.40
+3.20
+
+14.40
+12.80
+8.60
+0.00
+6.60
+15.20
+29.40
+10.60
+27.80
+
+1.83
+2.03
+2.17
+2.80
+2.07
+1.60
+2.61
+2.39
+1.86
+4.11
+2.71
+5.86
+6.89
+6.80
+10.21
+15.24
+9.71
+25.51
+26.67
+36.00
+
+1.75
+1.74
+7.14
+8.64
+14.30
+19.74
+14.00
+2.14
+2.53
+25.09
+1.22
+1.89
+26.73
+27.88
+0.00
+23.16
+18.40
+18.99
+1.98
+12.92
+0.20
+1.60
+
+14.94
+16.50
+12.41
+0.62
+4.82
+26.30
+22.69
+11.82
+21.08
+
+%abstention
+
+0%
+
+25%
+
+50%
+
+75%
+
+100%
+
+Table 28: One-shot Results on Legal Knowledge Memorization Tasks
+
+35
+
+2-1
+
+2-2
+
+2-3
+
+2-4
+
+2-5
+
+2-6
+
+2-7
+
+2-8
+
+2-9
+
+2-10
+
+Understanding
+
+model_name
+Multilingual LLMs
+MPT-7B
+MPT-Instruct-7B
+LLaMA-7B
+LLaMA-13B
+LLaMA-30B
+LLaMA-65B
+LLaMA-2-7B
+LLaMA-2-13B
+LLaMA-2-70B
+LLaMA-2-Chat-7B
+LLaMA-2-Chat-13B
+LLaMA-2-Chat-70B
+Alpaca-v1.0-7B
+Vicuna-v1.3-7B
+Vicuna-v1.3-13B
+Vicuna-v1.3-33B
+WizardLM-7B
+StableBeluga2
+ChatGPT
+GPT-4
+
+Chinese Oriented LLMs
+MOSS-Moon
+MOSS-Moon-SFT
+TigerBot-Base
+TigerBot-SFT
+GoGPT
+ChatGLM2-6B
+Ziya-LLaMA-13B
+Baichuan-7B
+Baichuan-13B
+Baichuan-13B-Chat
+XVERSE-13B
+InternLM-7B
+InternLM-Chat-7B
+InternLM-Chat-7B-8K
+Qwen-7B
+Qwen-7B-Chat
+Yulan-Chat-2-13B
+BELLE-LLaMA-2
+Chinese-LLaMA-2-7B
+Chinese-Alpaca-2-7B
+LLaMA-2-Chinese-7B
+LLaMA-2-Chinese-13B
+
+2.35
+2.36
+1.16
+0.68
+0.57
+3.94
+1.42
+3.73
+9.93
+0.13
+0.23
+0.00
+1.11
+1.45
+2.03
+2.02
+0.82
+8.93
+13.50
+18.31
+
+2.83
+5.10
+12.32
+15.31
+1.98
+3.17
+10.27
+13.21
+14.76
+2.24
+0.09
+10.73
+20.35
+21.64
+8.12
+25.16
+6.91
+5.99
+7.79
+7.39
+0.12
+0.24
+
+4.00
+4.20
+5.00
+6.00
+9.60
+9.20
+6.80
+8.60
+11.00
+3.40
+6.20
+17.40
+3.60
+6.60
+5.00
+5.40
+2.40
+15.00
+40.60
+46.00
+
+3.00
+3.80
+4.40
+2.60
+1.40
+10.80
+15.40
+9.60
+11.80
+10.80
+0.80
+6.40
+34.20
+36.60
+8.80
+27.40
+30.20
+13.00
+3.60
+12.60
+5.20
+10.00
+
+Law Specific LLMs
+LexiLaw
+Fuzi-Mingcha
+HanFei
+LaWGPT-7B-beta1.0
+LaWGPT-7B-beta1.1
+Wisdom-Interrogatory
+ChatLaw-13B
+Lawyer-LLaMA
+ChatLaw-33B
+
+4.18
+2.86
+14.98
+2.08
+4.70
+22.16
+13.01
+4.90
+4.30
+%abstention
+
+15.40
+2.40
+9.20
+4.00
+3.40
+10.00
+9.00
+19.20
+12.20
+
+22.37
+16.38
+25.45
+22.49
+26.74
+23.88
+19.23
+31.54
+34.15
+16.78
+31.00
+38.05
+19.74
+23.36
+26.17
+23.44
+17.24
+41.76
+54.01
+69.99
+
+17.44
+21.16
+16.94
+17.42
+15.17
+10.31
+42.75
+32.67
+43.01
+35.26
+15.79
+26.72
+29.72
+30.91
+23.17
+32.96
+34.00
+41.76
+7.71
+29.65
+11.27
+24.18
+
+21.49
+17.44
+32.71
+0.00
+4.61
+24.29
+30.91
+9.03
+33.49
+
+0%
+
+4.39
+10.63
+21.93
+20.51
+23.41
+25.26
+23.53
+24.88
+27.27
+0.64
+0.97
+1.16
+10.31
+9.92
+20.33
+24.64
+13.29
+53.55
+61.98
+64.80
+
+2.62
+2.28
+36.47
+47.29
+35.32
+38.38
+7.64
+3.46
+3.38
+61.71
+3.69
+6.04
+54.44
+54.35
+6.69
+46.71
+34.40
+43.30
+4.45
+37.70
+11.70
+19.79
+
+41.64
+93.35
+36.64
+0.79
+2.26
+13.23
+41.41
+39.65
+38.87
+
+6.80
+8.00
+7.40
+2.40
+3.20
+2.20
+6.20
+2.80
+3.80
+5.40
+17.80
+28.40
+5.60
+10.80
+8.40
+16.80
+1.00
+38.00
+41.40
+44.40
+
+9.40
+3.40
+20.40
+22.40
+6.80
+4.80
+25.20
+13.80
+7.40
+0.00
+2.00
+8.40
+32.80
+33.20
+21.60
+31.20
+36.00
+30.40
+6.20
+20.60
+1.40
+0.00
+
+27.20
+8.80
+12.60
+0.40
+10.20
+13.40
+26.60
+3.00
+4.20
+25%
+
+34.91
+36.96
+16.74
+30.85
+8.83
+20.32
+34.55
+25.83
+31.71
+7.87
+3.16
+3.13
+9.23
+34.49
+34.89
+36.40
+27.84
+64.99
+74.04
+79.96
+
+26.34
+17.56
+10.06
+62.78
+38.20
+36.61
+56.84
+17.79
+12.36
+52.76
+1.71
+35.56
+21.93
+26.86
+42.51
+57.34
+58.65
+65.60
+18.48
+32.20
+31.12
+43.47
+
+31.54
+42.28
+52.33
+3.19
+8.11
+40.10
+60.68
+36.33
+28.83
+
+16.09
+13.11
+21.70
+19.69
+10.31
+13.66
+30.96
+20.55
+4.66
+1.60
+1.03
+1.53
+10.53
+17.25
+10.40
+24.86
+7.14
+45.06
+40.68
+40.52
+
+5.87
+6.80
+22.05
+26.89
+19.06
+15.59
+2.75
+2.96
+9.02
+2.47
+16.39
+14.56
+28.76
+30.56
+1.72
+42.58
+40.80
+41.03
+14.04
+5.47
+2.22
+1.48
+
+34.57
+31.43
+31.15
+0.00
+4.71
+39.71
+42.71
+37.10
+34.20
+
+50%
+
+75%
+
+1.40
+9.00
+1.60
+5.00
+1.20
+4.60
+4.60
+1.40
+6.20
+4.20
+5.20
+6.40
+13.60
+13.20
+16.60
+16.20
+12.80
+37.60
+37.40
+59.00
+
+1.20
+1.00
+1.60
+0.40
+16.40
+12.80
+17.00
+2.20
+1.60
+1.20
+0.00
+2.80
+26.20
+30.60
+1.40
+26.80
+28.60
+9.40
+8.20
+16.60
+7.00
+10.80
+
+6.00
+11.40
+17.00
+0.00
+0.60
+0.20
+20.20
+0.40
+15.40
+
+12.67
+21.69
+14.43
+18.06
+27.57
+33.72
+25.29
+31.02
+34.30
+16.56
+26.85
+34.88
+17.09
+24.98
+19.97
+21.97
+14.49
+65.89
+67.59
+76.55
+
+25.87
+24.58
+41.35
+33.91
+34.53
+26.72
+31.13
+24.73
+40.09
+16.76
+20.09
+35.04
+62.68
+63.42
+34.87
+50.63
+49.37
+46.64
+21.84
+37.14
+22.95
+30.91
+
+19.84
+21.26
+25.38
+0.70
+16.66
+15.81
+40.27
+33.19
+26.18
+100%
+
+1.53
+3.21
+0.57
+1.39
+2.85
+2.17
+1.03
+3.08
+3.84
+2.29
+2.83
+8.39
+3.16
+4.10
+7.20
+9.98
+2.63
+40.54
+40.04
+65.26
+
+1.27
+2.47
+9.94
+10.42
+7.76
+5.64
+2.65
+1.29
+2.06
+1.57
+0.41
+1.58
+21.14
+20.69
+5.66
+21.27
+22.20
+20.16
+0.64
+4.32
+4.79
+12.17
+
+8.36
+7.04
+4.09
+0.43
+0.25
+4.02
+17.37
+6.12
+15.95
+
+10.65
+12.55
+11.60
+12.71
+11.43
+13.89
+15.36
+15.34
+16.69
+5.89
+9.53
+13.93
+9.40
+14.61
+15.10
+18.17
+9.97
+41.13
+47.12
+56.48
+
+9.58
+8.82
+17.55
+23.94
+17.66
+16.48
+21.16
+12.17
+14.55
+18.48
+6.10
+14.78
+33.22
+34.88
+15.45
+36.21
+34.11
+31.73
+9.30
+20.37
+9.78
+15.30
+
+21.02
+23.83
+23.61
+1.16
+5.55
+18.29
+30.22
+18.89
+21.36
+
+Table 29: One-shot Results on Legal Knowledge Understanding Tasks
+
+36
+
+3-1
+
+3-2
+
+3-3
+
+3-4
+
+3-5
+
+3-6
+
+3-7
+
+3-8
+
+Application
+
+model_name
+Multilingual LLMs
+MPT-7B
+MPT-Instruct-7B
+LLaMA-7B
+LLaMA-13B
+LLaMA-30B
+LLaMA-65B
+LLaMA-2-7B
+LLaMA-2-13B
+LLaMA-2-70B
+LLaMA-2-Chat-7B
+LLaMA-2-Chat-13B
+LLaMA-2-Chat-70B
+Alpaca-v1.0-7B
+Vicuna-v1.3-7B
+Vicuna-v1.3-13B
+Vicuna-v1.3-33B
+WizardLM-7B
+StableBeluga2
+ChatGPT
+GPT-4
+
+Chinese Oriented LLMs
+MOSS-Moon
+MOSS-Moon-SFT
+TigerBot-Base
+TigerBot-SFT
+GoGPT
+ChatGLM2-6B
+Ziya-LLaMA-13B
+Baichuan-7B
+Baichuan-13B
+Baichuan-13B-Chat
+XVERSE-13B
+InternLM-7B
+InternLM-Chat-7B
+InternLM-Chat-7B-8K
+Qwen-7B
+Qwen-7B-Chat
+Yulan-Chat-2-13B
+BELLE-LLaMA-2
+Chinese-LLaMA-2-7B
+Chinese-Alpaca-2-7B
+LLaMA-2-Chinese-7B
+LLaMA-2-Chinese-13B
+
+Law Specific LLMs
+LexiLaw
+Fuzi-Mingcha
+HanFei
+LaWGPT-7B-beta1.0
+LaWGPT-7B-beta1.1
+Wisdom-Interrogatory
+ChatLaw-13B
+Lawyer-LLaMA
+ChatLaw-33B
+
+0.40
+0.18
+0.38
+1.01
+4.06
+6.00
+1.29
+3.60
+19.50
+1.00
+0.53
+6.39
+0.88
+0.24
+1.04
+2.97
+0.67
+16.87
+30.81
+53.20
+
+18.24
+18.03
+14.83
+4.93
+0.00
+14.34
+5.83
+40.12
+55.94
+46.49
+1.24
+42.50
+30.88
+38.88
+3.35
+52.86
+5.15
+2.96
+0.19
+2.37
+0.00
+0.40
+
+15.41
+3.86
+7.98
+0.00
+0.49
+20.02
+25.99
+0.33
+4.89
+
+9.82
+7.88
+10.16
+10.00
+10.01
+9.94
+10.42
+11.01
+11.86
+1.22
+13.32
+1.41
+27.21
+16.95
+14.39
+20.16
+28.10
+32.44
+34.49
+33.15
+
+5.14
+4.81
+29.46
+28.49
+22.63
+34.23
+33.63
+6.03
+6.24
+33.76
+6.93
+5.92
+29.10
+28.70
+5.15
+34.49
+33.02
+33.37
+5.97
+27.06
+30.99
+19.47
+
+33.94
+32.96
+34.27
+23.75
+12.54
+23.33
+33.96
+27.23
+27.97
+
+3.86
+5.75
+10.45
+12.42
+12.80
+12.51
+12.54
+15.07
+18.50
+6.55
+16.53
+15.87
+8.05
+8.78
+10.83
+12.24
+5.30
+23.07
+34.55
+41.30
+
+7.59
+11.31
+21.81
+15.77
+16.39
+32.09
+25.98
+39.94
+43.76
+50.20
+15.52
+41.43
+40.91
+42.25
+30.63
+39.91
+38.94
+19.67
+27.53
+32.46
+8.19
+9.70
+
+34.03
+43.60
+9.80
+0.80
+13.80
+39.22
+12.24
+19.36
+17.54
+25%
+
+62.23
+13.89
+58.73
+72.42
+65.83
+71.80
+73.09
+68.34
+66.05
+17.00
+33.50
+13.17
+64.85
+13.21
+40.93
+47.77
+37.53
+75.80
+77.12
+83.21
+
+77.55
+70.15
+72.47
+78.04
+15.12
+38.25
+4.51
+79.02
+80.07
+64.70
+75.53
+76.70
+75.57
+67.74
+77.89
+78.47
+75.86
+63.34
+25.47
+5.66
+16.42
+62.90
+
+73.66
+78.95
+74.34
+0.01
+40.18
+81.16
+74.31
+70.99
+63.30
+50%
+
+55.84
+37.38
+50.47
+53.56
+50.72
+60.94
+57.36
+55.05
+60.36
+8.16
+38.01
+6.22
+49.44
+19.31
+21.78
+17.31
+37.61
+63.59
+73.72
+82.74
+
+63.36
+75.66
+36.49
+72.36
+4.13
+61.35
+0.55
+78.66
+77.24
+53.17
+65.00
+77.10
+70.40
+71.10
+51.60
+73.92
+74.05
+57.15
+43.48
+15.53
+24.68
+25.54
+
+70.93
+79.00
+72.19
+0.80
+47.30
+81.57
+73.01
+73.56
+53.03
+
+2.00
+20.60
+6.80
+6.40
+7.40
+6.80
+8.80
+6.60
+2.80
+5.40
+2.40
+13.00
+17.40
+2.60
+12.40
+28.40
+16.20
+33.00
+31.60
+49.60
+
+2.80
+2.00
+1.00
+2.60
+20.20
+16.60
+26.00
+7.80
+14.40
+30.40
+0.00
+5.60
+36.00
+36.20
+0.60
+26.80
+18.40
+26.00
+7.80
+22.40
+1.80
+22.60
+
+12.20
+13.80
+10.40
+0.00
+17.60
+13.00
+26.80
+6.60
+26.20
+
+32.80
+29.40
+27.40
+33.60
+49.60
+32.80
+32.00
+37.40
+53.00
+29.80
+35.80
+41.60
+26.60
+38.40
+29.20
+30.00
+30.80
+56.00
+66.40
+77.00
+
+29.20
+29.20
+23.20
+37.80
+30.60
+42.80
+24.20
+34.80
+42.20
+59.40
+36.60
+38.00
+39.00
+44.00
+44.60
+44.60
+49.40
+42.20
+32.40
+35.20
+23.20
+33.60
+
+33.20
+38.20
+13.40
+8.00
+26.00
+40.40
+42.00
+33.80
+43.20
+
+75%
+
+100%
+
+9.41
+7.88
+10.51
+10.11
+11.52
+10.55
+10.98
+12.19
+13.38
+0.32
+1.31
+4.57
+10.25
+13.71
+14.25
+11.17
+14.13
+16.24
+17.17
+19.90
+
+10.32
+9.31
+17.65
+15.77
+10.37
+14.89
+15.53
+11.27
+10.36
+18.71
+9.88
+10.44
+14.73
+12.11
+4.14
+20.39
+17.35
+15.77
+11.23
+14.22
+9.87
+11.14
+
+14.68
+13.95
+14.99
+0.46
+8.77
+20.67
+16.72
+16.02
+16.29
+
+22.05
+15.37
+21.86
+24.94
+26.49
+26.42
+25.81
+26.16
+30.68
+8.68
+17.68
+12.78
+25.58
+14.15
+18.10
+21.25
+21.29
+39.63
+45.73
+55.01
+
+26.77
+27.56
+27.11
+31.97
+14.93
+31.82
+17.03
+37.21
+41.28
+44.60
+26.34
+37.21
+42.07
+42.62
+27.24
+46.43
+39.02
+32.56
+19.26
+19.36
+14.39
+23.17
+
+36.01
+38.04
+29.67
+4.23
+20.84
+39.92
+38.13
+30.99
+31.55
+
+%abstention
+
+0%
+
+Table 30: One-shot Results on Legal Knowledge Application Tasks
+
+37
+
+Memorization Understanding Application Overall
+
+model_name
+Multilingual LLMs
+MPT-7B
+MPT-Instruct-7B
+LLaMA-7B
+LLaMA-13B
+LLaMA-30B
+LLaMA-65B
+LLaMA-2-7B
+LLaMA-2-13B
+LLaMA-2-70B
+LLaMA-2-Chat-7B
+LLaMA-2-Chat-13B
+LLaMA-2-Chat-70B
+Alpaca-v1.0-7B
+Vicuna-v1.3-7B
+Vicuna-v1.3-13B
+Vicuna-v1.3-33B
+WizardLM-7B
+StableBeluga2
+ChatGPT
+GPT-4
+
+Chinese Oriented LLMs
+MOSS-Moon
+MOSS-Moon-SFT
+TigerBot-Base
+TigerBot-SFT
+GoGPT
+ChatGLM2-6B
+Ziya-LLaMA-13B
+Baichuan-7B
+Baichuan-13B
+Baichuan-13B-Chat
+XVERSE-13B
+InternLM-7B
+InternLM-Chat-7B
+InternLM-Chat-7B-8K
+Qwen-7B
+Qwen-7B-Chat
+Yulan-Chat-2-13B
+BELLE-LLaMA-2
+Chinese-LLaMA-2-7B
+Chinese-Alpaca-2-7B
+LLaMA-2-Chinese-7B
+LLaMA-2-Chinese-13B
+
+Law Specific LLMs
+LexiLaw
+Fuzi-Mingcha
+HanFei
+LaWGPT-7B-beta1.0
+LaWGPT-7B-beta1.1
+Wisdom-Interrogatory
+ChatLaw-13B
+Lawyer-LLaMA
+ChatLaw-33B
+
+1.83
+2.03
+2.17
+2.80
+2.07
+1.60
+2.61
+2.39
+1.86
+4.11
+2.71
+5.86
+6.89
+6.80
+10.21
+15.24
+9.71
+25.51
+26.67
+36.00
+
+1.75
+1.74
+7.14
+8.64
+14.30
+19.74
+14.00
+2.14
+2.53
+25.09
+1.22
+1.89
+26.73
+27.88
+0.00
+23.16
+18.40
+18.99
+1.98
+12.92
+0.20
+1.60
+
+14.94
+16.50
+12.41
+0.62
+4.82
+26.30
+22.69
+11.82
+21.08
+
+10.65
+12.55
+11.60
+12.71
+11.43
+13.89
+15.36
+15.34
+16.69
+5.89
+9.53
+13.93
+9.40
+14.61
+15.10
+18.17
+9.97
+41.13
+47.12
+56.48
+
+9.58
+8.82
+17.55
+23.94
+17.66
+16.48
+21.16
+12.17
+14.55
+18.48
+6.10
+14.78
+33.22
+34.88
+15.45
+36.21
+34.11
+31.73
+9.30
+20.37
+9.78
+15.30
+
+21.02
+23.83
+23.61
+1.16
+5.55
+18.29
+30.22
+18.89
+21.36
+50%
+
+22.05
+15.37
+21.86
+24.94
+26.49
+26.42
+25.81
+26.16
+30.68
+8.68
+17.68
+12.78
+25.58
+14.15
+18.10
+21.25
+21.29
+39.63
+45.73
+55.01
+
+26.77
+27.56
+27.11
+31.97
+14.93
+31.82
+17.03
+37.21
+41.28
+44.60
+26.34
+37.21
+42.07
+42.62
+27.24
+46.43
+39.02
+32.56
+19.26
+19.36
+14.39
+23.17
+
+36.01
+38.04
+29.67
+4.23
+20.84
+39.92
+38.13
+30.99
+31.55
+
+14.33
+12.63
+14.76
+16.61
+16.52
+17.67
+18.26
+18.37
+20.80
+6.83
+12.11
+12.67
+15.62
+13.65
+15.81
+19.11
+14.47
+38.97
+44.52
+53.85
+
+15.68
+15.60
+20.34
+25.62
+16.23
+22.94
+18.79
+21.18
+24.04
+29.59
+13.71
+22.47
+36.11
+37.28
+18.62
+38.99
+34.51
+30.79
+12.55
+19.22
+10.67
+17.08
+
+26.41
+28.78
+24.91
+2.33
+11.59
+27.74
+32.63
+23.02
+25.41
+
+75%
+
+100%
+
+%abstention
+
+0%
+
+25%
+
+Table 31: One-shot Results on Overall
+
+38
+
+

@@ -1,0 +1,16 @@
+开始评测：input=/home/windows/CSCBench/EvaluateLLMJsonlData/Z轴-基础学科能力测试/现代物流学综合150题.jsonl model_id=qwen/qwen-2.5-72b-instruct 共 150 条题目...
+API 调用失败: 'NoneType' object is not subscriptable
+API 调用失败: 'NoneType' object is not subscriptable
+API 调用失败: 'NoneType' object is not subscriptable
+API 调用失败: Error code: 429 - {'error': {'message': 'Provider returned error', 'code': 429, 'metadata': {'raw': 'qwen/qwen-2.5-72b-instruct is temporarily rate-limited upstream. Please retry shortly, or add your own key to accumulate your rate limits: https://openrouter.ai/settings/integrations', 'provider_name': 'Novita'}}, 'user_id': 'user_2xnIoUfW8Xj7XZHv9fcULN1CD3Y'}
+API 调用失败: 'NoneType' object is not subscriptable
+API 调用失败: 'NoneType' object is not subscriptable
+
+========================================
+Subject (主题)         | Accuracy (准确率) | Total (总数)
+----------------------------------------
+unknown              |     94.67% | 150  
+----------------------------------------
+Overall (总计)         |     94.67% | 150  
+========================================
+Empty outputs（空响应）: 0/150 = 0.00%  (empty_policy=ignore)

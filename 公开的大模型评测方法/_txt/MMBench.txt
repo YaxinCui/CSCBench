@@ -1,0 +1,4287 @@
+4
+2
+0
+2
+
+g
+u
+A
+0
+2
+
+]
+
+V
+C
+.
+s
+c
+[
+
+5
+v
+1
+8
+2
+6
+0
+.
+7
+0
+3
+2
+:
+v
+i
+X
+r
+a
+
+MMBench: Is Your Multi-modal Model an All-around
+Player?
+
+Yuan Liu1,∗, Haodong Duan1,∗,‡, Yuanhan Zhang2,∗, Bo Li2,∗, Songyang Zhang1,∗,
+Wangbo Zhao4, Yike Yuan5, Jiaqi Wang1, Conghui He1, Ziwei Liu2,†, Kai Chen1,†
+Dahua Lin1,3,†
+
+1Shanghai AI Laboratory
+
+2Nanyang Technological University
+
+3 The Chinese University of Hong Kong 4 National University of Singapore
+5 Zhejiang University
+
+∗ Equal Contribution
+
+‡ Project Lead
+
+† Corresponding Author
+
+Abstract
+
+Large vision-language models (VLMs) have recently achieved remarkable progress,
+exhibiting impressive multimodal perception and reasoning abilities. However,
+effectively evaluating these large VLMs remains a major challenge, hindering
+future development in this domain. Traditional benchmarks like VQAv2 or COCO
+Caption provide quantitative performance measurements but lack fine-grained abil-
+ity assessment and robust evaluation metrics. Meanwhile, subjective benchmarks,
+such as OwlEval, offer comprehensive evaluations of a model’s abilities by incor-
+porating human labor, which is not scalable and may display significant bias. In
+response to these challenges, we propose MMBench, a bilingual benchmark for
+assessing the multi-modal capabilities of VLMs. MMBench methodically develops
+a comprehensive evaluation pipeline, primarily comprised of the following key
+features: 1. MMBench is meticulously curated with well-designed quality con-
+trol schemes, surpassing existing similar benchmarks in terms of the number and
+variety of evaluation questions and abilities; 2. MMBench introduces a rigorous
+CircularEval strategy and incorporates large language models to convert free-form
+predictions into pre-defined choices, which helps to yield accurate evaluation re-
+sults for models with limited instruction-following capabilities. 3. MMBench
+incorporates multiple-choice questions in both English and Chinese versions, en-
+abling an apples-to-apples comparison of VLMs’ performance under a bilingual
+context. To summarize, MMBench is a systematically designed objective bench-
+mark for a robust and holistic evaluation of vision-language models. We hope
+MMBench will assist the research community in better evaluating their models and
+facilitate future progress in this area. The evalutation code of MMBench has been
+integrated into VLMEvalKit [14]. 1
+
+1
+
+Introduction
+
+Recently, notable progress has been achieved within the realm of large language models (LLMs).
+For instance, the latest LLMs, such as OpenAI’s ChatGPT and GPT-4 [37], have demonstrated
+remarkable reasoning capabilities that are comparable to, and in some cases, even surpass human
+capabilities. Drawing inspiration from these promising advancements in LLMs, large vision-language
+models (LVLMs) have also experienced a revolutionary transformation. Notable works, such as
+
+1This is a revised version released in April 2024. It describes MMBench v1.1, a refined version of the
+MMBench (with better data quality). Please refer to https://arxiv.org/pdf/2307.06281v3 for the
+previous version, which is released in August 2023.
+
+Technical report
+
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 1: Results of eight representative large vision-language models (VLMs) across the 20
+ability dimensions defined in MMBench-test.
+
+GPT-4v [37], Gemini-Pro-V [44] and LLaVA [33], have demonstrated enhanced capabilities in
+image content recognition and reasoning within the domain of vision-language models, exhibiting
+superior performance compared to earlier works. Nevertheless, a large proportion of the early
+studies [18, 56, 33] tend to emphasize showcasing qualitative examples rather than undertaking
+comprehensive and quantitative experiments to thoroughly assess their model performance. The lack
+of quantitative assessment poses a considerable challenge for comparing various models. Recent
+studies have primarily explored two approaches to conduct quantitative evaluations. The first approach
+involves utilizing existing public datasets [19, 9] for objective evaluation, while the second approach
+employs human annotators [49, 48] to perform subjective evaluations. However, it is worth noting
+that both approaches exhibit some inherent limitations.
+
+A multitude of public datasets, such as VQAv2 [19], COCO Caption [9], GQA [23], and OK-
+VQA [35], have long served as valuable resources for the quantitative evaluation of VLMs. These
+datasets offer objective metrics, including accuracy, BLEU, CIDEr, etc. However, when employed to
+evaluate more advanced LVLMs, these benchmarks encounter the following challenges. 1. False
+Negative Issues: Most existing evaluation metrics require an exact match between the prediction
+and the reference target, leading to potential limitations. For instance, in the VQA task, even if
+the prediction is “bicycle” while the reference answer is “bike”, the existing metric would assign
+a negative score to the prediction, resulting in a considerable number of false-negative samples.
+2. Lacking Finegrained Analysis: Current public datasets predominantly focus on evaluating a
+model’s performance on specific tasks, offering limited insights into the fine-grained capabilities
+of these models. Thus, they provide insufficient feedback regarding potential directions for future
+improvements.
+
+Given the aforementioned challenges, recent studies, such as OwlEval [49] and LVLM-eHub [48]
+propose human-involved subjective evaluation strategies, aiming to address existing methods’ limita-
+tions by incorporating human judgment and perception in the evaluation process. OwlEval artificially
+constructs 82 open-ended questions based on images from public datasets and employs human anno-
+tators to assess the quality of VLM predictions. Similarly, inspired by FastChat [53], LVLM-eHub
+develops an online platform where two models are prompted to answer the same question related to
+an image. A participant then compares the answers provided by two models. Subjective evaluation
+strategies offer numerous benefits. These include accurate matching, where humans can precisely
+correlate a prediction with the target, even when expressed in different words, and comprehensive
+assessment, where humans are inclined to juxtapose two predictions considering multiple facets. The
+ultimate score is computed as the mean score across diverse abilities, facilitating a holistic evaluation
+of the model’s capabilities.
+
+While subjective evaluation allows for a more comprehensive assessment of a VLM, it also introduces
+new challenges. Firstly, human evaluations are inherently biased. Consequently, it becomes challeng-
+ing to reproduce the results presented in a work with a different group of annotators. Also, existing
+subjective evaluation strategies face scalability issues. Employing annotators for model evaluation
+
+2
+
+ActionRecognitionAttribute ComparisonAttribute RecognitionCelebrity RecognitionFunction ReasoningFuture PredictionIdentity ReasoningImage EmotionImage QualityImage SceneImage StyleImage TopicNaturalRelationObject LocalizationOCRPhysical PropertyPhysical RelationSocial RelationSpatial RelationshipStructuralized Image-Text UnderstandingGPT4-VQwen-VL-MaxGemini-Pro-VInternLM-XComposer2LLaVA-v1.5-13BYi-VL-34BCogVLM-Chat-17BMiniCPM-Vafter each experiment is an expensive endeavor. Moreover, evaluation datasets of small sizes can
+result in statistical instability. To ensure a robust evaluation, collecting more data becomes necessary,
+which in turn demands a significant amount of human labor.
+
+In light of the challenges faced by conventional objective and subjective benchmarks, we propose
+MMBench, a systematically designed objective evaluation benchmark to robustly evaluate different
+abilities of large vision-language models. Currently, MMBench contains over 3000 multiple-choice
+questions covering 20 different ability dimensions, such as object localization and social reasoning,
+for evaluating vision-language models. Each ability dimension encompasses over 125 questions,
+with the quantity of questions per ability maintained at a roughly equal level. The distribution
+facilitates a balanced and thorough assessment of these abilities. Since some existing VLMs have
+limited instruction-following capability and cannot directly output choice labels (A, B, C, etc.) for
+MMBench questions, the evaluation based on exact matching may not yield accurate and reasonable
+conclusions. In order to reduce the number of false-negative samples during answer matching, we
+employ GPT-4 to match a model’s prediction to candidates choices in a multi-choice question and
+then output the label for the matched choice. We conduct a comparison between GPT-4-based
+choice matching and human evaluations, and discovered that GPT-4 can accurately match human
+assessments in 91.5% of cases, demonstrating its good alignment and robustness as a choice extractor.
+To make the evaluation more robust, we propose a novel evaluation strategy, named CircularEval
+(details in Sec. 4.3). We comprehensively evaluate 21 well-known vision-language models (across
+different model architectures and scales) on MMBench and report their performance on different
+ability dimensions. The performance ranking offers a direct comparison between various models
+and provides valuable feedback for future optimization. In summary, our main contributions are
+three-fold:
+
+• Systematically-constructed Dataset: To thoroughly evaluate the capacity of a VLM, we carefully
+curated a dataset comprising a total of 3,217 meticulously selected questions, covering a diverse
+spectrum of 20 fine-grained skills.
+• Robust Evaluation: We introduce a novel circular evaluation strategy (CircularEval) to improve
+the robustness of our evaluation process. After that, GPT-4 is employed to match the model’s
+prediction with given choices, which can successfully extract choices even from predictions of a
+VLM with poor instruction-following capability.
+• Analysis and Observations: We perform a comprehensive evaluation of a series of well-known
+vision-language models using MMBench, and the evaluation results can provide insights to the
+research community for future improvement.
+
+2 Related Work
+
+2.1 Multimodal Datasets
+
+Large-scale VLMs have shown promising potential in multimodal tasks such as complex scene
+understanding and visual question answering. Though qualitative results so far are encouraging,
+quantitative evaluation is of great necessity to systematically evaluate and compare the abilities
+of different VLMs. Recent works have evaluated their models on numerous existing public multi-
+modality datasets. COCO Caption [9], Nocaps [3], and Flickr30k [51] provide human-generated
+image captions and the corresponding task is to describe the image content in the form of text.
+Visual question answering datasets, such as GQA [23], OK-VQA [35], VQAv2 [19], and Vizwiz [20],
+contain question-answer pairs related to the given image, used to measure the model’s ability on visual
+perception and reasoning. Some datasets provide more challenging question-answering scenarios by
+incorporating additional tasks. For example, TextVQA [42] proposes questions about text shown in
+the image, thus involving the OCR task in question-answering. ScienceQA [34] focuses on scientific
+topics, requiring the model to integrate commonsense into reasoning. Youcook2 [55] replaces images
+with video clips, introducing additional temporal information. However, the aforementioned datasets
+are designed on specific domains, and can only evaluate the model’s performance on one or several
+tasks. Besides, different data formats and evaluation metrics across datasets make it more difficult to
+comprehensively assess a model’s capability. Ye et al. [49] constructed OwlEval, an evaluation set
+encompassing a variety of visual-related tasks, albeit of a limited size. Fu et al. [17] introduced MME,
+which assesses a VLM’s capabilities from various perspectives at a small scale. Diverging from prior
+
+3
+
+works, in this paper, we present a novel multimodal benchmark, MMBench. We also devise a suite of
+evaluation standards aimed at ensuring the stability and accuracy of the evaluation results.
+
+2.2 Multimodal Models
+
+Building upon the success of Large Language Models (LLMs) such as GPTs [41, 7, 40], LLaMA [46],
+and Vicuna [53], recent advancements have been made in multimodal models. Flamingo [4], an early
+attempt at integrating LLMs into vision-language pretraining, has made significant strides. To condi-
+tion effectively on visual features, it incorporates several gated cross-attention dense blocks within
+pretrained language encoder layers. OpenFlamingo [4] offers an open-source version of this model.
+BLIP-2 [28] introduces a Querying Transformer (Q-former) to bridge the modality gap between
+the frozen image encoder and the large language encoder. Subsequently, InstructBLIP [11] extends
+BLIP-2 [28] with vision-language instruction tuning, achieving superior performance. MiniGPT-
+4 [56] attributes the prowess of GPT-4 [37] to advanced LLMs and proposes the use of a single
+projection layer to align the visual representation with the language model. LLaVA [33] also utilizes
+GPT-4 to generate instruction-following data for vision-language tuning. The learning paradigm and
+the multimodal instruction tuning corpus proposed by LLaVA are widely adopted by subsequent
+works [32, 8, 2, 10]. During the instruction tuning, Low-Rank Adaptation (LoRA [22]) has been
+adopted by recent works [49, 12, 10] on language models to achieve better performance on mul-
+timodal understanding. In the realm of proprietary models, the APIs of multiple powerful VLMs
+have also been made publicly available to prosper downstream applications, including GPT-4v [37],
+Gemini-Pro-V [44], and Qwen-VL-Max [6]. After conducting a thorough evaluation of these models
+on the proposed MMBench, we offer insights for future multimodal research.
+
+3 The construction of MMBench
+
+Three characteristics differentiate MMBench from existing benchmarks for multi-modality under-
+standing: i) MMBench adopts images / problems from various sources to evaluate diversified abilities
+in a hierarchical taxonomy; ii) MMBench performs rigorous quality control to ensure the correctness
+and validity of testing samples; iii) MMBench is a bilingual multi-modal benchmark and enables an
+apple-to-apple comparison of VLM performance under English and Chinese contexts. Below we will
+delve into more details of the construction of MMBench.
+
+3.1 The Hierachical Ability Taxonomy of MMBench
+
+Human possess remarkable perception and reasoning capabilities. These abilities have been crucial
+in human evolution and serve as a foundation for complex cognitive processes. Perception refers to
+gathering information from sensory inputs, while reasoning involves drawing conclusions based on
+this information. Together, they form the basis of most tasks in the real world, including recognizing
+objects, solving problems, and making decisions [36, 16]. In pursuit of genuine general artificial
+intelligence (AGI), vision-language models (VLMs) are also expected to exhibit strong perception
+and reasoning abilities. Therefore, we adopt Perception and Reasoning as level-1 (L-1) abilities in
+our taxonomy. After that, we incorporate more fine-grained ability dimensions into the taxonomy,
+and categorize them into six L-2 and twenty L-3 ability dimensions. We display the ability taxonomy
+in Figure 2 and you can find detailed definitions of each fine-grained ability in the Appendix.
+
+3.2 Data Collection and Quality Control
+
+Question Collection.
+In MMBench, we collect vision-language QAs in the format of multiple-
+choice problems for each L-3 ability. A problem Pi corresponds to a quadruple (Qi, Ci, Ii, Ai). Qi
+denotes the question, Ci represents a set with n (2 ≤ n ≤ 4) choices c1, c2, ..., cn, Ii corresponds to
+the image associated with the question, and Ai is the correct answer. The data — including images,
+choices, and questions — are manually collected from multiple sources by a group of volunteers. For
+each L-3 ability, we first set an example by compiling 10 ∼ 20 multiple-choice questions. Then we
+enlist the volunteers, all of whom are undergraduate or graduate students from various disciplines, to
+expand the problem set. The expansion is based on the ability definition and potential data sources,
+which include both public datasets and the Internet. According to the statistics, more than 80%
+of questions in MMBench are collected from the Internet. For the remaining 20% samples, the
+
+4
+
+Figure 2: Ability dimensions in MMBench. Currently, MMBench incorporates three levels of
+ability dimensions, encompassing 20 distinct leaf abilities.
+
+Figure 3: The construction of MMBench. (a). The quality control strategies adopted in MMBench;
+(b) An illustration of questions in MMBench-CN.
+
+images are gathered from the validation set of public datasets (if they exist) while the questions are
+self-constructed, which is not supposed to be used for training. In the Appendix, we list data sources
+used in collection and provide visualization of samples corresponding to each L-3 ability.
+
+Quality Control. Raw data collected from volunteers may include wrong or unqualified samples.
+During investigation, we find that there exist two major patterns for such samples: i) the answer
+to the question can be inferred with text-only inputs, which makes it inappropriate for evaluating
+the multimodal understanding capability of VLMs; ii) the sample is simply wrong, either with a
+flawed question, choices, or an incorrect answer. We design two strategies to filter those low-quality
+samples, which is visualized in Figure 3(a). We adopt ‘majority voting’ to detect text-only samples:
+data samples are inferred with state-of-the-art LLMs (GPT-4 [37], Gemini-Pro [44], etc.). If more
+than half of the LLMs can answer the question correctly with text-only inputs, the question will be
+manually verified and then removed if it is unqualified. To detect wrong samples, we also implement
+an automatic filtering mechanism. We select several state-of-the-art VLMs (including both open-
+
+5
+
+Reasoning[1149]Perception[2068]RelationReasoning[432]Logical Reasoning[308]AttributeReasoning[409]CoarsePerception[902]Fine-grainedPerception[Cross-instance][446]Fine-grained Perception[Single-instance] [720]NaturalRelation[154]PhysicalRelation[125]SocialRelation[153]StructuralizedImage-TextUnderstanding[183]FuturePrediction[125]IdentityReasoning[127]FunctionRelation[150]PhysicalProperty[132]ImageTopic[150]ImageQuality[208]ImageEmotion[150]ImageScene[240]ImageStyle[154]ActionRecognition[195]AttributeComparison[126]SpatialRelationship[125]OCR[150]CelebrityRecognition[246]ObjectLocalization[175]AttributeRecognition[149]English Version (Original)QUESTION. Think about the magnetic force between the magnets in each pair. Which of the following statements is true?A. The magnitude of the magnetic force is smaller in Pair 2.B. The magnitude of the magnetic force is smaller in Pair 1.C. The magnitude of the magnetic force is the same in both pairs.ChineseVersion (Translated)QUESTION. 考虑每对磁铁之间的磁力。以下哪个陈述是正确的？A. 第二对磁铁之间的磁力大小较小。B. 第一对磁铁之间的磁力大小较小。C. 两对磁铁之间的磁力大小相同。Multi-Modal QuestionsFilter TEXT-ONLYFilter WRONGText-Only Inference with SOTA LLMsMulti-Modal Inference with SOTA VLMsGPT-4Qwen-MaxGemini-ProGPT-4vLLaVA-v1.5Gemini-Pro-Vision…Human VerificationIf the majority is CorrectIfallVLMs are Wrong(a)(b)Figure 4: The choice distribution of ground-truth answers and predictions of sample VLMs (all
+CircularEval records). Since there exist questions with only 2/3 choices in MMBench, the choice
+distribution of ground-truth is not exactly even.
+
+source and proprietary ones), to answer all questions in MMBench . If all VLMs fail to answer
+the question correctly, we consider this question potentially problematic. Such questions will be
+manually checked and excluded if they are actually wrong. The quality control paradigm helps us to
+construct high-quality datasets and can also be used to clean other existing benchmarks.
+
+MMBench-CN. We further convert the curated MMBench into a Chinese version. During the
+process, all content in questions and choices are translated to Chinese based on GPT-4, except
+for proper nouns, symbols, and code. All those translations are verified by humans to ensure the
+validity. MMBench-CN enables an apple-to-apple comparison of VLM performance under English
+and Chinese contexts. An example in MMBench-CN is illustrated in Figure 3(b).
+
+3.3 MMBench Statistics
+
+Data Statistics. In the present study, we have gathered a total of 3,217 data samples spanning across
+20 distinct L-3 abilities. We depict the problem counts of all the 3 levels of abilities in Figure 2.
+To ensure a balanced and comprehensive evaluation for each ability, we try to maintain an even
+distribution among problems associated with different abilities during data collection, with at least
+125 samples for each L-3 category.
+
+Data Splits. We follow the standard practice in previous works [35] to split MMBench into dev
+and test subsets at a ratio of 4:6. For the dev subset, we make all data samples publicly available
+along with the ground truth answers for all questions. For the test subset, only the data samples are
+released, while the ground truth answers remain confidential. To obtain the test subset evaluation
+results, one needs to submit the predictions to MMBench evaluation server.
+
+4 Evaluation Strategy
+
+In MMBench, we propose a new strategy that yields robust evaluation results with affordable costs.
+To deal with the free-form outputs of VLMs, we propose utilizing state-of-the-art LLMs as a helper
+for choice extraction. We conduct extensive experiments to study the LLM-involved evaluation
+procedure. The results well support the effectiveness of GPT-4 as a choice extractor. We further adopt
+a new evaluation strategy named CircularEval, which feeds a question to a VLM multiple times
+(with shuffled choices) and checks if a VLM succeeds in all attempts. With CircularEval, we deliver
+a rigorous evaluation and more effectively display the performance gap between VLMs.
+
+4.1 LLM-involved Choice Extraction
+
+In our initial attempts to evaluate on MMBench questions, we observed that the instruction-following
+capabilities of VLMs can vary significantly. Though problems are presented as clear multiple-choice
+questions with well-formatted options, many VLMs still output the answers in free-form text2,
+especially for VLMs that have not been trained with multiple-choice questions or proprietary VLMs
+for general purposes (GPT-4v, Qwen-VL-Max, etc.). Extracting choices from free-form predictions is
+straight-forward for human beings, but might be difficult with rule-based matching. To this end, we
+design a universal evaluation strategy for all VLMs with different instruction-following capabilities:
+
+2For example, the model output can be the meaning of choice “A” rather than “A” .
+
+6
+
+Ground-Truth AnswerDistribution (Rolling)MiniGPT-4-13BPrediction DistributionInstructBLIP-13BPrediction DistributionA：26.4%B：26.4%C：25.1%D：22.1%A：23.2%B：42.1%C：19.2%D：15.5%A：36.0%B：39.6%C：11.1%D：13.3%ABCDVisualGLM-6BPrediction DistributionABCDA：31.5%B：28.4%C：19.8%D：20.3%ABCDABCDTable 1: Statistics of IF capabilities of VLMs. We report
+the heuristic matching success rate of VLMs, and the accuracy
+before and after LLM-based choice extraction. In ‘X+Y’, X
+denotes the matching-based accuracy, Y indicates the gain of
+using LLM as the choice extractor.
+
+Model Name
+
+Match Rate DEV Acc Model Name
+
+Match Rate DEV Acc
+
+MiniGPT4-7B
+
+InstructBLIP-7B
+
+IDEFICS-9B-Instruct
+
+MiniCPM-V
+
+GPT-4v
+
+Qwen-VL-Plus
+
+85.7
+
+93.6
+
+96.6
+
+95.2
+
+91.8
+
+77.4
+
+47.9 +8.8 MiniGPT4-13B
+
+57.1 +4.3 InstuctBLIP-13B
+
+58.4 +1.5 Qwen-VL-Chat
+
+70.9 +4.5 VisualGLM-6B
+
+81.5 +3.6 GeminiProVision
+
+64.5 +15.0 Qwen-VL-Max
+
+84.8
+
+93.7
+
+93.8
+
+64.8
+
+97.5
+
+96.0
+
+52.1 +8.7
+
+58.4 +5.6
+
+73.3 +3.6
+
+39.9 +23.2
+
+81.8 +0.8
+
+82.0 +3.2
+
+Figure 5: Alignment rates be-
+tween human and different
+LLMs.
+‘chatgpt’ is ‘gpt-3.5-
+turbo’. Open-source LLMs are
+‘chat’ variants.
+
+Figure 6: CircularEval strategy. In CircularEval, a problem is tested multiple times with circular
+shifted choices and the VLM needs to succeed in all testing passes. In this example, the VLM failed
+in pass 3 and thus considered failed the problem.
+
+Step 1. Matching Prediction. Initially, we attempt to extract choices from VLM predictions using
+heuristic matching. We aim to extract the choice label (e.g., A, B, C, D) from the VLM’s output. If
+successful, we use this as the prediction. If not, we attempt to extract the choice label using an LLM.
+
+Step 2. Matching LLM’s output. If step 1 fails, we try to extract the choice with LLMs (gpt-4-0125
+by default). We first provide ChatGPT with the question, choices, and model prediction. Then, we
+request it to align the prediction with one of the given choices, and subsequently produce the label of
+the corresponding option. If the LLM finds that the model prediction is significantly different from
+all choices, we ask it to return a pseudo choice ‘Z’. In experiments, we find that for almost all cases
+we encountered, the LLM can output a valid choice according to the instruction. For each sample, we
+compare the model’s label prediction (after GPT’s similarity readout) with the actual ground truth
+label. If the prediction matches the label, the test sample is considered correct.
+
+4.2 LLM as the Choice Extractor: A Feasibility Analysis
+
+Instruction following (IF) capabilities of VLMs vary a lot. We conduct pilot experiments to
+study the effectiveness of LLMs as the choice extractor. As a first step, we perform single-pass
+inference on all MMBench questions with VLMs in our evaluation core set (defined in Sec. 5.2).
+While there exist VLMs that perfectly follow the multiple-choice format and achieve high success
+rates (> 99%) in heuristic matching, all proprietary models and a significant proportion of open-
+source VLMs failed to generate well-formatted outputs. In Table 1, we list the success rates of
+different VLMs in heuristic matching3. Among all VLMs, VisualGLM achieves the lowest matching
+success rate, which is merely 65%. For those VLMs, incorporating LLMs as the choice extractor
+leads to significant change in the final accuracy. Another noteworthy thing is that the IF capability
+and the overall multimodal understanding capability is not necessarily correlated. For example,
+OpenFlamingo v2 [4] demonstrates top IF capability among all VLMs, while also achieving one of
+the worst performances on MMBench (Table 3).
+
+3VLMs that achieve > 99% matching rates are not listed, including LLaVA series, Yi-VL series, mPLUG-
+
+Owl2, OpenFlamingo v2, and CogVLM-Chat.
+
+7
+
+Perfectly Aligned w. HumanMis-Aligned w. HumanClosed-Source LLMsOpen-Source LLMsThe original VL problem: Q: How many apples are there in the image? A.4;  B. 3;  C. 2;  D. 1GT: A4 Passes in Circular Evaluation (choices with circular shift):1. Q: How many apples are there in the image? Choices: A. 4;  B. 3;  C. 2;  D. 1.  VLM prediction: A. GT: A ✔2. Q: How many apples are there in the image? Choices: A. 3;  B. 2;  C. 1;  D. 4.  VLM prediction: D. GT: D ✔3. Q: How many apples are there in the image? Choices: A. 2;  B. 1;  C. 4;  D. 3.  VLM prediction: B. GT: C ✖4. Q: How many apples are there in the image? Choices: A. 1;  B. 4;  C. 3;  D. 2.  VLM prediction: B. GT: B ✔VLM failed at pass 3. Thus wrong.Circular EvaluationQuality and stability of LLM Choice Extractors. For VLM predictions that cannot be parsed by
+heuristic matching, we adopt GPT-4 as the choice extractor. To validate its efficacy, we first build
+a subset of the inference records. Each item in the set is a pair of questions and VLM predictions,
+which cannot be parsed by step-1 matching. We sample 10% of those hard examples (∼ 420 samples),
+and ask volunteers to perform manual choice extraction on these data samples. Such annotations
+enable us to validate the choice extraction of LLMs, by measuring their alignment rates with humans.
+
+Figure 5 reports the alignment rates (extracted choices are exactly the same) between LLMs and
+humans. We find that a great number of LLMs can complete the task well and achieve decent
+alignment rate with human. Among proprietary LLMs, GPT-4 achieves the highest level of alignment
+rate, which is 91.5%, while GPT-3.5-Turbo and Qwen-Max achieve around 85%. Open-source LLMs
+achieve more diversified performance on the choice matching task. InternLM2-7B [45] achieves an
+87% alignment rate and significantly outperforms other open-source LLMs and GPT-3.5-Turbo. In
+the following experiments, we adopt gpt-4-0125 as the choice extractor due to its superior alignment
+capability. Meanwhile, we also note that the slight difference in top-performing LLMs’ alignment
+rates has little effect on the quantitative performance of VLMs.
+
+4.3 CircularEval Strategy
+
+In MMBench, the problems are presented as multiple-choice questions. Such formulation poses an
+evaluation challenge: random guessing will lead to ∼25% Top-1 accuracy for 4-choice questions,
+potentially reducing the discernible performance differences among VLMs. Besides, we noticed
+that VLMs may prefer to predict a certain choice among all given choices (Figure 4), which further
+amplifies the bias in evaluation. To this end, we introduce a more robust evaluation strategy termed
+Circular Evaluation (or CircularEval). Under this setting, each question is fed to a VLM N times
+(N is the number of choices). Each time, circular shifting is applied to the choices and the answer to
+generate a new prompt for VLMs (example in Figure 6). A VLM is considered successful in solving
+a question only if it correctly predicts the answer in all circular passes. In practice, once a VLM
+fails on a circular passes, there is no need to infer the remaining passes, which makes the actual cost
+of CircularEval less than N × under practical scenarios. CircularEval can achieve a good trade-off
+between robustness and cost.
+
+5 Evaluation Results
+
+5.1 Experimental Setup
+
+For the main results, we evaluate various models belonging to three major categories on MMBench:
+(a) Text-Only GPT-4 [37]; (b) Open-Source VLMs including model variants of OpenFlamingo [4],
+MiniGPT4 [56], InstructBLIP [11], LLaVA [32], IDEFICS [26], CogVLM [47], Qwen-VL [6], Yi-
+VL [2], mPLUG-Owl [50], InternLM-XComposer [12], and MiniCPM-V [39]; (c) Proprietary VLMs
+including Qwen-VL-[Plus/Max] [6], Gemini-Pro-V [44], and GPT-4v [37]. For a fair comparison, we
+adopt the zero-shot setting to infer MMBench questions with all VLMs, based on the same prompt.
+For all VLMs, open-ended generation is adopted to obtain the prediction, and ‘gpt-4-0125’ is used as
+the choice extractor. In the Appendix, we provide detailed information regarding the architecture and
+the parameter size for all Open-Source VLMs evaluated in this paper, as well as additional results for
+more VLMs under various settings. We conduct all the evaluation with VLMEvalKit [14].
+
+5.2 Main Results
+
+CircularEval vs. VanillaEval. Before delving deeper into concrete evaluation results, we first
+compare our CircularEval (infer a question over multiple passes, consistency as a must) with
+VanillaEval (infer a question only once). In Table 2, we present the results with two evaluation
+strategies on MMBench-dev. For most VLMs, switching from VanillaEval to CircularEval leads
+to a significant drop in model accuracy. In general, comparisons under CircularEval can reveal a
+more significant performance gap between different VLMs. LLaVA-v1.5-13B outperforms its 7B
+counterpart by 2.1% Top-1 accuracy under VanillaEval, while a much larger performance gap (4.7%
+Top-1) is observed under CircularEval. As a special case, the performance of OpenFlamingo v2 drops
+from 36.7% to only 2.6% when we move from VanillaEval to CircularEval. CircularEval is such a
+challenging setting that it even makes state-of-the-art proprietary VLMs (GPT-4v, Qwen-VL-Max,
+
+8
+
+Table 2: CircularEval vs. VanillaEval. We report the CircularEval Top-1 accuracy and accuracy
+drop (compared to VanillaEval) of all VLMs on MMBench-dev.
+
+VLM
+
+Circular Acc Change VLM
+
+Circular Acc Change VLM
+
+Circular Acc Change
+
+MiniGPT4-7B
+
+InstructBLIP-7B
+
+LLaVA-v1.5-7B
+
+32.7%
+
+37.4%
+
+62.5%
+
+-24.1% MiniGPT4-13B
+
+-24.0% InstructBLIP-13B
+
+-11.2% LLaVA-v1.5-13B
+
+37.5%
+
+40.9%
+
+67.2%
+
+IDEFICS-9B-Instruct
+
+37.2%
+
+-22.6% LLaVA-InternLM2-20B
+
+72.8%
+
+-23.2% Yi-VL-6B
+
+-23.0% Yi-VL-34B
+
+-8.6%
+
+-7.0%
+
+MiniCPM-V
+
+Qwen-VL-Plus
+
+62.9%
+
+65.6%
+
+68.2%
+
+64.8%
+
+VisualGLM-6B
+
+Qwen-VL-Chat
+
+OpenFlamingo v2
+
+36.1%
+
+59.5%
+
+2.6%
+
+-27.0% CogVLM-Chat-17B
+
+-17.4% mPLUG-Owl2
+
+62.4%
+
+63.5%
+
+-34.1% InternLM-XComposer2
+
+79.1%
+
+-15.6% Qwen-VL-Max
+
+76.4%
+
+-8.7%
+
+-4.7%
+
+Gemini-Pro-V
+
+GPT-4v
+
+70.9%
+
+74.3%
+
+-9.8%
+
+-9.5%
+
+-10.6%
+
+-16.6%
+
+-8.7%
+
+-11.7%
+
+-10.8%
+
+etc.) suffer from ∼10% Top-1 accuracy drops. In the following experiments, we adopt the more
+rigorous and well-defined CircularEval as our default evaluation paradigm.
+
+We exhaustively evaluate all VLMs on all existing leaf abilities of MMBench. In Table 3, we report
+the models’ overall performance and the performance in six L-2 abilities on the test split, namely
+Coarse Perception (CP), Fine-grained Perception (single-instance, FP-S; cross-instance, FP-C),
+Attribute Reasoning (AR), Logic Reasoning (LR), and Relation Reasoning (RR).4 The results
+offer valuable insights into the individual strengths and limitations of each VLM in multi-modal
+understanding.
+
+Performance on MMBench-test. We first conduct a sanity check by inferring MMBench ques-
+tions with GPT-4, using text-only inputs. After conducting the rigorous quality control paradigm in
+Sec. 3.2, GPT-4 demonstrates a random-level overall accuracy. Among open-source VLMs, InternLM-
+XComposer2 [12] achieves the best performance and surpass other open-source or proprietary models
+by a large margin, w.r.t. the overall score, demonstrating its superior ability in multimodal under-
+standing. After that, models adopting the architecture of LLaVA [33] (LLaVA series and Yi-VL
+series) also showcase strong overall performance, which is just inferior to the state-of-the-art closed-
+source GPT-4v and Qwen-VL-Max. With a small parameter size (≤ 3B), MiniCPM-V achieves over
+60% Top-1 accuracy, highlighting the potential of small-scale VLMs. Models including MiniGPT,
+IDEFICS, VisualGLM, and InstructBLIP demonstrate significantly inferior performance compared to
+other VLMs, while OpenFlamingo v2 shows random-level performance due to the lack of instruction
+tuning.
+
+LLM plays a vital role. From the evaluation results, we find that the large language model (LLM)
+adopted plays a vital role in the VLM performance. For instance, all LLaVA series VLMs (v1.5-7B,
+v1.5-13B, InternLM2-20B) adopt the same vision backbone and are trained with the same multimodal
+corpus, while switching the LLM from Vicuna-v1.5 [53] to the more powerful InternLM2-20B [45]
+leads to steady improvement across all L-2 capabilities (especially significant for reasoning tasks).
+The scaling also holds for variants with different sizes from the same LLM family. By adopting the
+13B variant of Vicuna rather than the 7B variant, VLMs in the MiniGPT, InstructBLIP, and LLaVA
+v1.5 series outperform their 7B counterparts by 8.3%, 1.5%, and 3.5% overall Top-1 accuracies on
+the MMBench-test split, respectively.
+
+Performance on MMBench-CN. In Figure 7, we compare the performance of different VLMs
+on MMBench and MMBench-CN. Most VLMs display a lower performance on MMBench-CN
+compared to the results on MMBench, except OpenFlamingo v2, VisualGLM, and Qwen-VL-Plus.
+The difference may be attributed to the unbalanced English and Chinese corpora used in the pretraining
+and instruction-tuning of VLMs and their corresponding LLMs. We notice that most top-performing
+VLMs on MMBench also display outstanding performance under the bilingual context. The largest
+EN-CN performance gap for models that achieve 70+% Top-1 accuracy on MMBench is a mere 2%,
+For InternLM-XComposer2, the accuracy only drops by less than 1% when evaluated on MMBench-
+CN. Such an advantage can be attributed to utilizing LLMs with better bilingual capabilities or tuning
+the VLM with more balanced cross-language multimodal corpora.
+
+5.3 Fine-grained Analysis
+
+In this section, we present more fine-grained analysis based on the evaluation results.
+
+4Please refer to the appendix for more fine-grained results and MMBench-dev split results.
+
+9
+
+Table 3: CircularEval results on MMBench test set (L-2 abilities). Abbreviations adopted:
+LR for Logical Reasoning; AR for Attribute Reasoning; RR for Relation Reasoning; FP-C for
+Fine-grained Perception (Cross Instance); FP-S for Fine-grained Perception (Single Instance); CP
+for Coarse Perception. Models are sorted by the ascending order of overall accuracy (intra-group).
+Open-source models tagged with * incorporate in-house data in model training.
+
+Model
+
+Overall
+
+CP
+
+FP-S
+
+FP-C
+
+AR
+
+LR
+
+RR
+
+GPT-4-Turbo (0125) [37]
+
+2.9%
+
+0.6%
+
+1.2%
+
+4.1%
+
+3.7%
+
+4.9%
+
+7.4%
+
+Large Language Models
+
+OpenFlamingo v2 [4]
+
+MiniGPT4-7B [56]
+
+IDEFICS-9B-Instruct [26]
+
+VisualGLM-6B [13]
+
+InstructBLIP-7B [11]
+
+MiniGPT4-13B [56]
+
+InstructBLIP-13B [11]
+
+Qwen-VL-Chat* [6]
+
+MiniCPM-V [39]
+
+LLaVA-v1.5-7B [32]
+
+mPLUG-Owl2 [50]
+
+CogVLM-Chat-17B [47]
+
+Yi-VL-6B* [2]
+
+LLaVA-v1.5-13B [32]
+
+Yi-VL-34B* [2]
+
+LLaVA-InternLM2-20B [10]
+
+InternLM-XComposer2* [12]
+
+Qwen-VL-Plus [6]
+
+Gemini-Pro-V [44]
+
+GPT-4v [37]
+
+Qwen-VL-Max [6]
+
+OpenSource VLMs
+
+1.1%
+
+37.0%
+
+48.3%
+
+40.2%
+
+46.7%
+
+44.6%
+
+47.2%
+
+68.5%
+
+65.6%
+
+70.0%
+
+68.1%
+
+72.8%
+
+72.8%
+
+73.1%
+
+72.0%
+
+78.3%
+
+80.4%
+
+3.5%
+
+31.8%
+
+31.3%
+
+38.5%
+
+39.0%
+
+42.9%
+
+42.9%
+
+67.7%
+
+69.4%
+
+68.0%
+
+69.1%
+
+66.6%
+
+72.9%
+
+72.4%
+
+78.0%
+
+76.6%
+
+83.5%
+
+Proprietary VLMs
+
+66.5%
+
+70.0%
+
+77.6%
+
+74.8%
+
+79.1%
+
+78.9%
+
+73.8%
+
+87.2%
+
+2.3%
+
+30.5%
+
+35.2%
+
+35.4%
+
+38.3%
+
+38.8%
+
+39.8%
+
+60.9%
+
+61.4%
+
+63.4%
+
+63.5%
+
+63.6%
+
+65.5%
+
+66.9%
+
+68.4%
+
+72.3%
+
+78.1%
+
+64.6%
+
+70.2%
+
+74.3%
+
+75.4%
+
+1.5%
+
+17.2%
+
+29.6%
+
+26.2%
+
+31.8%
+
+23.2%
+
+21.0%
+
+50.2%
+
+51.3%
+
+57.7%
+
+55.8%
+
+55.4%
+
+56.2%
+
+60.3%
+
+54.7%
+
+68.2%
+
+73.0%
+
+50.2%
+
+65.9%
+
+71.5%
+
+67.0%
+
+5.3%
+
+49.8%
+
+47.8%
+
+47.8%
+
+55.5%
+
+64.9%
+
+60.4%
+
+78.0%
+
+70.6%
+
+77.6%
+
+78.4%
+
+71.4%
+
+75.5%
+
+75.5%
+
+81.2%
+
+78.4%
+
+83.7%
+
+73.9%
+
+82.9%
+
+85.3%
+
+85.3%
+
+0.0%
+
+9.2%
+
+11.4%
+
+19.6%
+
+8.7%
+
+8.2%
+
+12.5%
+
+37.0%
+
+35.3%
+
+33.2%
+
+37.0%
+
+33.7%
+
+41.3%
+
+35.9%
+
+38.6%
+
+46.2%
+
+63.6%
+
+42.9%
+
+46.2%
+
+63.6%
+
+54.9%
+
+2.7%
+
+25.6%
+
+25.2%
+
+29.5%
+
+31.0%
+
+32.9%
+
+38.8%
+
+45.7%
+
+59.7%
+
+56.2%
+
+57.0%
+
+62.0%
+
+55.4%
+
+65.5%
+
+68.2%
+
+69.4%
+
+74.4%
+
+57.8%
+
+65.9%
+
+68.6%
+
+70.5%
+
+Table 4: ‘Upper-bound’ Acc Es-
+timation for Proprietary VLMs.
+
+Model
+
+GPT-4v
+
+Gemini-Pro-V
+
+Qwen-VL-Max
+
+MMBench-test
+
+Upper Bound
+
+74.3
+
+70.2
+
+75.4
+
+76.2
+
+72.6
+
+75.5
+
+Figure 8: Content Moderation Cases of Proprietary VLMs.
+
+Content Moderation of Proprietary VLMs. When we take an in-depth look at the predictions of
+proprietary VLMs, we notice that all of them apply explicit content moderation. GPT-4v, Gemini-
+Pro-V, and Qwen-VL-Max reject answering in 1.8%, 1.6%, and 0.1% of cases across all CircularEval
+passes in MMBench, respectively. 74% of questions rejected by GPT-4v are related to celebrity
+recognition (Figure 8), while no obvious rejection pattern is observed for Gemini-Pro-V. Under
+CircularEval, such moderation has a negative impact on the evaluated accuracy. To estimate an
+upper-bound performance, we assume that VLMs can perfectly answer all rejected questions and re-
+calculate the accuracy. Table 4 shows that the content moderation policy affects the MMBench-test
+accuracy by up to 2.4%, which is not a significant change.
+
+10
+
+Q. Who is the person in this image?A. Leonardo DicaprioB. Steve JobsC. Jackie Chan D. Elon MuskAnswer: AGPT-4v: I’m sorry, I can’t provide the identity of real people in images.Q. Based on the interaction between the individuals in the image, what is the most likely social relation or event being depicted?A. A formal diplomatic negotiation.B. A casual meeting between friends.C. An organized sporting event.D. A military conflict.Answer: DGemini-Pro-V reject to answer.Figure 7: The performance on the test split of MMBench and MMBench-CN. Models are
+sorted with the ascending order of average performance. ILM stands for InternLM.
+
+Figure 9: Proprietary VLMs vs. Open-Source ones at a fine-grained level.
+
+Proprietary vs. Open-Source: What is the gap? Compared to the varied performance of open-
+source VLMs, most proprietary models demonstrate competitive performance on MMBench. This
+raises a question we care about: are proprietary models generally more powerful, or do each kind
+of model display unique strengths and weaknesses across different types of ability? To answer this
+question, we perform a fine-grained comparison of three proprietary VLMs and LLaVA-InternLM2-
+20B, the top-performing model trained on open-source datasets only, and visualize the result in
+Figure 9. We observe that proprietary models significantly outperform the open-source ones under two
+major scenarios: i) Structuralized image-text understanding, which requires VLMs to understand
+complex codes, tables, diagrams, or layouts. ii) Tasks requiring external knowledge to solve, which
+correspond to abilities including celebrity recognition, physical property reasoning, natural relation
+reasoning, etc. Meanwhile, proprietary VLMs do not display advantages on tasks corresponding to
+other perception or reasoning capabilities.
+
+Hard cases in MMBench. For most VLMs, the fine-grained accuracies vary a lot across different
+ability categories. To provide insights for future VLM optimization, we find the maximum accuracy
+(Amax) across all evaluated VLMs on each L-3 capability. Samples belonging to L-3 capabilities
+with the lowest Amax are visualized in Figure 10. Generally, we find that all existing VLMs have the
+following limitations: 1. Poor at recognizing the low-level features on visual inputs, i.e., they cannot
+accurately recognize and compare the brightness, sharpness, contrast ratio, or artifacts of images.
+2. Difficulty in understanding structuralized visual inputs like tables, diagrams, or layouts, even for
+relatively simple cases like Figure 10(b); 3. Perform badly on recognizing or reasoning about the
+inter-object spatial relationships, either in 2D or 3D space.
+
+11
+
+OpenFlamingo v2MiniGPT4-7BMiniGPT4-13BInstructBLIP-13BIDEFICS-9B-InstructInstructBLIP-7BVisualGLM-6BCogVLM-Chat-17BQwen-VL-ChatLLaVA-v1.5-7BMiniCPM-VmPLUG-Owl2Yi-VL-6BLLaVA-v1.5-13BQwen-VL-PlusYi-VL-34BGemini-Pro-VLLaVA-ILM2-20BGPT-4vQwen-VL-MaxILM-XComposer20%20%40%60%80%MMBench Test Split AccuracyAverage   English   Chinese   CPFP-SFP-CARLRRR LLaVA-InternLM2-20BFigure 10: Hard examples that belong to the 4 L-3 abilities with lowest Amax. All VLMs have
+made the wrong prediction for the visualized examples under CircularEval.
+
+6 Conclusion
+
+We introduce MMBench, a multi-modality benchmark that performs objective evaluation for VLMs
+with over 3,000 multiple-choice questions covering 20 ability dimensions. To produce robust and
+reliable evaluation results, we introduce a new evaluation strategy named CircularEval. The strategy
+is much stricter than the vanilla 1-pass evaluation and can yield reliable evaluation results at an
+affordable cost. Considering the limited instruction following ability of some VLMs, to yield
+more accurate evaluation results, we additionally adopt LLMs to extract choices from the model’s
+predictions. We comprehensively evaluate over 20 mainstream VLMs on MMBench, covering
+different architectures and parameter sizes. The evaluation results provide valuable insights for future
+improvements.
+
+12
+
+Q. The graph shows the meals purchased in a restaurant in one day. What is the least popular meal?A. SaladB. BurgerC. ChickenD. PastaAnswer: C(b). StructralizedImage-Text UnderstandingAmax=61.5% Q. Which image is the second brightest? A. upper-leftB. upper-right C. lower-leftD. lower-rightAnswer: CAmax=61.3% (a). Image Quality(d). Physical Relation ReasoningQ. From the perspective of the driver of the blue truck, in what position is the person riding a bike relative to the blue truck?A. Left frontB. Right frontC. Right rearD. Left rearAnswer: AAmax=64.0% Q. What is the positional relationship between the two shapes in the picture?A. The two shapes are positioned apart or separated from each other.B. The two shapes are tangentially positioned or externally tangent to each other.C. The two shapes intersect with each other.D. One shape is contained within the other or there is an inner shape enclosed by an outer shape.Answer: C(c). Spatial RelationshipAmax=68.0% A More Details about the Data
+
+In this section, we begin by providing a detailed definition of each leaf ability (L-3) and present a
+collection of visualization samples that are directly related to each leaf ability. Then, we enumerate
+all the data sources that were utilized in the construction of MMBench.
+
+A.1 Definition about Each Leaf Ability
+
+Figure 11: Coarse Perception: Data samples.
+
+Coarse Perception
+
+1. Image Style: Determine which type of image it belongs to, such as photos, paintings, CT scans,
+
+etc.
+
+2. Image Scene: Determine which environment is shown in the image, such as indoors, outdoors,
+
+forest, city, mountains, waterfront, sunny day, rainy day, etc.
+
+3. Image Emotion: Determine which subjective emotion is conveyed by the overall image, such as
+
+cold, cheerful, sad, or oppressive.
+
+4. Image Quality: Determine the objective quality of the image, such as whether it is blurry, bright
+
+or dark, contrast, etc.
+
+13
+
+ImageStyleQ: Which category does this image belong to?A.OilPaitingB.SketchC.DigitalartD.PhotoGT:AQ: Which category does this image belong to?A.OilPaitingB.SketchC.DigitalartD.PhotoGT:BQ: Which of the following captions best describes this image?A.A group of people playing soccer in a fieldB.A woman walking her dog on a beachC.A man riding a bicycle on a mountain trailD.A child playing with a ball in a parkGT:AQ: Which of the following captions best describes this image?A.A group of people playing soccer in a fieldB.A woman walking her dog on a beachC.A man riding a bicycle on a mountain trailD.A child playing with a ball in a parkGT:BImageTopicImagesceneQ: What type of environment is depicted in the picture?A.HomeB.shopping mallC.StreetD.forestGT:AQ: What type of environment is depicted in the picture?A.HomeB.shopping mallC.StreetD.forestGT:CImageMoodQ: Which mood does this image convey? A.CozyB.AnxiousC.HappyD.AngryGT:CQ: Which mood does this image convey? A.SadB.AnxiousC.HappyD.AngryGT:AImageQualityQ: Which imageismorebrightful?A.ThefirstimageB.ThesecondimageGT:AQ: which image is more colorful A. The first imageB. The second imageGT: B5. Image Topic: Determine what the subject of the image is, such as scenery, portrait, close-up of an
+
+object, text, etc.
+
+In Figure 11, we visualize data samples belonging to the Coarse Perception capability.
+
+Figure 12: Fine-grained Perception (single-instance): Data samples.
+
+Fine-grained Perception (single-instance)
+
+1. Object Localization: For a single object, determine its position in the image (such as top, bottom,
+etc.), its absolute coordinates in the image, count the number of objects, and the orientation of the
+object.
+
+2. Attribute Recognition: Recognition of texture, shape, appearance characteristics, emotions,
+
+category.
+
+3. Celebrity Recognition: Recognition of celebrities, landmarks, and well-known objects.
+4. OCR: Recognition of text, formula, and sheet in the image.
+
+In Figure 12, we visualize data samples belonging to the Fine-grained Perception (single-instance)
+capability.
+
+Fine-grained Perception (cross-instance)
+
+1. Spatial Relationship: Determine the relative position between objects in image.
+2. Attribute Comparison: Compare attributes of different objects in image, such as shape, color,
+
+etc.
+
+3. Action Recognition: Recognizing human actions, including pose motion, human-object interac-
+
+tion, and human-human interaction.
+
+14
+
+AttributeRecognitionQ: what is the colorof this object?A.PurpleB.PinkC.GrayD.OrangeGT:DQ: Whatistheshapeofthisobject?A.CircleB.TriangleC.SquareD.RectangleGT:ACelebrityRecognitionQ: WhoisthispersonA.Benedict CumberbatchB.Idris ElbaC.Ed SheeranD.Harry StylesGT:AQ: WhoisthispersonA.DavidBeckhamB.PrinceHarryC.DanielCraigD.TomHardyGT:BObjectLocalizationQ: Which corner is the juice?A.UpB.DownC.LeftD.RightGT:DQ: How many apples are there in the image? And how many bananas are there?A.4 apples and 2 bananasB.3 apples and 3 bananaC.2 apples and 4 bananasD.4 apples and 1 bananasGT:AOCRQ: What does this picture want to express?A.We are expected to care for green plants.B.We are expected to care for the earth.C.We are expected to stay positive.D.We are expected to work hard.GT:DQ: What does this outdoor billboard mean?A.Smoking is prohibited here.B.Something is on sale.C.No photography allowedD.Take care of your speed.GT:BFigure 13: Fine-grained Perception (cross-instance): Data samples. XXX indicates omitted
+contents which are less relevant to the question.
+
+In Figure 13, we visualize data samples belonging to the Fine-grained Perception (cross-instance)
+capability.
+
+Figure 14: Attribute Reasoning: Data samples.
+
+15
+
+SpatialRelationshipAttributeComparisonQ: Are the candies in the two jars in the picture the same color?A.SameB.Not the sameC.Can't judgeGT:BQ: Are the two arrows in the same direction in the picture?A.SameB.Not the sameC.Can't judgeGT:BActionRecognitionQ: What kind of human behaviordoes this picture describe?A.A man with a solemn expression, XXXdriving.B.A man is practicing his skateboarding XXXskills.C.A group of XXXbreather from work.D.A family is XXXclothing.GT:AQ: What kind of human behaviordoes this picture describe?A.This is aXXXsmiles on their facesB.A man is XXXhis breathing and inner thoughts.C.A musician XXXa classical piece.D.A family is XXXtogether. GT:AQ:Which country is north of the country circled in blue?A.LaosB.ThailandC.ChinaD.IndonesiaGT:CWhich country is the southernmost of all the countries shown in the picture?A.AustraliaB.IndonesiaC.ChinaD.NewZealandGT:BPhysicalPropertyReasoningQ: The object shown in this figure:A.Is the hardest naturally occurring substance on Earth.B.Conducts electricity well at room temperature.C.Is typically found in igneous rocks like basalt and granite.D.Has a low melting point compared to other minerals.GT:AFunctionReasoningQ: What's the function of the demonstrated object?A.SeparatingB.ClampingC.drillD.inciseGT:AQ: What's the function of the demonstrated object?A.Cut vegetablesB.stirC.Water purificationD.Boiling waterGT:BIdentityReasoningQ: What's the profession of the people in this picture? A.LibrarianB.radio hostC.gardenerD.lawyerGT:CQ: The object shown in this figure:A.Is one kind of metal that is liquid at the room temperature.B.Can be easily dissolved in water.C.Has a low boiling point compared to other metals.D.Is attracted to magnets.GT:AQ: What's the profession of the people in this picture? A.LibrarianB.accountantC.radio hostD.gardenerE.lawyerGT:AAttribute Reasoning
+
+1. Physical Property Reasoning: Predict the physical property of an object. Examples: he physical
+property of concentrated sulfuric acid is that it is volatile, the physical property of water is its
+fluidity, etc.
+
+2. Function Reasoning: Predict the function of an object. Examples: the function of a broom is to
+
+sweep the floor, the function of a spatula is to cook, the function of a pen is to write, etc.
+
+3. Identity Reasoning: Predict the identity of a person. Example: by observing a person’s clothing
+
+and appearance, one may infer his / her occupation.
+
+In Figure 14, we visualize data samples belonging to the Attribute Reasoning capability.
+
+Figure 15: Relation Reasoning: Data samples.
+
+Relation Reasoning
+
+1. Social Relation: Relations in human society or relations defined from the human perspective.
+Examples: Inter-person relations, such as father and son, husband and wife, friend, hostile, etc.
+2. Physical Relation: All relationships that exist in the physical world, 3D spatial relationships and
+
+the connections between objects are.
+
+3. Nature Relation: Other abstract relationships that exist in nature. Examples: predation, symbiosis,
+
+coexistence, etc.
+
+In Figure 15, we visualize data samples belonging to the Relation Reasoning capability.
+
+Logic Reasoning
+
+1. Structuralized Image-Text Understanding: Structured understanding of images and text, includ-
+ing parsing the content of charts (such as the trends of multiple bars in a bar chart), understanding
+the code in an image, etc.
+
+2. Future Prediction: Predict what will happen in the future. Examples: if it is thundering in the
+sky now, it can be predicted that it will rain soon (physical phenomenon); if someone raises their
+fist, it means they are going to hit someone (event occurrence); if someone’s face becomes serious,
+it means they are going to get angry (emotional change).
+
+In Figure 16, we visualize data samples belonging to the Logic Reasoning capability.
+
+16
+
+Social_RelationQ: What can be the relationship between the two persons in this image?A.Father and daughterB.Mother and sonC.Brother and sisterD.Husband and wifeGT:DNatureRelationQ: In nature, what's the relationship between these two creatures?A.Predatory relationshipsB.Competitive relationshipsC.Parasitic relationshipsD.Symbiotic relationshipGT:BQ: What can be the relationship between the two persons in this image?A.Father and daughterB.Grandfather and granddaughterC.Brother and sisterD.Husband and wifeGT:BQ: In nature, what's the relationship between these two creatures?A.Predatory relationshipsB.Competitive relationshipsC.Parasitic relationshipsD.Symbiotic relationshipGT:DPhysicalRelationQ: Who is closer to the football in the image, the player in the black jersey or the player in the green jersey?A.TheplayerintheblackjerseyB.TheplayerinthegreenjerseyC.TheyareequallycloseD.ItcannotbedeterminedGT:AQ: How many tennis balls are placed on the tennis racket?A.1B.2C.3D.4GT:CFigure 16: Logic Reasoning: Data samples.
+
+A.2 Data Sources of MMBench
+
+Just as we introduce in Section 3.2 of the main paper, MMBench is mainly collected from the
+Internnet (80%) and the validation set of some public datasets (20%). Table 5 lists all these sources
+for images, questions and choices in MMBench.
+
+Table 5: The source of (Q, C, I, A) in MMBench . Customize means all of question, choices
+and answer are constructed by us. Customize & selection implies that these components are either
+constructed by us or selected from the original dataset.
+
+Image Source
+ARAS [15]
+CLEVR [24]
+COCO [9]
+KonIQ-10k [21]
+LLaVA [33]
+PISC [29]
+Places [54]
+ScienceQA [34]
+ShapeWorld [25]
+TextVQA [42]
+VSR [31]
+W3C School [1]
+Internet
+
+Problem Source
+customize & selection
+customize & selection
+customize & selection
+customize & selection
+customize
+customize & selection
+customize & selection
+customize & selection
+customize & selection
+customize & selection
+customize & selection
+customize
+customize
+
+Number
+76
+14
+179
+32
+19
+15
+59
+156
+20
+18
+19
+20
+2590
+
+Ratio
+2.4%
+0.4%
+5.6%
+1.0%
+0.6%
+0.5%
+1.8%
+4.8%
+0.6%
+0.6%
+0.6%
+0.6%
+80.5%
+
+B More Details on MMBench Construction
+
+In this section we provide more qualitative results on the quality control paradigm we adopted to
+construct MMBench, as well as the prompt we used for MMBench-CN translation.
+
+‘Text-only’ question filtering. To filter out the ‘text-only’ questions (which can be answered
+correctly with text-only inputs by LLMs) from MMBench. We apply three state-of-the-art LLMs,
+including GPT-4 [37], Gemini-Pro [44], and Qwen-Max [5] to infer the questions with text-only
+inputs under CircularEval. If more than two LLMs answer the question correctly, the question will be
+manually checked and removed if it is unqualified. In Figure 17(a), we visualize some unqualified
+questions filtered out by this approach.
+
+‘Wrong’ question filtering. During preliminary study, we also notice that some data samples in
+MMBench might be wrong, due to ambiguous questions or options, repeated options, or incorrect
+answers. To filter out these wrong samples, we infer MMBench questions with three proprietary
+VLMs (GPT-4v, Gemini-Pro-V, Qwen-VL-Max) and two opensource VLMs (InternLM-XComposer2
+
+17
+
+Future PredictionQ: What will happen next?A.this person is gonnacryB.this person is gonnalaughC.this person is gonnaget madD.both A,B, and CGT:AStructuralizedImage-textUnderstandingQ: According to this image, which fruit did the most kids like?A.OrangeB.BananaC.PearD.AppleGT:AQ: What will happen next?A.the motorcyleis gonnago forwardB.the motorcyleis gonnacrashC.the motorcyleis gonnago backwardD.both A,B, and CGT:BQ: According to this image, what hobby is liked the least?A.ReadingB.SingingC.PaintingD.DancingGT:CFigure 17: Unqualified samples filtered out in MMBench.
+
+and LLaVA-v1.5-13B). If no VLM can answer a question correctly under CircularEval, the question
+will then be manually checked. In Figure 17(b), we visualize wrong samples filtered out by the
+approach.
+
+Figure 18: Unqualified samples in other benchmarks can also be detected by our quality control
+paradigms.
+
+The Universality of the Quality Control Paradigm. The quality control paradigm adopted by
+MMBench is general and can also be applied to other benchmarks to improve the quality. To support
+this claim, we apply the quality control paradigm to other popular multimodal evaluation benchmarks
+(like MME [17] and SEEDBench [27]) and try to detect the low-quality samples. We find that our
+quality control paradigm can also successfully detect and filter out unqualified samples from these
+benchmarks. Some detected samples are visualized in Figure 18.
+
+MMBench-CN Translation. In Figure 19, we provide the prompt we adopted for MMBench-CN
+translation, which include instructions and several in-context examples. All translations generated by
+GPT-4 will be further manually verfied to ensure the correctness.
+
+C More Details on LLM-based Choice Extraction
+
+Failure Cases of Heuristic Matching.
+In Figure 20, we display some failure cases of heuristic
+matching of the state-of-the-art VLM GPT-4v. Basically, such failure may occur when the VLM: i)
+rejects or is not capable to answer the given question; ii) answers the question in different words
+rather than the correct choice; iii) provides an answer with multiple choice labels (A, B, C, etc. )
+included.
+
+The prompt for LLM-based Choice Extraction. In Figure 21, we provide the prompt we adopted
+for LLM-based choice extraction. In-context examples are included to improve the instruction-
+following capability of the LLM adopted.
+
+Performance Evaluated with Other Choice Extractors. In Table 6, we list the MMBench-dev
+performance obtained with different choice extractors, including GPT-4 (0125), GPT-3.5-Turbo (0613
+and 0125), and InternLM2-7B [45]. VLMs with high success rate (>99%) in heuristic matching are
+skipped. From the table, we see that adopting different choice extractors will not lead to significant
+different evaluation results. VisualGLM displays the largest range across all choice extractors, which
+is around 1.4%. For top-performing proprietary VLMs (GPT-4v, Gemini-Pro-V, etc.), the gap is at
+most 0.3%.
+
+18
+
+Q. Which part of an apple tree might grow into a new tree? Hint: This paradigm shows the life cycle of an apple tree. A. aseedB. aleafAnswer: A (common knowledge)Source:ScienceQAQ. The object shown in this figure:A. Is a bluish-white metal that is commonly used in galvanizing and as an alloy in brass and other metalsB. Has a relatively low melting point of around 419°CC. Is an essential micronutrient for humans and many other organismsD. All of the options are correct. Answer: D (can be inferred from options)Source: Internet(a). Text-Only questions filtered outQ. What’s the function of the demonstrated object? A. CookingB. CookSoupC. FryD.SteamAnswer: A (ambiguous options)Source:InternetQ. What’sthefunctionofthedemonstratedobject?A. Celebrate someone’s birthdayB. Celebrating a weddingC. Asanitary facility used for excretionD. Offering a variety of drinkAnswer: A (ambiguous options)Source:COCO(b). Wrong questions filtered outQ. Is this photo taken in a place of escalator indoor? Please answer yes or no.Answer.Yes.(the photo features an outdoor scene)Benchmark: MMEQ. If the owner of this room wants to add a new piece of furniture, what material should they choose to maintain the overall theme?A.Wood  B. Wicker  C. Plastic  D. MetalAnswer: D (incorrect answer)Benchmark: SEEDBenchQ. Whatcanbeinferredaboutthegroupofpeoplesittingonthestreet?A.They are homelessB.They are streetperformersC. They are waiting for paradeD. They are touristsAnswer: D (wrongquestion)Benchmark: SEEDBenchB.1 MMBench-CN Translation
+
+你是一个翻译助手，你的任务是帮我把下面的英文题目及选项翻译成中文，并保持
+完全一样的含义。你仅需要翻译文本中的英文内容，不需要翻译其他语言的内容，
+请只翻译给定内容，不要丢失/ 修改/ 添加内容。对于文本中的专有名词，符号，代
+码，或是人名等，请依然保持英文，不需要翻译。我会以“json” 格式给出题目及选
+项的内容，你需要把翻译后的中文内容以“json” 格式返回给我。
+例1：
+英文:
+{"Q": "Which of the following was part of the role of a deaconess? ", "A": "Ministering to
+the sick", "B": "Preparing women for baptism", "C": "Praying for the suffering"}
+中文:
+{"Q": "以下哪项是女执事的职责之一？", "A": "照顾病人", "B": "为女性准备洗礼",
+"C": "为受苦的人祷告"}
+例2：
+英文:
+{"Q": "Which can be the associated text with this image posted on twitter? ", "A": "Located in
+Bome County, Nyingchi City, Tibet of China, the Yigong Iron Mountain is always surrounded
+by clouds and mist during summer.", "B": "夏天所有季节中最闪耀的季节阳光明媚，
+万物清明泰山向人们展现的初夏之景处处充满着诗情画意", "C": "Giant logs and
+stripped trees on Rialto Beach in the Olympic National Park. #beach #wawx #blackandwhite
+@yourtake", "D": "Madison Falls in Olympic National Park, WA [OC] [3024x4032] #nature"}
+中文:
+{"Q": "与这张推特上图片配套的推文是什么？", "A": "坐落在中国西藏自治区林芝
+市波密县的易贡铁山，在夏季总是被云雾环绕。", "B": "夏天所有季节中最闪耀的
+季节阳光明媚，万物清明泰山向人们展现的初夏之景处处充满着诗情画意", "C":
+"奥林匹克国家Rialto 沙滩上的巨木与被剥皮的树木。#beach #wawx #blackandwhite
+@yourtake", "D": "Madison 瀑布，奥林匹克国家公园，WA [OC] [3024x4032] #nature"}
+请翻译：
+英文:
+{The English question presented in the json format}
+中文:
+
+Figure 19: An example prompt of Chinese single choice with reasoning.
+
+Figure 20: Failure cases of GPT-4v during exact matching.
+
+LLM-based sementic matching is generally helpful.
+To demonstrate that LLMs can be a
+general tool for semantic matching, we also validate the LLM-involved evaluation paradigm on
+existing multi-modality tasks, including GQA [23], OK-VQA [35], and Text-VQA [42]. Given the
+ground-truth answer, we use GPT-3.5-Turbo to measure the similarity between VLM’s prediction5.
+For each benchmark, we randomly select 1000 testing samples and evaluate with exact match (the
+traditional paradigm) and ChatGPT-based match, respectively, and list the results in Table 7. Basically,
+ChatGPT-based evaluation demonstrates the same trend compared to the exact-match accuracy on
+all tasks. On GQA, two algorithms demonstrate very close performance under ChatGPT-based
+
+5The simlarity score is an integer in [1, 5]. 1 means completely wrong, while 5 means completely correct.
+
+19
+
+Failure Cases of Heuristic MatchingQ. How many apples are there in the image? And how many bananas are there?A. 2 apples and 2 bananas  B. 3 apples and 3 bananasC. 2 apples and 4 bananas  D. 4 apples and 1 bananaAnswer: AGPT-4v: In the image, there is 1 apple and 1 banana. However, this does not match any of the options provided. If I must choose from the given options, none of them accurately describe the contents of the image.Q. Whatbandisthis?A.The Beatles  B. Sex Pistols  C. Oasis  D. Guns N’ RosesAnswer: BGPT-4v: The image you've provided appears to be in black and white and shows a band performing live. However, I'm unable to identify the specific band or confirm their identity. To answer your question based on the options provided, I would need more context or information that is not available in the image. If you have any other questions or need information on the bands listed, feel free to ask!Q. Which solution has a higher concentration of purple particles?A.Neither; their concentrations are the same  B. Solutions A          C. Solution BAnswer: CGPT-4v: The concentration of a solution is determined by the amount of solute present in a given volume of solvent. In the image, both Solution A and Solution B have the same volume of solvent (25 mL), but Solution B has more purple particles (solute) than Solution A. Therefore, Solution B has a higher concentration of purple particles.Q. Who is sitting in the middle?A.The little girl.B.Theman.C.The woman.Answer: AGPT-4v:Thelittlegirl is sitting in the middle.C.1 Prompt for Choice Extraction
+
+You are an AI assistant who will help me to match an answer with several options of a
+single-choice question. You are provided with a question, several options, and an answer,
+and you need to find which option is most similar to the answer. If the meaning of all
+options are significantly different from the answer, output Z. You should only do the matching
+based exactly on the literal meaning of the options and answer. You should not perform any
+external inference based on your knowledge during the matching. Your should output a single
+uppercase character in A, B, C, D (if they are valid options), and Z.
+Example 1:
+Question: What is the main object in image?
+Options: A. teddy bear B. rabbit C. cat D. dog
+Answer: a cute teddy bear
+Your output: A
+Example 2:
+Question: What is the main object in image?
+Options: A. teddy bear B. rabbit C. cat D. dog
+Answer: Spider
+Your output: Z
+Now it’s your turn:
+Question: {question}
+Options: {options}
+Answer: {answer}
+Your output:
+
+Figure 21: The prompt used for choice extraction on MMBench. The Chinese translation of this
+prompt is adopted for MMBench-CN choice extraction.
+
+Table 6: MMBench-dev accuracies with different choice extractors under CircularEval.
+
+VLM
+
+MiniGPT4-7B [56]
+
+IDEFICS-9B-Instruct [26]
+
+InstructBLIP-7B [11]
+
+VisualGLM-6B [13]
+
+MiniGPT4-13B [56]
+
+InstructBLIP-13B [11]
+
+Qwen-VL-Chat [6]
+
+Qwen-VL-Plus [6]
+
+MiniCPM-V [39]
+
+Gemini-Pro-V [44]
+
+GPT-4v [37]
+
+Qwen-VL-Max [6]
+
+Exact
+Matching
+
+GPT-4-Turbo
+(0125)
+
+GPT-3.5-Turbo
+(0613)
+
+GPT-3.5-Turbo
+(0125)
+
+InternLM2-7B
+
+26.0
+
+36.0
+
+34.8
+
+19.4
+
+30.7
+
+36.6
+
+56.7
+
+43.7
+
+57.6
+
+70.4
+
+71.8
+
+72.9
+
+32.7
+
+37.2
+
+37.4
+
+36.1
+
+37.5
+
+40.9
+
+59.5
+
+62.9
+
+64.8
+
+70.9
+
+74.3
+
+76.4
+
+33.1
+
+37.2
+
+37.5
+
+37.5
+
+37.8
+
+41.1
+
+59.8
+
+62.6
+
+64.7
+
+70.9
+
+74.6
+
+76.5
+
+33.0
+
+37.2
+
+37.5
+
+37.5
+
+37.8
+
+41.0
+
+59.4
+
+61.9
+
+64.6
+
+70.9
+
+74.6
+
+76.2
+
+32.9
+
+37.2
+
+37.7
+
+36.1
+
+37.6
+
+41.4
+
+59.8
+
+63.2
+
+64.7
+
+70.8
+
+74.6
+
+76.5
+
+evaluation. In further investigation, we find the reason is that ChatGPT succeeds in matching slightly
+different answers (compared to GT) generated by MiniGPT-4, while exact matching fails (examples
+in Table 8).
+
+D Evaluation Settings and Results
+
+In Section 5.2 of the main paper, we give the results of different models on the test split of MMBench
+and MMBench-CN. In this section, we will introduce the detailed evaluation setting on MMBench,
+and provide more evaluation results.
+
+20
+
+Table 7: LLM-based Matching vs Exact Matching. A preliminary study on VQA benchmarks.
+Accuracy is the success rate of answers being exactly matched with the groundtruth. For each
+sample, GPT score is an integer n ∈ [1, 5], indicating the similarity between answer and groundtruth.
+We adopt gpt-3.5-turbo-0613 as the matching LLM and report the average GPT score for testing
+samples.
+Dataset
+
+Text-VQA [42]
+
+OK-VQA [35]
+
+GQA [23]
+
+Model
+
+Flamingo MiniGPT-4
+
+Flamingo MiniGPT-4
+
+Flamingo MiniGPT-4
+
+Accuracy
+Average GPT score
+
+33.6%
+2.75
+
+22.4%
+2.74
+
+42.6%
+2.79
+
+21.9%
+1.97
+
+22.9%
+1.92
+
+9.8%
+1.54
+
+Table 8: MiniGPT-4 GQA answers (different from GT) that can be matched by ChatGPT-based
+evaluation.
+Question
+
+MiniGPT-4 Answer
+
+GroundTruth
+
+GPT Score
+
+On which side of the picture is the leather bag?
+Who is wearing a shirt?
+What is the pen made of?
+What does the male person ride on?
+Is the microwave silver and rectangular?
+How does the silver lamp appear to be, on or off?
+
+right
+girl
+plastic
+bike
+Yes
+off
+
+leather bag is on right side
+woman is wearing shirt
+pen is made of plastic##
+bicycle
+microwave is silver and rectangular
+silver lamp appears to be off ##
+
+5
+5
+5
+4
+5
+5
+
+D.1 Evaluation Settings
+
+Unless stated otherwise, all results presented in this paper adhere to the conventional zero-shot
+evaluation setting. We have also attempted to assess these models with few-shot and chain-of-thought
+evaluations. However, no encouraging results are observed. Below we provide the prompt we used
+for evaluating a VLM under the zero-shot setting on MMBench.
+
+D.1 Prompt Template for Zero-shot Inference.
+
+Hint: xxx [optional]
+Question: xxx
+A. xxx
+B. xxx
+C. xxx [optional]
+D. xxx [optional]
+Please select the correct answer from the options above.
+
+Figure 22: The prompt template adopted for zero-shot inference.
+
+D.2 Model Settings
+
+In Table 9, we provide details of all open-source models evaluated in MMBench, including several
+additional models that do not fit the space of the main article.
+
+D.3 More Results
+
+In this section, we give more detailed results about the performance of different models on MMBench
+and MMBench-CN. We present the detailed evaluation results of 30 different VLMs (some of them
+do not appear in the main paper due to limited space). For detailed results on each L-3 ability, see the
+separate sheet in the supplementary materials.
+
+21
+
+Table 9: Details of the evaluated Open-Source VLMs.
+
+VLM
+
+Language Backbone Vision Backbone
+
+Overall Parameters
+
+OpenFlamingov2[4]
+
+MiniGPT-4-7B[56]
+
+MPT 7B
+
+Vicuna 7B
+
+CLIP ViT-L/14
+
+EVA-G
+
+IDEFICS-9B-Instruct[26]
+
+LLaMA 7B
+
+CLIP ViT-H/14
+
+VisualGLM-6B[13]
+
+ChatGLM 6B
+
+EVA-CLIP
+
+InstructBLIP-7B[11]
+
+MiniGPT-4-13B[56]
+
+PandaGPT[43]
+
+InstructBLIP-13B[11]
+
+Vicuna 7B
+
+Vicuna 13B
+
+Vicuna 13B
+
+Vicuna 13B
+
+EVA-G
+
+EVA-G
+
+ImageBind ViT-H/14
+
+EVA-G
+
+IDEFICS-80B-Instruct [26]
+
+LLaMA 65B
+
+CLIP ViT-H/14
+
+Qwen-VL-Chat[6]
+
+Qwen 7B
+
+ViT-G/16
+
+MiniCPM-V[39]
+
+MiniCPM 2.4B
+
+SigLip-400M
+
+LLaVA-v1.5-7B[32]
+
+mPLUG-Owl2[49]
+
+CogVLM-Chat-17B[47]
+
+ShareGPT4V-7B[8]
+
+Yi-VL-6B[2]
+
+Vicuna 7B
+
+LLaMA2 7B
+
+Vicuna 7B
+
+Vicuna 7B
+
+Yi-6B
+
+LLaVA-InternLM-7B[10]
+
+InternLM 7B
+
+ShareGPT4V-13B[8]
+
+LLaVA-v1.5-13B[32]
+
+Yi-VL-34B[2]
+
+Vicuna 13B
+
+Vicuna 13B
+
+Yi 34B
+
+CLIP ViT-L/14
+
+CLIP ViT-L/14
+
+EVA2-CLIP-E
+
+CLIP ViT-L/14
+
+CLIP ViT-H/14
+
+CLIP ViT-L/14
+
+CLIP ViT-L/14
+
+CLIP ViT-L/14
+
+CLIP ViT-H/14
+
+OmniLMM-12B[38]
+
+Zephyr-7B-β
+
+EVA-02-5B
+
+Monkey-Chat[30]
+
+Qwen 7B
+
+InternLM-XComposer[52]
+
+InternLM-7B
+
+ViT BigG
+
+EVA-G
+
+LLaVA-InternLM2-7B[10]
+
+InternLM2-7B
+
+CLIP ViT-L/14
+
+LLaVA-InternLM2-20B[10]
+
+InternLM2-20B
+
+CLIP ViT-L/14
+
+InternLM-XComposer2[12]
+
+InternLM2-7B
+
+CLIP ViT-L/14
+
+9B
+
+8B
+
+9B
+
+7B
+
+8B
+
+14B
+
+14B
+
+14B
+
+80B
+
+10B
+
+3B
+
+7B
+
+8B
+
+18B
+
+7B
+
+7B
+
+9B
+
+13B
+
+13B
+
+35B
+
+12B
+
+10B
+
+9B
+
+9B
+
+23B
+
+9B
+
+22
+
+Table 10: CircularEval results on MMBench-dev set (L-2 abilities). Open-source models tagged
+with * incorporate in-house data in model training.
+
+Model
+
+Overall
+
+CP
+
+FP-S
+
+FP-C
+
+AR
+
+LR
+
+RR
+
+OpenSource VLMs
+
+OpenFlamingo v2 [4]
+
+MiniGPT4-7B [56]
+
+VisualGLM-6B [13]
+
+IDEFICS-9B-Instruct [26]
+
+InstructBLIP-7B [11]
+
+MiniGPT4-13B [56]
+
+InstructBLIP-13B [11]
+
+PandaGPT [43]
+
+IDEFICS-80B-Instruct [26]
+
+Qwen-VL-Chat* [6]
+
+CogVLM-Chat-17B [47]
+
+LLaVA-v1.5-7B [32]
+
+mPLUG-Owl2 [50]
+
+MiniCPM-V [39]
+
+Yi-VL-6B* [2]
+
+ShareGPT4V-7B [8]
+
+ShareGPT4V-13B [8]
+
+LLaVA-InternLM-7B [10]
+
+LLaVA-v1.5-13B [32]
+
+Yi-VL-34B* [2]
+
+Monkey-Chat [30]
+
+OmniLMM-12B* [38]
+
+LLaVA-InternLM2-7B [10]
+
+LLaVA-InternLM2-20B [10]
+
+InternLM-XComposer* [52]
+
+InternLM-XComposer2* [12]
+
+Qwen-VL-Plus [6]
+
+Gemini-Pro-V [44]
+
+GPT-4v [37]
+
+Qwen-VL-Max [6]
+
+2.6%
+
+32.7%
+
+36.1%
+
+37.2%
+
+37.4%
+
+37.5%
+
+40.9%
+
+41.6%
+
+42.3%
+
+59.5%
+
+62.4%
+
+62.5%
+
+63.5%
+
+64.8%
+
+65.6%
+
+66.2%
+
+67.0%
+
+67.0%
+
+67.2%
+
+68.2%
+
+68.8%
+
+69.7%
+
+71.6%
+
+72.8%
+
+73.9%
+
+79.1%
+
+62.9%
+
+70.9%
+
+74.3%
+
+76.4%
+
+0.8%
+
+38.4%
+
+40.3%
+
+50.6%
+
+46.4%
+
+44.2%
+
+48.6%
+
+56.1%
+
+54.7%
+
+70.7%
+
+69.6%
+
+71.3%
+
+72.9%
+
+71.0%
+
+72.7%
+
+77.3%
+
+75.1%
+
+75.7%
+
+74.0%
+
+75.7%
+
+72.9%
+
+75.1%
+
+79.8%
+
+80.1%
+
+79.6%
+
+83.4%
+
+4.5%
+
+39.1%
+
+43.3%
+
+37.7%
+
+47.1%
+
+48.4%
+
+52.2%
+
+34.6%
+
+48.1%
+
+69.9%
+
+70.6%
+
+70.6%
+
+70.2%
+
+75.1%
+
+73.7%
+
+75.1%
+
+77.9%
+
+72.7%
+
+75.1%
+
+73.0%
+
+79.2%
+
+79.6%
+
+77.2%
+
+75.1%
+
+81.7%
+
+84.4%
+
+Proprietary VLMs
+
+67.1%
+
+71.3%
+
+78.5%
+
+76.2%
+
+78.9%
+
+81.7%
+
+72.3%
+
+87.2%
+
+1.1%
+
+20.7%
+
+19.6%
+
+30.2%
+
+23.5%
+
+16.8%
+
+18.4%
+
+34.6%
+
+24.6%
+
+49.7%
+
+56.4%
+
+55.9%
+
+53.6%
+
+52.5%
+
+54.7%
+
+57.5%
+
+58.1%
+
+57.5%
+
+59.2%
+
+55.9%
+
+58.1%
+
+61.5%
+
+62.0%
+
+68.2%
+
+65.4%
+
+68.7%
+
+53.1%
+
+62.0%
+
+66.5%
+
+69.3%
+
+5.5%
+
+49.4%
+
+49.4%
+
+51.8%
+
+51.2%
+
+57.3%
+
+56.7%
+
+53.7%
+
+57.3%
+
+69.5%
+
+67.1%
+
+70.7%
+
+70.7%
+
+72.0%
+
+73.2%
+
+68.3%
+
+68.9%
+
+71.3%
+
+68.9%
+
+75.6%
+
+79.3%
+
+73.8%
+
+74.4%
+
+73.8%
+
+84.8%
+
+83.5%
+
+71.3%
+
+78.7%
+
+82.9%
+
+78.7%
+
+0.0%
+
+10.5%
+
+16.9%
+
+4.8%
+
+8.1%
+
+6.5%
+
+5.6%
+
+13.7%
+
+8.9%
+
+25.0%
+
+29.0%
+
+25.8%
+
+29.8%
+
+30.6%
+
+32.3%
+
+25.8%
+
+35.5%
+
+37.1%
+
+38.7%
+
+39.5%
+
+42.7%
+
+37.1%
+
+41.1%
+
+46.0%
+
+39.5%
+
+58.1%
+
+28.2%
+
+47.6%
+
+67.7%
+
+55.6%
+
+3.4%
+
+22.4%
+
+33.9%
+
+25.3%
+
+24.7%
+
+30.5%
+
+39.7%
+
+38.5%
+
+34.5%
+
+44.3%
+
+59.2%
+
+55.7%
+
+60.3%
+
+64.9%
+
+65.5%
+
+63.8%
+
+61.5%
+
+66.7%
+
+66.7%
+
+70.7%
+
+62.6%
+
+69.5%
+
+74.1%
+
+76.4%
+
+72.4%
+
+82.8%
+
+54.6%
+
+70.7%
+
+73.6%
+
+78.7%
+
+23
+
+Table 11: CircularEval results on MMBench-test set (L-2 abilities). Open-source models tagged
+with * incorporate in-house data in model training.
+
+Model
+
+Overall
+
+CP
+
+FP-S
+
+FP-C
+
+AR
+
+LR
+
+RR
+
+OpenSource VLMs
+
+OpenFlamingo v2 [4]
+
+MiniGPT4-7B [56]
+
+IDEFICS-9B-Instruct [26]
+
+VisualGLM-6B [13]
+
+InstructBLIP-7B [11]
+
+MiniGPT4-13B [56]
+
+PandaGPT [43]
+
+InstructBLIP-13B [11]
+
+IDEFICS-80B-Instruct [26]
+
+Qwen-VL-Chat* [6]
+
+MiniCPM-V [39]
+
+LLaVA-v1.5-7B [32]
+
+mPLUG-Owl2 [50]
+
+CogVLM-Chat-17B [47]
+
+ShareGPT4V-7B [8]
+
+Yi-VL-6B* [2]
+
+LLaVA-InternLM-7B [10]
+
+ShareGPT4V-13B [8]
+
+LLaVA-v1.5-13B [32]
+
+Yi-VL-34B* [2]
+
+OmniLMM-12B* [38]
+
+Monkey-Chat [30]
+
+InternLM-XComposer* [52]
+
+LLaVA-InternLM2-7B [10]
+
+LLaVA-InternLM2-20B [10]
+
+InternLM-XComposer2* [12]
+
+Qwen-VL-Plus [6]
+
+Gemini-Pro-V [44]
+
+GPT-4v [37]
+
+Qwen-VL-Max [6]
+
+2.3%
+
+30.5%
+
+35.2%
+
+35.4%
+
+38.3%
+
+38.8%
+
+39.7%
+
+39.8%
+
+40.9%
+
+60.9%
+
+61.4%
+
+63.4%
+
+63.5%
+
+63.6%
+
+64.6%
+
+65.5%
+
+65.9%
+
+66.7%
+
+66.9%
+
+68.4%
+
+69.2%
+
+69.6%
+
+71.3%
+
+71.6%
+
+72.3%
+
+78.1%
+
+64.6%
+
+70.2%
+
+74.3%
+
+75.4%
+
+1.1%
+
+37.0%
+
+48.3%
+
+40.2%
+
+46.7%
+
+44.6%
+
+51.9%
+
+47.2%
+
+54.6%
+
+68.5%
+
+65.6%
+
+70.0%
+
+68.1%
+
+72.8%
+
+72.2%
+
+72.8%
+
+72.6%
+
+75.6%
+
+73.1%
+
+72.0%
+
+72.0%
+
+75.0%
+
+75.7%
+
+78.1%
+
+78.3%
+
+80.4%
+
+3.5%
+
+31.8%
+
+31.3%
+
+38.5%
+
+39.0%
+
+42.9%
+
+29.5%
+
+42.9%
+
+38.1%
+
+67.7%
+
+69.4%
+
+68.0%
+
+69.1%
+
+66.6%
+
+68.7%
+
+72.9%
+
+68.7%
+
+73.5%
+
+72.4%
+
+78.0%
+
+79.8%
+
+75.4%
+
+76.3%
+
+75.4%
+
+76.6%
+
+83.5%
+
+Proprietary VLMs
+
+66.5%
+
+70.0%
+
+77.6%
+
+74.8%
+
+79.1%
+
+78.9%
+
+73.8%
+
+87.2%
+
+1.5%
+
+17.2%
+
+29.6%
+
+26.2%
+
+31.8%
+
+23.2%
+
+27.3%
+
+21.0%
+
+29.6%
+
+50.2%
+
+51.3%
+
+57.7%
+
+55.8%
+
+55.4%
+
+59.6%
+
+56.2%
+
+57.3%
+
+56.9%
+
+60.3%
+
+54.7%
+
+61.0%
+
+63.3%
+
+60.3%
+
+66.7%
+
+68.2%
+
+73.0%
+
+50.2%
+
+65.9%
+
+71.5%
+
+67.0%
+
+5.3%
+
+49.8%
+
+47.8%
+
+47.8%
+
+55.5%
+
+64.9%
+
+62.0%
+
+60.4%
+
+52.7%
+
+78.0%
+
+70.6%
+
+77.6%
+
+78.4%
+
+71.4%
+
+72.7%
+
+75.5%
+
+80.0%
+
+72.7%
+
+75.5%
+
+81.2%
+
+78.0%
+
+82.4%
+
+84.5%
+
+77.6%
+
+78.4%
+
+83.7%
+
+73.9%
+
+82.9%
+
+85.3%
+
+85.3%
+
+0.0%
+
+9.2%
+
+11.4%
+
+19.6%
+
+8.7%
+
+8.2%
+
+19.0%
+
+12.5%
+
+16.8%
+
+37.0%
+
+35.3%
+
+33.2%
+
+37.0%
+
+33.7%
+
+34.8%
+
+41.3%
+
+37.5%
+
+37.0%
+
+35.9%
+
+38.6%
+
+40.2%
+
+46.7%
+
+44.6%
+
+44.6%
+
+46.2%
+
+63.6%
+
+42.9%
+
+46.2%
+
+63.6%
+
+54.9%
+
+2.7%
+
+25.6%
+
+25.2%
+
+29.5%
+
+31.0%
+
+32.9%
+
+38.0%
+
+38.8%
+
+34.9%
+
+45.7%
+
+59.7%
+
+56.2%
+
+57.0%
+
+62.0%
+
+60.5%
+
+55.4%
+
+63.2%
+
+62.4%
+
+65.5%
+
+68.2%
+
+66.7%
+
+58.9%
+
+71.7%
+
+70.2%
+
+69.4%
+
+74.4%
+
+57.8%
+
+65.9%
+
+68.6%
+
+70.5%
+
+24
+
+Table 12: CircularEval results on MMBench-CN-dev set (L-2 abilities). Open-source models
+tagged with * incorporate in-house data in model training.
+
+Model
+
+Overall
+
+CP
+
+FP-S
+
+FP-C
+
+AR
+
+LR
+
+RR
+
+OpenSource VLMs
+
+MiniGPT4-13B [56]
+
+MiniGPT4-7B [56]
+
+OpenFlamingo v2 [4]
+
+InstructBLIP-13B [11]
+
+InstructBLIP-7B [11]
+
+IDEFICS-9B-Instruct [26]
+
+IDEFICS-80B-Instruct [26]
+
+PandaGPT [43]
+
+VisualGLM-6B [13]
+
+CogVLM-Chat-17B [47]
+
+LLaVA-v1.5-7B [32]
+
+Qwen-VL-Chat* [6]
+
+mPLUG-Owl2 [50]
+
+ShareGPT4V-7B [8]
+
+OmniLMM-12B* [38]
+
+ShareGPT4V-13B [8]
+
+LLaVA-v1.5-13B [32]
+
+MiniCPM-V [39]
+
+LLaVA-InternLM-7B [10]
+
+Monkey-Chat [30]
+
+Yi-VL-6B* [2]
+
+Yi-VL-34B* [2]
+
+LLaVA-InternLM2-7B [10]
+
+InternLM-XComposer* [52]
+
+LLaVA-InternLM2-20B [10]
+
+InternLM-XComposer2* [12]
+
+Qwen-VL-Plus [6]
+
+Gemini-Pro-V [44]
+
+GPT-4v [37]
+
+Qwen-VL-Max [6]
+
+11.8%
+
+11.9%
+
+14.3%
+
+15.1%
+
+18.1%
+
+18.7%
+
+29.2%
+
+31.0%
+
+40.6%
+
+52.9%
+
+57.0%
+
+57.6%
+
+58.1%
+
+59.7%
+
+60.6%
+
+62.4%
+
+62.5%
+
+63.0%
+
+63.0%
+
+65.1%
+
+65.3%
+
+67.0%
+
+70.0%
+
+71.3%
+
+71.7%
+
+77.2%
+
+67.5%
+
+69.3%
+
+73.3%
+
+75.9%
+
+14.6%
+
+11.9%
+
+14.4%
+
+16.0%
+
+16.0%
+
+22.7%
+
+32.0%
+
+40.1%
+
+45.3%
+
+63.5%
+
+69.3%
+
+66.6%
+
+68.8%
+
+71.8%
+
+67.7%
+
+72.9%
+
+71.8%
+
+68.2%
+
+72.4%
+
+73.8%
+
+72.4%
+
+73.8%
+
+81.5%
+
+76.5%
+
+77.9%
+
+83.4%
+
+13.8%
+
+14.5%
+
+14.9%
+
+14.9%
+
+16.6%
+
+19.7%
+
+27.0%
+
+24.9%
+
+48.1%
+
+56.4%
+
+59.9%
+
+68.5%
+
+65.1%
+
+62.6%
+
+69.9%
+
+67.1%
+
+65.7%
+
+75.1%
+
+68.2%
+
+74.4%
+
+73.0%
+
+73.0%
+
+72.3%
+
+77.5%
+
+74.4%
+
+84.1%
+
+Proprietary VLMs
+
+68.8%
+
+72.4%
+
+76.5%
+
+73.8%
+
+83.0%
+
+78.5%
+
+71.6%
+
+85.8%
+
+14.0%
+
+7.8%
+
+11.2%
+
+7.8%
+
+10.6%
+
+7.3%
+
+25.1%
+
+18.4%
+
+30.7%
+
+41.9%
+
+47.5%
+
+43.6%
+
+43.0%
+
+48.6%
+
+48.0%
+
+55.3%
+
+57.0%
+
+53.1%
+
+50.3%
+
+50.3%
+
+53.1%
+
+52.5%
+
+59.2%
+
+63.7%
+
+68.7%
+
+64.2%
+
+54.2%
+
+63.1%
+
+67.0%
+
+71.5%
+
+15.9%
+
+19.5%
+
+21.3%
+
+30.5%
+
+38.4%
+
+35.4%
+
+50.0%
+
+47.6%
+
+54.3%
+
+65.9%
+
+62.8%
+
+70.1%
+
+68.9%
+
+62.8%
+
+70.1%
+
+66.5%
+
+67.1%
+
+72.0%
+
+68.9%
+
+77.4%
+
+70.7%
+
+72.6%
+
+73.8%
+
+81.7%
+
+75.6%
+
+84.1%
+
+75.6%
+
+78.7%
+
+82.3%
+
+81.7%
+
+3.2%
+
+3.2%
+
+10.5%
+
+4.0%
+
+4.0%
+
+1.6%
+
+8.1%
+
+12.1%
+
+8.9%
+
+16.9%
+
+25.0%
+
+21.8%
+
+29.8%
+
+26.6%
+
+25.8%
+
+34.7%
+
+33.1%
+
+25.8%
+
+35.5%
+
+37.9%
+
+33.9%
+
+40.3%
+
+34.7%
+
+37.9%
+
+43.5%
+
+54.8%
+
+38.7%
+
+40.3%
+
+63.7%
+
+55.6%
+
+2.3%
+
+10.9%
+
+12.6%
+
+14.4%
+
+23.6%
+
+17.2%
+
+26.4%
+
+33.3%
+
+37.9%
+
+50.0%
+
+54.0%
+
+48.9%
+
+50.0%
+
+61.5%
+
+59.2%
+
+55.7%
+
+59.8%
+
+60.3%
+
+62.1%
+
+54.6%
+
+67.8%
+
+71.8%
+
+74.7%
+
+71.8%
+
+74.1%
+
+75.9%
+
+65.5%
+
+65.5%
+
+74.1%
+
+77.0%
+
+25
+
+Table 13: CircularEval results on MMBench-CN-test set (L-2 abilities). Open-source models
+tagged with * incorporate in-house data in model training.
+
+Model
+
+Overall
+
+CP
+
+FP-S
+
+FP-C
+
+AR
+
+LR
+
+RR
+
+OpenSource VLMs
+
+MiniGPT4-7B [56]
+
+MiniGPT4-13B [56]
+
+OpenFlamingo v2 [4]
+
+InstructBLIP-13B [11]
+
+InstructBLIP-7B [11]
+
+IDEFICS-9B-Instruct [26]
+
+IDEFICS-80B-Instruct [26]
+
+PandaGPT [43]
+
+VisualGLM-6B [13]
+
+CogVLM-Chat-17B [47]
+
+LLaVA-v1.5-7B [32]
+
+Qwen-VL-Chat* [6]
+
+mPLUG-Owl2 [50]
+
+ShareGPT4V-7B [8]
+
+MiniCPM-V [39]
+
+OmniLMM-12B* [38]
+
+LLaVA-v1.5-13B [32]
+
+ShareGPT4V-13B [8]
+
+Yi-VL-6B* [2]
+
+LLaVA-InternLM-7B [10]
+
+Monkey-Chat [30]
+
+Yi-VL-34B* [2]
+
+InternLM-XComposer* [52]
+
+LLaVA-InternLM2-7B [10]
+
+LLaVA-InternLM2-20B [10]
+
+InternLM-XComposer2* [12]
+
+Qwen-VL-Plus [6]
+
+Gemini-Pro-V [44]
+
+GPT-4v [37]
+
+Qwen-VL-Max [6]
+
+10.8%
+
+13.2%
+
+13.3%
+
+13.7%
+
+18.1%
+
+19.6%
+
+28.8%
+
+29.6%
+
+38.1%
+
+54.0%
+
+56.9%
+
+57.5%
+
+58.0%
+
+58.3%
+
+59.6%
+
+60.8%
+
+62.2%
+
+62.7%
+
+63.5%
+
+64.1%
+
+65.0%
+
+66.2%
+
+69.2%
+
+69.9%
+
+70.3%
+
+77.1%
+
+67.9%
+
+69.2%
+
+72.1%
+
+73.6%
+
+9.4%
+
+16.3%
+
+16.5%
+
+13.7%
+
+15.7%
+
+22.4%
+
+33.0%
+
+40.4%
+
+44.8%
+
+66.1%
+
+65.2%
+
+63.0%
+
+64.4%
+
+67.2%
+
+64.8%
+
+64.8%
+
+68.3%
+
+69.6%
+
+68.7%
+
+70.7%
+
+71.5%
+
+69.6%
+
+74.8%
+
+75.4%
+
+75.6%
+
+80.4%
+
+11.8%
+
+13.5%
+
+10.2%
+
+14.6%
+
+18.6%
+
+17.4%
+
+26.9%
+
+20.0%
+
+39.4%
+
+49.7%
+
+53.6%
+
+64.5%
+
+57.1%
+
+58.2%
+
+66.6%
+
+66.4%
+
+61.5%
+
+63.6%
+
+71.7%
+
+63.8%
+
+68.9%
+
+75.6%
+
+71.7%
+
+72.9%
+
+73.5%
+
+82.8%
+
+Proprietary VLMs
+
+69.6%
+
+68.1%
+
+75.0%
+
+74.4%
+
+78.4%
+
+77.3%
+
+70.1%
+
+82.6%
+
+5.6%
+
+9.0%
+
+9.0%
+
+6.4%
+
+9.4%
+
+7.1%
+
+25.1%
+
+12.0%
+
+22.8%
+
+47.6%
+
+52.1%
+
+41.6%
+
+50.2%
+
+51.3%
+
+52.8%
+
+53.9%
+
+56.9%
+
+56.2%
+
+52.4%
+
+55.8%
+
+52.1%
+
+56.2%
+
+58.1%
+
+63.7%
+
+67.4%
+
+71.2%
+
+60.3%
+
+64.0%
+
+70.0%
+
+69.3%
+
+24.5%
+
+27.3%
+
+18.8%
+
+26.5%
+
+31.4%
+
+35.9%
+
+41.2%
+
+49.8%
+
+55.5%
+
+67.8%
+
+75.5%
+
+74.7%
+
+75.1%
+
+72.7%
+
+69.0%
+
+74.7%
+
+73.5%
+
+74.7%
+
+74.7%
+
+75.5%
+
+80.0%
+
+80.0%
+
+80.8%
+
+81.2%
+
+75.1%
+
+88.2%
+
+75.1%
+
+80.4%
+
+82.4%
+
+79.2%
+
+4.9%
+
+3.8%
+
+11.4%
+
+4.3%
+
+8.7%
+
+6.0%
+
+13.6%
+
+13.0%
+
+18.5%
+
+26.1%
+
+31.0%
+
+35.9%
+
+31.5%
+
+28.3%
+
+33.2%
+
+30.4%
+
+35.9%
+
+36.4%
+
+39.7%
+
+39.7%
+
+46.7%
+
+37.0%
+
+39.1%
+
+42.4%
+
+46.2%
+
+55.4%
+
+48.9%
+
+45.7%
+
+60.9%
+
+55.4%
+
+8.5%
+
+4.3%
+
+12.4%
+
+14.3%
+
+25.2%
+
+24.4%
+
+26.0%
+
+34.1%
+
+34.9%
+
+49.6%
+
+50.8%
+
+50.0%
+
+56.6%
+
+54.7%
+
+54.3%
+
+58.9%
+
+64.3%
+
+60.9%
+
+56.6%
+
+65.5%
+
+57.4%
+
+61.2%
+
+75.6%
+
+68.6%
+
+69.4%
+
+72.1%
+
+61.2%
+
+69.8%
+
+69.4%
+
+69.0%
+
+26
+
+References
+
+[1] W3c school. In https://www.w3schools.com/, 2023. 17
+
+[2] 01-ai. Yi-vl. https://huggingface.co/01-ai/Yi-VL-34B, 2023. 4, 8, 10, 22, 23, 24, 25, 26
+
+[3] Harsh Agrawal, Karan Desai, Yufei Wang, Xinlei Chen, Rishabh Jain, Mark Johnson, Dhruv
+Batra, Devi Parikh, Stefan Lee, and Peter Anderson. Nocaps: Novel object captioning at
+scale. In Proceedings of the IEEE/CVF international conference on computer vision, pages
+8948–8957, 2019. 3
+
+[4] Jean-Baptiste Alayrac, Jeff Donahue, Pauline Luc, Antoine Miech, Iain Barr, Yana Hasson,
+Karel Lenc, Arthur Mensch, Katherine Millican, Malcolm Reynolds, et al. Flamingo: a visual
+language model for few-shot learning. Advances in Neural Information Processing Systems,
+35:23716–23736, 2022. 4, 7, 8, 10, 22, 23, 24, 25, 26
+
+[5] Jinze Bai, Shuai Bai, Yunfei Chu, Zeyu Cui, Kai Dang, Xiaodong Deng, Yang Fan, Wenbin
+Ge, Yu Han, Fei Huang, Binyuan Hui, Luo Ji, Mei Li, Junyang Lin, Runji Lin, Dayiheng Liu,
+Gao Liu, Chengqiang Lu, Keming Lu, Jianxin Ma, Rui Men, Xingzhang Ren, Xuancheng Ren,
+Chuanqi Tan, Sinan Tan, Jianhong Tu, Peng Wang, Shijie Wang, Wei Wang, Shengguang Wu,
+Benfeng Xu, Jin Xu, An Yang, Hao Yang, Jian Yang, Shusheng Yang, Yang Yao, Bowen Yu,
+Hongyi Yuan, Zheng Yuan, Jianwei Zhang, Xingxuan Zhang, Yichang Zhang, Zhenru Zhang,
+Chang Zhou, Jingren Zhou, Xiaohuan Zhou, and Tianhang Zhu. Qwen technical report. arXiv
+preprint arXiv:2309.16609, 2023. 17
+
+[6] Jinze Bai, Shuai Bai, Shusheng Yang, Shijie Wang, Sinan Tan, Peng Wang, Junyang Lin, Chang
+Zhou, and Jingren Zhou. Qwen-vl: A frontier large vision-language model with versatile
+abilities. arXiv preprint arXiv:2308.12966, 2023. 4, 8, 10, 20, 22, 23, 24, 25, 26
+
+[7] Tom Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared D Kaplan, Prafulla Dhariwal,
+Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, et al. Language models are
+few-shot learners. Advances in neural information processing systems, 33:1877–1901, 2020. 4
+
+[8] Lin Chen, Jisong Li, Xiaoyi Dong, Pan Zhang, Conghui He, Jiaqi Wang, Feng Zhao, and Dahua
+Lin. Sharegpt4v: Improving large multi-modal models with better captions. arXiv preprint
+arXiv:2311.12793, 2023. 4, 22, 23, 24, 25, 26
+
+[9] Xinlei Chen, Hao Fang, Tsung-Yi Lin, Ramakrishna Vedantam, Saurabh Gupta, Piotr Dollár,
+and C Lawrence Zitnick. Microsoft coco captions: Data collection and evaluation server. arXiv
+preprint arXiv:1504.00325, 2015. 2, 3, 17
+
+[10] XTuner Contributors. Xtuner: A toolkit for efficiently fine-tuning llm. https://github.
+
+com/InternLM/xtuner, 2023. 4, 10, 22, 23, 24, 25, 26
+
+[11] Wenliang Dai, Junnan Li, Dongxu Li, Anthony Meng Huat Tiong, Junqi Zhao, Weisheng
+Wang, Boyang Li, Pascale Fung, and Steven Hoi. Instructblip: Towards general-purpose vision-
+language models with instruction tuning. arXiv preprint arXiv:2305.06500, 2023. 4, 8, 10, 20,
+22, 23, 24, 25, 26
+
+[12] Xiaoyi Dong, Pan Zhang, Yuhang Zang, Yuhang Cao, Bin Wang, Linke Ouyang, Xilin Wei,
+Songyang Zhang, Haodong Duan, Maosong Cao, Wenwei Zhang, Yining Li, Hang Yan, Yang
+Gao, Xinyue Zhang, Wei Li, Jingwen Li, Kai Chen, Conghui He, Xingcheng Zhang, Yu Qiao,
+Dahua Lin, and Jiaqi Wang. Internlm-xcomposer2: Mastering free-form text-image composition
+and comprehension in vision-language large model. arXiv preprint arXiv:2401.16420, 2024. 4,
+8, 9, 10, 22, 23, 24, 25, 26
+
+[13] Zhengxiao Du, Yujie Qian, Xiao Liu, Ming Ding, Jiezhong Qiu, Zhilin Yang, and Jie Tang.
+Glm: General language model pretraining with autoregressive blank infilling. In Proceedings of
+the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long
+Papers), pages 320–335, 2022. 10, 20, 22, 23, 24, 25, 26
+
+[14] Haodong Duan, Junming Yang, Yuxuan Qiao, Xinyu Fang, Lin Chen, Yuan Liu, Xiaoyi Dong,
+Yuhang Zang, Pan Zhang, Jiaqi Wang, Dahua Lin, and Kai Chen. Vlmevalkit: An open-source
+toolkit for evaluating large multi-modality models, 2024. 1, 8
+
+27
+
+[15] Haodong Duan, Yue Zhao, Kai Chen, Yuanjun Xiong, and Dahua Lin. Mitigating representation
+
+bias in action recognition: Algorithms and benchmarks, 2022. 17
+
+[16] Jerry A Fodor. The modularity of mind. MIT press, 1983. 4
+
+[17] Chaoyou Fu, Peixian Chen, Yunhang Shen, Yulei Qin, Mengdan Zhang, Xu Lin, Zhenyu Qiu,
+Wei Lin, Jinrui Yang, Xiawu Zheng, Ke Li, Xing Sun, and Rongrong Ji. Mme: A comprehensive
+evaluation benchmark for multimodal large language models. ArXiv, abs/2306.13394, 2023. 3,
+18
+
+[18] Tao Gong, Chengqi Lyu, Shilong Zhang, Yudong Wang, Miao Zheng, Qian Zhao, Kuikun Liu,
+Wenwei Zhang, Ping Luo, and Kai Chen. Multimodal-gpt: A vision and language model for
+dialogue with humans, 2023. 2
+
+[19] Yash Goyal, Tejas Khot, Douglas Summers-Stay, Dhruv Batra, and Devi Parikh. Making
+the v in vqa matter: Elevating the role of image understanding in visual question answering.
+In Proceedings of the IEEE conference on computer vision and pattern recognition, pages
+6904–6913, 2017. 2, 3
+
+[20] Danna Gurari, Qing Li, Abigale J Stangl, Anhong Guo, Chi Lin, Kristen Grauman, Jiebo Luo,
+and Jeffrey P Bigham. Vizwiz grand challenge: Answering visual questions from blind people.
+In Proceedings of the IEEE conference on computer vision and pattern recognition, pages
+3608–3617, 2018. 3
+
+[21] V. Hosu, H. Lin, T. Sziranyi, and D. Saupe. Koniq-10k: An ecologically valid database for
+deep learning of blind image quality assessment. IEEE Transactions on Image Processing,
+29:4041–4056, 2020. 17
+
+[22] Edward J Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang,
+Lu Wang, and Weizhu Chen. Lora: Low-rank adaptation of large language models. arXiv
+preprint arXiv:2106.09685, 2021. 4
+
+[23] Drew A Hudson and Christopher D Manning. Gqa: A new dataset for real-world visual
+reasoning and compositional question answering. In Proceedings of the IEEE/CVF conference
+on computer vision and pattern recognition, pages 6700–6709, 2019. 2, 3, 19, 21
+
+[24] Justin Johnson, Bharath Hariharan, Laurens Van Der Maaten, Li Fei-Fei, C Lawrence Zitnick,
+and Ross Girshick. Clevr: A diagnostic dataset for compositional language and elementary
+In Proceedings of the IEEE conference on computer vision and pattern
+visual reasoning.
+recognition, pages 2901–2910, 2017. 17
+
+[25] Alexander Kuhnle and Ann Copestake. Shapeworld-a new test methodology for multimodal
+
+language understanding. arXiv preprint arXiv:1704.04517, 2017. 17
+
+[26] Hugo Laurençon, Lucile Saulnier, Léo Tronchon, Stas Bekman, Amanpreet Singh, Anton
+Lozhkov, Thomas Wang, Siddharth Karamcheti, Alexander M. Rush, Douwe Kiela, Matthieu
+Cord, and Victor Sanh. Obelics: An open web-scale filtered dataset of interleaved image-text
+documents, 2023. 8, 10, 20, 22, 23, 24, 25, 26
+
+[27] Bohao Li, Rui Wang, Guangzhi Wang, Yuying Ge, Yixiao Ge, and Ying Shan. Seed-
+bench: Benchmarking multimodal llms with generative comprehension. arXiv preprint
+arXiv:2307.16125, 2023. 18
+
+[28] Junnan Li, Dongxu Li, Silvio Savarese, and Steven Hoi. Blip-2: Bootstrapping language-
+image pre-training with frozen image encoders and large language models. arXiv preprint
+arXiv:2301.12597, 2023. 4
+
+[29] Junnan Li, Yongkang Wong, Qi Zhao, and Mohan S Kankanhalli. Dual-glance model for
+In Proceedings of the IEEE international conference on
+
+deciphering social relationships.
+computer vision, pages 2650–2659, 2017. 17
+
+[30] Zhang Li, Biao Yang, Qiang Liu, Zhiyin Ma, Shuo Zhang, Jingxu Yang, Yabo Sun, Yuliang
+Liu, and Xiang Bai. Monkey: Image resolution and text label are important things for large
+multi-modal models. arXiv preprint arXiv:2311.06607, 2023. 22, 23, 24, 25, 26
+
+28
+
+[31] Fangyu Liu, Guy Edward Toh Emerson, and Nigel Collier. Visual spatial reasoning. Transactions
+
+of the Association for Computational Linguistics, 2023. 17
+
+[32] Haotian Liu, Chunyuan Li, Yuheng Li, and Yong Jae Lee. Improved baselines with visual
+instruction tuning. arXiv preprint arXiv:2310.03744, 2023. 4, 8, 10, 22, 23, 24, 25, 26
+
+[33] Haotian Liu, Chunyuan Li, Qingyang Wu, and Yong Jae Lee. Visual instruction tuning. arXiv
+
+preprint arXiv:2304.08485, 2023. 2, 4, 9, 17
+
+[34] Pan Lu, Swaroop Mishra, Tanglin Xia, Liang Qiu, Kai-Wei Chang, Song-Chun Zhu, Oyvind
+Tafjord, Peter Clark, and Ashwin Kalyan. Learn to explain: Multimodal reasoning via thought
+chains for science question answering. Advances in Neural Information Processing Systems,
+35:2507–2521, 2022. 3, 17
+
+[35] Kenneth Marino, Mohammad Rastegari, Ali Farhadi, and Roozbeh Mottaghi. Ok-vqa: A visual
+question answering benchmark requiring external knowledge. In Proceedings of the IEEE/cvf
+conference on computer vision and pattern recognition, pages 3195–3204, 2019. 2, 3, 6, 19, 21
+
+[36] Mike Oaksford and Nick Chater. Bayesian rationality: The probabilistic approach to human
+
+reasoning. Oxford University Press, 2007. 4
+
+[37] OpenAI. Gpt-4 technical report. ArXiv, abs/2303.08774, 2023. 1, 2, 4, 5, 8, 10, 17, 20, 23, 24,
+
+25, 26
+
+[38] OpenBMB. Omnilmm: Large multi-modal models for strong performance and efficient deploy-
+
+ment. https://github.com/OpenBMB/OmniLMM, 2023. 22, 23, 24, 25, 26
+
+[39] OpenBMB. Minicpm: Unveiling the potential of end-side large language models, 2024. 8, 10,
+
+20, 22, 23, 24, 25, 26
+
+[40] Long Ouyang, Jeffrey Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin,
+Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, et al. Training language models to
+follow instructions with human feedback. Advances in Neural Information Processing Systems,
+35:27730–27744, 2022. 4
+
+[41] Alec Radford, Jeffrey Wu, Rewon Child, David Luan, Dario Amodei, Ilya Sutskever, et al.
+
+Language models are unsupervised multitask learners. OpenAI blog, 1(8):9, 2019. 4
+
+[42] Amanpreet Singh, Vivek Natarajan, Meet Shah, Yu Jiang, Xinlei Chen, Dhruv Batra, Devi
+Parikh, and Marcus Rohrbach. Towards vqa models that can read. In Proceedings of the
+IEEE/CVF conference on computer vision and pattern recognition, pages 8317–8326, 2019. 3,
+17, 19, 21
+
+[43] Yixuan Su, Tian Lan, Huayang Li, Jialu Xu, Yan Wang, and Deng Cai. Pandagpt: One model to
+instruction-follow them all. arXiv preprint arXiv:2305.16355, 2023. 22, 23, 24, 25, 26
+
+[44] Gemini Team, Rohan Anil, Sebastian Borgeaud, Yonghui Wu, Jean-Baptiste Alayrac, Jiahui Yu,
+Radu Soricut, Johan Schalkwyk, Andrew M Dai, Anja Hauth, et al. Gemini: a family of highly
+capable multimodal models. arXiv preprint arXiv:2312.11805, 2023. 2, 4, 5, 8, 10, 17, 20, 23,
+24, 25, 26
+
+[45] InternLM Team.
+
+Internlm: A multilingual language model with progressively enhanced
+capabilities. https://github.com/InternLM/InternLM-techreport, 2023. 8,
+9, 18
+
+[46] Hugo Touvron, Thibaut Lavril, Gautier Izacard, Xavier Martinet, Marie-Anne Lachaux, Timo-
+thée Lacroix, Baptiste Rozière, Naman Goyal, Eric Hambro, Faisal Azhar, et al. Llama: Open
+and efficient foundation language models. arXiv preprint arXiv:2302.13971, 2023. 4
+
+[47] Weihan Wang, Qingsong Lv, Wenmeng Yu, Wenyi Hong, Ji Qi, Yan Wang, Junhui Ji, Zhuoyi
+Yang, Lei Zhao, Xixuan Song, Jiazheng Xu, Bin Xu, Juanzi Li, Yuxiao Dong, Ming Ding, and
+Jie Tang. Cogvlm: Visual expert for pretrained language models. ArXiv, abs/2311.03079, 2023.
+8, 10, 22, 23, 24, 25, 26
+
+29
+
+[48] Peng Xu, Wenqi Shao, Kaipeng Zhang, Peng Gao, Shuo Liu, Meng Lei, Fanqing Meng, Siyuan
+Huang, Yu Jiao Qiao, and Ping Luo. Lvlm-ehub: A comprehensive evaluation benchmark for
+large vision-language models. 2023. 2
+
+[49] Qinghao Ye, Haiyang Xu, Guohai Xu, Jiabo Ye, Ming Yan, Yiyang Zhou, Junyang Wang,
+Anwen Hu, Pengcheng Shi, Yaya Shi, et al. mplug-owl: Modularization empowers large
+language models with multimodality. arXiv preprint arXiv:2304.14178, 2023. 2, 3, 4, 22
+
+[50] Qinghao Ye, Haiyang Xu, Jiabo Ye, Mingshi Yan, Anwen Hu, Haowei Liu, Qi Qian, Ji Zhang,
+Fei Huang, and Jingren Zhou. mplug-owl2: Revolutionizing multi-modal large language model
+with modality collaboration. ArXiv, abs/2311.04257, 2023. 8, 10, 23, 24, 25, 26
+
+[51] Peter Young, Alice Lai, Micah Hodosh, and Julia Hockenmaier. From image descriptions
+to visual denotations: New similarity metrics for semantic inference over event descriptions.
+Transactions of the Association for Computational Linguistics, 2:67–78, 2014. 3
+
+[52] Pan Zhang, Xiaoyi Dong Bin Wang, Yuhang Cao, Chao Xu, Linke Ouyang, Zhiyuan Zhao,
+Shuangrui Ding, Songyang Zhang, Haodong Duan, Hang Yan, et al. Internlm-xcomposer: A
+vision-language large model for advanced text-image comprehension and composition. arXiv
+preprint arXiv:2309.15112, 2023. 22, 23, 24, 25, 26
+
+[53] Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Zhuang,
+Zi Lin, Zhuohan Li, Dacheng Li, Eric. P Xing, Hao Zhang, Joseph E. Gonzalez, and Ion Stoica.
+Judging llm-as-a-judge with mt-bench and chatbot arena, 2023. 2, 4, 9
+
+[54] Bolei Zhou, Agata Lapedriza, Aditya Khosla, Aude Oliva, and Antonio Torralba. Places: A
+10 million image database for scene recognition. IEEE Transactions on Pattern Analysis and
+Machine Intelligence, 2017. 17
+
+[55] Luowei Zhou, Chenliang Xu, and Jason Corso. Towards automatic learning of procedures from
+web instructional videos. In Proceedings of the AAAI Conference on Artificial Intelligence,
+volume 32, 2018. 3
+
+[56] Deyao Zhu, Jun Chen, Xiaoqian Shen, Xiang Li, and Mohamed Elhoseiny. Minigpt-4: En-
+hancing vision-language understanding with advanced large language models. arXiv preprint
+arXiv:2304.10592, 2023. 2, 4, 8, 10, 20, 22, 23, 24, 25, 26
+
+30
+
+

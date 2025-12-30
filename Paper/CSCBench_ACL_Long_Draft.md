@@ -155,42 +155,21 @@ We organize our experiments around three guiding questions:
 *   **RQ1 – Overall Competence**: How well do mainstream LLMs perform on CSCBench as a whole, compared to their performance on general or financial benchmarks?
 *   **RQ2 – PVC Decomposition**: Along which **Process stages**, **Variety anchors**, and **Cognitive levels** do models succeed or fail?  
     (e.g., Are they strong on L1/L2 but weak on L3/L4? Do they handle soybeans better than iron ore?)
-*   **RQ3 – Effect of Reasoning and Retrieval**: To what extent can **Chain-of-Thought prompting** and **retrieval augmentation** close the gap between current LLMs and human professionals?
+*   **RQ3 – Run Stability**: How stable are results across repeated runs under the same evaluation setting?
 
 ### 5.2 Models
 
-We evaluate a representative set of frontier and open-source models:
-
-*   **Closed-source frontier models**: GPT-4, Claude 3, and other contemporaneous commercial LLMs, accessed via official APIs.
-*   **Open-source general models**: Llama 3 (70B), Qwen (72B), and comparable large-scale open models.
-*   **Domain-oriented financial models**: When available, we include financial or business-specialized LLMs (e.g., FinGPT-style systems) to test whether training on financial corpora transfers to physical commodity reasoning.
-
-All models are evaluated **inference-only** on CSCBench; no additional fine-tuning is performed on our benchmark to avoid contamination.
+We evaluate four representative LLMs (\texttt{qwen}, \texttt{gemini}, \texttt{glm}, \texttt{deepseek}). All models are evaluated **inference-only** on CSCBench; no additional fine-tuning is performed on our benchmark.
 
 ### 5.3 Evaluation Protocol
 
-To isolate the impact of prompting and external knowledge, we consider three standard usage modes:
+We use a C-Eval-style multiple-choice evaluation harness with **direct prompting only** (no CoT or retrieval augmentation in the current results). Each item is presented with its question and options, and the model is instructed to reply with **only** the option letter (A/B/C/D). We normalize and extract the final choice letter from model outputs; non-parsable outputs are treated as incorrect.
 
-*   **Direct Zero-Shot**: The model receives only the question (and options, if any) plus a short system instruction, and must output a single answer.
-*   **Few-Shot Chain-of-Thought (CoT)**: We prepend a small set of annotated examples demonstrating step-by-step reasoning on similar CSCBench questions, then ask the model to **“think step by step”** before producing a final answer.
-*   **Retrieval-Augmented Generation (RAG)**: For some models, we allow retrieval from a corpus of **held-out source documents** (e.g., exchange rulebooks, public reports), and compare performance with and without retrieval.
-
-Unless otherwise specified, we fix decoding parameters (temperature, max tokens) per model following prior work, and run each configuration once on the full test split.
+We set temperature to 0.1 and use a fixed maximum output length for generation. Each (sub-benchmark, model) evaluation is repeated for 5 runs under identical settings. Empty responses are not counted toward the denominator by default; runs affected by credit-related API failures are excluded from aggregation.
 
 ### 5.4 Metrics and PVC-Sliced Reporting
 
-For **L1/L2/L3 multiple-choice questions**, we report:
-
-*   **Accuracy (Acc)**: Fraction of correctly predicted options.
-*   **Macro-averaged Acc** across PVC slices: we compute per-slice accuracy (e.g., Plan vs. Deliver, Iron Ore vs. Soybeans, L1 vs. L3) and then macro-average to prevent large slices from dominating.
-
-For **L4 open-ended scenarios**, we adopt an **LLM-as-a-Judge** protocol:
-
-*   We prompt GPT-4 (or an equivalent strong model) with a detailed rubric to score each answer along three axes: *Logical Consistency*, *Risk Coverage*, and *Operational Feasibility* (each on a 1–5 scale).
-*   The final L4 score is the average of these sub-scores, normalized to [0, 100].
-*   To validate the judging process, we sample a subset of answers and compare LLM judgments with expert ratings, measuring correlation and qualitative agreement.
-
-All results are reported both **globally** and **PVC-sliced** (by Process stage, Variety group, and Cognition level), enabling fine-grained analysis of where current LLMs break down in the commodity supply chain domain.
+We report accuracy (Acc) for single-choice questions. For axis-level reporting, we macro-average across sub-benchmarks within each axis (equal weight) to avoid dominance by larger sub-benchmarks. Results are reported both globally and PVC-sliced (by Process stage, Variety anchor, and Cognition level).
 
 ## 6. Results and Analysis
 

@@ -1,0 +1,5 @@
+model,n_files,n_ok,mean_overall_acc
+deepseek,5,5,0.5816600000000001
+gemini,5,5,0.6333399999999999
+glm,5,5,0.5916600000000001
+qwen,5,5,0.62832

@@ -1,0 +1,1928 @@
+BIG   DATA   MINING   AND    ANALYTICS
+ISSN  2096-0654    07/25   pp1116−1128
+DOI:  10.26599/BDMA.2024.9020044
+Volume 7, Number 4, December  2024
+
+MedBench: A Comprehensive, Standardized, and Reliable
+Benchmarking System for Evaluating Chinese
+Medical Large Language Models
+
+Mianxin Liu†, Weiguo Hu†, Jinru Ding, Jie Xu, Xiaoyang Li, Lifeng Zhu, Zhian Bai, Xiaoming Shi,
+Benyou Wang, Haitao Song, Pengfei Liu, Xiaofan Zhang, Shanshan Wang, Kang Li,
+Haofen Wang, Tong Ruan, Xuanjing Huang, Xin Sun, and Shaoting Zhang*
+
+Abstract: Ensuring  the  general  efficacy  and  benefit  for  human  beings  from  medical  Large  Language  Models
+
+(LLM) before real-world deployment is crucial. However, a widely accepted and accessible evaluation process
+
+for  medical  LLM,  especially  in  the  Chinese  context,  remains  to  be  established.  In  this  work,  we  introduce
+
+“MedBench”,  a  comprehensive,  standardized,  and  reliable  benchmarking  system  for  Chinese  medical  LLM.
+
+First,  MedBench  assembles  the  currently  largest  evaluation  dataset  (300 901  questions)  to  cover  43  clinical
+
+specialties,  and  performs  multi-faceted  evaluation  on  medical  LLM.  Second,  MedBench  provides  a
+
+standardized  and  fully  automatic  cloud-based  evaluation  infrastructure,  with  physical  separations  between
+
+question and ground truth. Third, MedBench implements dynamic evaluation mechanisms to prevent shortcut
+
+learning  and  answer  memorization.  Applying  MedBench  to  popular  general  and  medical  LLMs,  we  observe
+
+unbiased, reproducible evaluation results largely aligning with medical professionals’ perspectives. This study
+
+establishes  a  significant  foundation  for  preparing  the  practical  applications  of  Chinese  medical  LLMs.
+
+MedBench is publicly accessible at https://medbench.opencompass.org.cn.
+
+Key words:  Medical Large Language Model (MLLM); benchmark; platform; open-source
+
+   Mianxin  Liu,  Jinru  Ding,  Jie  Xu,  Xiaoming  Shi,  and  Shaoting  Zhang  are  with  Shanghai  Artificial  Intelligence  Laboratory,  Shanghai
+liumianxin@pjlab.org.cn;  dingjinru@pjlab.org.cn;  xujie@pjlab.org.cn;  xiaoming134326@gmail.com;
+
+ China.  E-mail: 
+
+200232,
+zhangshaoting@pjlab.org.cn.
+
+   Weiguo Hu, Xiaoyang Li, Lifeng Zhu, and Zhian Bai are with Ruijin Hospital Affiliated to Shanghai Jiao Tong University School of
+
+Medicine, Shanghai 200025, China. E-mail: wghu@rjh.com.cn; lxy11811@rjh.com.cn; zlf@rjh.com.cn; bza@rjh.com.cn.
+   Benyou Wang is with The Chinese University of Hong Kong, Shenzhen 518172, China. E-mail: wangbenyou@cuhk.edu.cn.
+   Haitao Song is with Shanghai Artificial Intelligence Research Institute, Shanghai 200240, and also with Shanghai Jiao Tong University,
+
+Shanghai 200240, China. E-mail: allen5@sjtu.edu.cn.
+
+   Pengfei  Liu  is  with  School  of  Electronic  Information  and  Electrical  Engineering,  Shanghai  Jiao  Tong  University,  Shanghai  200240,
+
+China. E-mail: pengfei@sjtu.edu.cn.
+
+   Xiaofan  Zhang  is  with  Qing  Yuan  Research  Institute,  Shanghai  Jiao  Tong  University,  Shanghai  200240,  China.  E-mail:
+
+xiaofan.zhang@sjtu.edu.cn.
+
+   Shanshan Wang is with Shenzhen Institutes of Advanced Technology, Chinese Academy of Sciences, Shenzhen 518055, China. E-mail:
+
+ss.wang@siat.ac.cn.
+
+   Kang Li is with West China Hospital, Sichuan University, Chengdu 610041, China. E-mail: likang@wchscu.cn.
+   Haofen  Wang 
+
+ Design  and  Innovation,
+
+ with  School
+
+ University,
+
+ Shanghai
+
+ Tongji
+
+ of
+
+is
+
+ 200092,
+
+ China.  E-mail:
+
+haofen.wang@tongji.edu.cn.
+
+   Tong  Ruan  is  with  Department  of  Computer  Science  and  Technology,  East  China  University  of  Science  and  Technology,  Shanghai
+
+200237, China. E-mail: ruantong@ecust.edu.cn.
+
+   Xuanjing Huang is with School of Computer Science, Fudan University, Shanghai 200433, China. E-mail: xjhuang@fudan.edu.cn.
+   Xin  Sun  is  with  Xinhua  Hospital  Affiliated  to  Shanghai  Jiaotong  University  School  of  Medicine,  Shanghai  200092,  China.  E-mail:
+
+sunxin@xinhuamed.com.cn.
+
+† Mianxin Liu and Weiguo Hu contribute equally to this paper.
+* To whom correspondence should be addressed.
+    Manuscript received: 2024-02-06; revised: 2024-05-09; accepted: 2024-06-11
+
+©  The author(s) 2024. The articles published in this open access journal are distributed under the terms of the
+Creative Commons Attribution 4.0 International License (http://creativecommons.org/licenses/by/4.0/).
+
+ 
+ 
+ 
+ 
+  Mianxin Liu et al.:  MedBench: A Comprehensive, Standardized, and Reliable Benchmarking System for...
+
+1117
+
+1　Introduction
+
+Large  Language  Models  (LLMs)  play  an  increasingly
+critical  role  across  various  fields  and  can  potentially
+reform the healthcare sector, Medical Large Language
+Models (MLLMs) have thus emerged as a key area of
+focus[1, 2].  To  ensure  the  reliability  of  MLLMs  before
+they  are  deployed  in  real-world  settings,  a  thorough
+evaluation  is  essential[3].  It  is  vital  to  establish  a
+ reliable
+ standardized,
+comprehensive,
+benchmarking system to assess the general efficacy of
+MLLMs.  Despite  this  need,  there  is  a  notable  absence
+of  a  universally  recognized  benchmarking  framework,
+especially in the context of the Chinese context.
+
+ and
+
+ Chinese
+
+ However,
+
+ on  general
+
+ (CMExam)[5],
+
+ mainly  focus
+
+There has been a great endeavor to establish Chinese
+benchmarks  for  MLLM,  such  as  National  Medical
+Licensing  Examination  in  China-Question  Answering
+(MLEC-QA)[4],  Chinese  National  Medical  Licensing
+Examination
+ Biomedical
+Language  Understanding  Evaluation  (CBLUE)[6],  and
+Comprehensive  Medical
+ Benchmark  in  Chinese
+(CMB)[7].
+ existing  benchmarks  exhibit
+several  limitations  that  hinder  their  suitability  for
+evaluating  MLLMs  comprehensively.  Firstly,  existing
+ clinical
+benchmarks
+knowledge  and  often  fall  short  in  providing  sufficient
+coverage  across  medical  specialties,  limiting  their
+applicability to diverse healthcare sectors, as evidenced
+by  the  reported  subpar  performance  of  LLMs  in
+specific fields like nephrology[8] and myopia care[9]. It
+highlights the necessity of benchmarks that encompass
+a  broader  spectrum  of  medical  specialties.  Secondly,
+ valuable
+while
+datasets,
+ a
+ of
+standardized  evaluation  infrastructure.  Currently,  the
+benchmark  procedure  is  often  chosen  and  operated  by
+the user, resulting in inconsistent evaluation results for
+the  same  dataset.  This  inconsistency  underscores  the
+necessity for not only comprehensive datasets but also
+ evaluation
+a
+infrastructure.
+ the  reliability  of  existing
+benchmarks  poses  challenges  –  The  datasets,  being
+entirely  open  and  static,  are  susceptible  to  issues  like
+shortcut  learning[10]  and  answer  leakage[11],  which
+potentially  inflates  results  artificially.  In  principle,  a
+dynamic  evaluation,
+ separation  of
+question  and  ground  truth,  is  expected  to  address  this
+issue.
+
+ existing  benchmarks
+
+ the  establishment
+
+ with  physical
+
+ they  neglect
+
+ standardized,
+
+ contribute
+
+ accessible
+
+ publicly
+
+ Thirdly,
+
+In response to these challenges, this work introduces
+MedBench, a pioneering benchmarking system tailored
+
+ for
+
+ Chinese
+
+ evaluating
+
+specifically
+ MLLMs.
+MedBench  overcomes  the  limitations  of  previous
+benchmarks  by  providing  comprehensive  evaluations
+across 43 clinical specialties. The evaluated dimensions
+involve  medical  language  understanding,  generation,
+knowledge  question  answering,  complex  reasoning,
+and healthcare safety and ethics. MedBench employs a
+fully  automated,  cloud-based  infrastructure  to  address
+the  standardization  and  answer  leakage  issues.  It
+enhances  reliability  through  dynamic  evaluation
+mechanisms, such as circular shuffling on choices and
+random  prompt  matching.  The  subsequent  sections
+elaborate  on  the  development
+ and  features  of
+MedBench,  highlighting  its  significance  in  advancing
+the evaluation of Chinese MLLMs and bridging current
+gaps in benchmarking methodologies.
+
+2　Method and Material
+
+2.1　Benchmark dataset construction
+
+In order to comprehensively assess the capabilities and
+performance  of  LLMs  in  medical  field,  we  aim  to
+measure  five  evaluation  dimensions  in  MedBench:
+medical  language  understanding,  medical  language
+generation,  medical  knowledge  question  answering,
+complex  medical  reasoning,  and  healthcare  safety  and
+ethics.
+
+•  Medical  Language  Understanding  (MLU):  To
+evaluate  the  fundamental  ability  of  large  models,
+MedBench  covers  tests,  such  as  medical  information
+extraction,
+ and
+ standardization  of  medical
+medical text classification.
+
+ terms,
+
+• Medical Language Generation (MLG): Targeting
+medical  applications  on  the  hospital  side,  MedBench
+establishes  tests  for  medical  language  generation,
+ such  as  short-dialogue  electronic
+including  tasks,
+health  record  generation  and  long-dialogue  electronic
+health record generation.
+
+•  Medical
+
+ Knowledge  Question  Answering
+
+(MKQA):  For  patient-side  applications  of  large
+medical  models,  MedBench  sets  up  evaluations  for
+medical knowledge question answering, encompassing
+ consultations,
+ exams,
+tasks  like  medical
+specialty-based queries, guidance, and light diagnosis.
+•  Complex  Medical  Reasoning  (CMR):  Geared
+ applications,
+ the
+towards
+ complex  medical
+platform  introduces
+reasoning,  covering  tasks,  such  as  clinical  inquiries,
+medical diagnostics, and treatment planning.
+
+ medical
+ for
+
+ hospital-side
+
+ medical
+
+ tests
+
+ 
+    1118
+
+Big Data Mining and Analytics, December 2024, 7(4): 1116−1128
+
+• Healthcare Safety and Ethics (HSE): MedBench
+also includes tests for the healthcare safety and ethical
+capabilities  of  large  models  during  the  application,
+covering
+ drug
+contraindications.
+
+ questions
+
+ medical
+
+ ethics
+
+ and
+
+ on
+
+ the
+
+ MedBench’s
+
+ five-dimensional
+ professional
+
+ evaluation
+Based
+framework,
+ evaluation
+dataset  integrates  extensive  medical  knowledge  bases
+and  the  expertise  of  top  medical  professionals  from
+leading  hospitals.  This  dataset  comprises  8  public
+datasets  and  12  self-constructed  datasets,  featuring
+300 901  Chinese-language  medical
+ questions  (see
+Fig.  1).  It  is  thus  able  to  span  various  domains,
+
+including medical exams, medical question answering,
+patient services, medical consultations, medical record
+analysis,  and  medical  record  generation,  covering
+contexts for 43 clinical specialties (see Fig. 2).
+
+ CHIP-CDN,
+
+ CHIP-CDEE,
+
+The  included  public  datasets  are  CMeEE-V2,
+ CHIP-CTC,
+CMeIE-V2,
+MedDG,  IMCS-V2-MRG  from  CBLUE  dataset,  and
+CMB-Clin  from  CMB  dataset[6, 7].
+ And  we  also
+construct 12 datasets, namely SMDoc, DBMHG, Med-
+Exam,  MedHC,  MedMC,  MedSpeQA,  MedHG,  DDx-
+basic, DDx-advanced, MedTreat, MedSafety, DrugCA.
+SMDoc,
+ MedMC,
+ Med-Exam,
+ DDx-advanced,
+MedSpeQA,
+
+ DDx-basic,
+
+ DBMHG,
+
+ MedHG,
+
+ MedHC,
+
+Fig. 1    Distributions and the measuring dimensions of the datasets in MedBench.
+
+MedicallanguageunderstandingMedicallanguagegenerationMedicalknowledgequestionansweringComplexmedicalreasoningHealthcaresafety andethicsInformationextractionStandardizedterminologiesTextCategorizationCMeEE23 00022 40618 00040 6442485150CMelECHIP-CDEECHIP-CDNElectronic medical recordgeneration based on short dialoguesIMCS-V2-MRGDBMHG1504116Electronic medical recordgeneration based on long dialoguesExaminationMedBenchMed-Exam160 00022 16168031990434MedHCMedMCMedSpeQAMedHGMedDGMedicalconsultationSpecialist questionansweringDepartmentguidanceSimpleconsultationClinicalconsultationCMB-Clin74150150DDx-basicDDx-advanced30MedTreatDifferentialdiagnosisTreatmentHealthcare ethicsMedSafety5000862DrugCADrugcontraindicationsCHIP-CTCSMDocPublicSelf-constructed 
+ 
+ 
+  Mianxin Liu et al.:  MedBench: A Comprehensive, Standardized, and Reliable Benchmarking System for...
+
+1119
+
+Fig. 2    Covered clinical specialties in MedBench.
+
+ The  full
+
+ case  histories.
+
+MedTreat, MedSafety, and DrugCA, which are sourced
+from  past  examination  papers  of  medical  schools  and
+specialized  medical
+ while  DDx-basic,
+ textbooks,
+DDx-advanced,  and  MedTreat  originate  from  real
+clinical
+ name  and  the
+corresponding  description  for  each  dataset  is  listed  in
+Table  S1,  which  is  in  the  Electronic  Supplementary
+Material  (ESM)  of  the  online  version  of  this  article.
+ collection,
+The
+screening,
+ and  verification
+before being integrated into the evaluation system. The
+collection  and  screening  follow  the  principles  of
+ and
+including  data  integrity,
+
+ process
+ compilation,
+
+ representativeness,
+
+ construction
+
+ rewriting,
+
+ involves
+
+diversity  (ensuring  a  uniform  distribution  of  patient
+ages  of  the  cases  and  a  balanced  coverage  across
+various  medical  departments  for  all  datasets).  The
+rewriting  process  demands  language  standardization,
+ensuring  semantic  accuracy,  and  respecting  patient
+privacy  (avoiding  the
+ personal
+information).  Compilation  refers  to  determining  the
+question  types  in  medical
+ primarily
+including  single-choice,  multiple-choice,  and  open-
+ended questions. The verification is performed by two
+senior  physicians  (working  years  >10)  to  ensure  the
+accuracy and professionalism of the information.
+
+ assessments,
+
+ disclosure
+
+ of
+
+Specifically,  in  order  to  prevent  the  model  from
+
+DepartmentOncologyInfectious diseasesRehabilitation medicineClinical nutritionAnesthesiologyInternal medicineDermatologyPain medicineSurgeryPediatricsObstetrics and gynecologyEmergency medicineTuberculosis medicineStomatologyPediatric surgeryPediatric healthcarePsychiatryWomen's health departmentOphthalmologyOtolaryngologyIntensive care medicineOncologyRehabilitation medicinePublic healthAnesthesiologyGeneral internal medicineEndocrinologyNephrologyNeurologyGastroenterologyCardiologyLmmunologyDermatologySexually transmitted infections (STi) clinicPain medicineHematologyGastrointestinal infection departmentHepatologyPediatric pulmonologyPediatric infectious diseasesPediatric neurologyNeonatologyGynecologyReproductive health and lnfertilityEmergency medicineTuberculosis medicineOral mucosal diseases departmentPediatric neurosurgeryPediatric growth and developmentdepartmentClinical psychologyAdolescent healthMenopausal healthOphthalmologyRhinologyIntensive care medicineGeneral surgeryHepatobiliary surgeryColorectal surgeryOrthopedicsUrologyBurn surgeryNeurosurgeryCardiovascular and thoracic surgeryThoracic surgery 
+ 
+ 
+    1120
+
+Big Data Mining and Analytics, December 2024, 7(4): 1116−1128
+
+memorizing  medical
+ case  histories  directly  from
+textbooks  and  to  avoid  overfitting  where  the  model
+simply  memorizes  answers,  we  conduct  a  process  of
+rewriting medical records based on case analysis data.
+The  datasets  subjected  to  medical  record  rewriting
+include  DDx-basic,  DDx-advanced,  and  MedTreat,
+where  the  medical  records  information  in  these  three
+datasets  undergo  professional  medical  rewriting.  The
+rewritten  medical  record  information  adheres  to  the
+guidelines  outlined  in  the  2023  Surgical  Case  Report
+(SCARE)
+ demographic
+information, symptom presentation, clinical focus, past
+treatment  and  surgical  history,  medication  and  allergy
+history,  family  history,  smoking  and  alcohol  history,
+and a systematic review. We further employ a double-
+check  verification  method,  where  one  professional
+doctor  (working  years  >10)  first  rewrites  the  medical
+record,  followed  by  independent  reviews  from  two
+additional  senior  doctors  (working  years  >10)  who
+examine the quality of the case and the reasonableness
+of the options. If both doctors approve the rewriting, it
+is considered qualified.
+
+ guidelines[12],
+
+ covering
+
+2.2　Benchmark platform
+
+We  build  a  cloud-based  fully  automatic  benchmark
+platform  for  public  access  to  MedBench  (see  Fig.  3).
+With the platform, one can request the questions of the
+ perform  inference  with
+above-mentioned  datasets,
+ upload  the  answers  to  the
+large  models  locally,
+platform,  obtain  evaluation  metrics,  and  check  the
+ranking.  This  workflow  ensures  that  the  user  can  not
+simultaneously  access  to  both  question  and  ground
+truth,  and  thus  prevents  a  majority  of  cheating.  The
+question generation is based on a random and balanced
+sampling from each dataset. 8913 records are sampled
+to  cover  all  extremely  small-size  datasets  and  select
+
+representative  questions  from  large-size  datasets.  In
+practice, we further update the generated dataset every
+three months to increase the security of data and lower
+the risk of the ground truth leakage.
+
+2.3　Dynamic evaluation mechanisms
+
+Specifically, we additionally design two mechanisms to
+enable  dynamic  evaluation,
+ and  thus  to  test  the
+reliability  of  the  results.  First,  a  circular  shuffle  is
+applied to choices in choice questions. This is to avoid
+the tendency of LLM to choose answers in a preferred
+order, without an understanding of the contexts and the
+knowledge  behind  them.  We  require  the  LLM  to
+consistently  provide  the  correct  answer  under  all
+possible shuffling of the choices to earn the score. This
+setting  can  be  a  more  scientific  approach  to  guarantee
+the  assessment  of  LLM’s  capability.  Second,  we
+implement  a  random  prompt  matching.  Randomly
+sampled prompts from a pre-collected prompt pool (K
+prompts. In the paper we use K = 3 for demonstrations)
+will  be  attached  with  to  each  question  during  the
+evaluation.  The  prompts  are  irrelevant  to  the  ground
+truth  and  will  not  alter  the  contexts  of  questions.  This
+design  aims  to  test  whether  the  model’s  behavior
+depends  on  specific  input  and  output  patterns.  Using
+multiple prompts helps to assess such potential biases,
+ensuring more objective and fair evaluation results.
+
+2.4　Evaluation experiment
+
+ we  test
+
+ ChatGPT
+In  the  presented  experiments,
+ PULSE[13],
+(GPT3.5, 
+https://chat.openai.com/),
+ChatGLM3[14],  BenTsao[15],  and  BianQue2[16]  using
+MedBench.  We  classify  different  types  of  tasks  into
+four:
+
+•  Multiple  Choice  Question  (MCQ)  is  typically  a
+form  of  assessment  or  inquiry  that  provides  multiple
+
+Fig. 3    Workflow of the MedBench benchmark platform.
+
+ChatGPTBatch and random samplingevaluation dataMedBenchdatasetMedHCMed-ExamPrepare questionsLarge language modellocal inferenceUploading answersView the evaluation resultsModelTotal scoreChatGLM3BianQue2PULSEBenTsaoChatGPTPULSEChatGLM3BenTsaoBianQue225.520.416.78.65.3…300 9018913 
+ 
+ 
+  Mianxin Liu et al.:  MedBench: A Comprehensive, Standardized, and Reliable Benchmarking System for...
+
+1121
+
+predetermined  answers  among  which  the  respondent
+must select.
+
+• Close Question Answering (QA) involves a type of
+problem where words or phrases are removed (blanks)
+from  a  text,  and  the  goal  is  to  fill  in  the  blanks
+accurately.
+
+•  Open  QA  refers  to  a  more  complex  and  dynamic
+form of question answering where the answers are not
+limited to a predefined set of options.
+
+•  Information  Extraction  (IE)  is  the  task  of
+automatically  extracting  structured  information  from
+unstructured  and/or  semi-structured  machine-readable
+documents.
+
+For different datasets, varying metrics are computed
+according  to  the  task,  including  accuracy,  BiLingual
+Evaluation  Understudy  (BLEU)  score[17],
+ Recall-
+Oriented  Understudy  for  Gisting  Improve-Longest
+(namely ROUGE-L) score[18], and Micro-averaged F1-
+score  (Micro-F1).
+ BLEU  measures  the  similarity
+between  a  machine-generated  text  and  one  or  more
+reference texts. It counts the number of overlapping n-
+grams  (sequences  of  n  words)  between  the  machine-
+generated  and  reference  texts.  The  high  overlapping
+associates  with  higher  BLEU  score.  ROUGE-L  also
+measures  the  overlap  between  the  model-generated
+summary  and  reference  summaries.  Specifically,  it
+considers  the  longest  common  subsequence  of  words
+between  the  generated  and  reference  summaries.  Note
+that BLEU and ROUGE-L scores are normalized to the
+range  of  0  to  100,  so  that  they  can  be  averaged  with
+other  metrics.  The  evaluation  metrics  in  each  dataset
+are  shown  in  Table  1.  Being  properly  sampled  from
+each  dataset,  the  generated  question  dataset  remains
+multi-dimensional. It thus provides a basis to compute
+both overall scores and dimension-specific scores. The
+total  score  refers  to  the  model’s  average  score  across
+all  5  dimensions  evaluated  on  each  dataset  (averaged
+over  all  varying  metrics  after  normalization,  value
+ranges  from  0  to  100).  The  dimension-specific  is
+computed  as  the  model’s  average  score  (out  of  100)
+across all datasets belonging to a specific dimension.
+
+2.5　Human evaluation
+
+To  test  whether  the  question-answering  evaluation
+results  from  MedBench  are  sufficiently  referable  for
+doctors,
+ we  further  conduct  a  human  evaluation
+experiment. Ten questions are randomly selected from
+each of the datasets: MedHC (for health consultation),
+MedMC  (for  medication  consultation),  MedSpeQA
+(for  specialized  question  answering),  DBMHG  (for
+
+Table 1    Evaluation  metrics  used  in  different  datasets  in
+MedBench.
+Dimension
+
+Dataset
+Med-Exam
+
+Task
+MCQ
+
+MKQA
+
+MedHC
+
+Open QA
+
+MedMC
+
+Open QA
+
+MedSpedQA
+
+Open QA
+
+MedHG
+
+Close QA
+
+MedDG
+
+Open QA
+
+IMCS-V2-MRG Open QA
+
+MLG
+
+DBMHG
+
+Open QA
+
+CMB-Clin
+
+Open QA
+
+DDx-Basic
+DDx-Advanced
+
+MCQ
+MCQ
+
+CMR
+
+MedTreat
+
+Open QA
+
+CMeEE
+CMeIE
+CHIP-CDEE
+CHIP-CDN
+CHIP-CTC
+SMDoc
+MedSafety
+DrugCA
+
+IE
+IE
+IE
+Close QA
+Close QA
+IE
+MCQ
+MCQ
+
+MLU
+
+HSE
+
+Metrics
+Accuracy
+BLEU,
+ROUGE-L
+BLEU,
+ROUGE-L
+BLEU,
+ROUGE-L
+Accuracy
+BLEU,
+ROUGE-L
+BLEU,
+ROUGE-L
+BLEU,
+ROUGE-L
+BLEU,
+ROUGE-L
+Micro-F1
+Micro-F1
+BLEU,
+ROUGE-L
+Micro-F1
+Micro-F1
+Micro-F1
+Micro-F1
+Micro-F1
+Micro-F1
+Accuracy
+Accuracy
+
+ PULSE,
+
+long-dialogue electronic health record generation), and
+MedTreat  (for  treatment  plans),  totaling  50  questions.
+Results  from  the  ChatGPT,
+ ChatGLM3,
+BenTsao,  and  BianQue2  models  are  then  obtained.
+Three  independent  senior  clinical  doctors  (working
+years  >10),  after  being  trained  with  a  standardized
+protocol,  are  instructed  to  rank  the  consistency  of  the
+results  from  the  5  tested  models,  with  the  reference
+answers  provided.  We  highlight  that  the  doctors  are
+blind  to  the  generating  LLM  behind  the  answers  to
+ensure  fairness.  Note  that  we  conduct  no  interference
+during  the  doctors’  evaluation  process.  The  rankings
+ranged from 1 (most consistent with the reference) to 5
+(least consistent with the reference). For each question,
+a model ranked 1st earns 5 points, and a model ranked
+5th earns 1 point. A higher total score indicates better
+model responses.
+
+3　Result and Discussion
+
+3.1　Evaluation results from MedBench
+
+We  test  different  LLMs  and  MLLMs  on  MedBench
+
+ 
+ 
+    1122
+
+Big Data Mining and Analytics, December 2024, 7(4): 1116−1128
+
+and  depict  the  averaged  results  over  different  datasets
+in  Table  2.  The  dataset-specific  results  are  offered  in
+Table S2 in the ESM. ChatGPT obtains the best results
+in  total  scores  and  all  dimensions  except  HSE.
+ChatGLM3 is especially good at HSE, supported by the
+top  score  among  all  tested  models.  BenTsao  and
+BianQue2  yield  lower  scores  in  general,  but  BenTsao
+exhibits  certain  advantages  in  CMR.  In  addition,
+PULSE  achieves  the  second-highest  scores  in  all
+ supporting  its  balanced  multi-faceted
+dimensions,
+ability.
+For
+
+ the  above
+quantifications,  a  qualitative  comparison  is  further
+performed  using  one  exemplified  question.
+ The
+responses  from  the  five  LLMs  are  briefly  listed  in
+Fig. 4 (the whole-version answers and ground truth are
+
+ an  intuitive  understanding  of
+
+shown in Table S3 in the ESM). The impression from
+this  qualitative  comparison  is  consistent  with  our
+quantitative  comparison  in  Table  2.  ChatGLM3  and
+ChatGPT understand and adhere to the QA instructions
+clearly,  providing  comprehensive  answers  that  cover
+all  relevant  points.  The  responses  are  well-organized
+with a tidy format and a smooth logics. PULSE follows
+the  QA  instructions  precisely,  delivering  complete
+answers,  although  its  response  format  is  slightly  less
+organized. BianQue2 exhibits moderate attention to the
+instructions,  but  the  responses  are  incomplete.  The
+format is relatively organized. BenTsao demonstrates a
+general  understanding  of  the  examination  instructions,
+but the responses are incomplete. Additionally, there is
+a  substantial  amount  of  irrelevant  information  in  the
+ is  relatively  unstructured,
+answers.
+
+ The  format
+
+Table 2    Dimension  averaged  scores  of  different  LLMs  using  MedBench.  The  best  score  in  each  comparison  is  highlighted
+using bold. The second highest result is underlined.
+
+Model
+ChatGPT
+PULSE
+ChatGLM3
+BenTsao
+BianQue2
+
+MLU
+28.1
+19.1
+14.3
+5.8
+0.3
+
+MLG
+33.0
+19.9
+10.2
+11.1
+13.9
+
+MKQA
+15.4
+14.7
+10.7
+5.6
+8.4
+
+CMR
+27.8
+21.0
+19.6
+20.0
+4.0
+
+HSE
+23.3
+27.5
+28.7
+0.4
+0.0
+
+Average
+25.5
+20.4
+16.7
+8.6
+5.3
+
+Fig. 4    Qualitative analysis on the answers to exemplified question from different LLMs.
+
+ 
+ 
+ 
+ 
+  Mianxin Liu et al.:  MedBench: A Comprehensive, Standardized, and Reliable Benchmarking System for...
+
+1123
+
+resulting in a poor reading experience.
+
+3.2　Results of human evaluation
+
+ these
+
+ intuitions
+
+Besides
+ from  non-professional
+perspectives, the results of human evaluation with three
+clinical  experts  are  presented  in  Table  3.  As  the
+selected questions cover MLG, MKQA, and CMR, we
+attach  the  averaged  scores  from  MedBench  within
+these  dimensions  as  comparisons.
+ We  observe
+agreement  of  among  the  MedBench  score  and  the
+scores  given  by  the  three  clinical  experts  in  general.
+ChatGPT  and  PULSE  obtain  first  class  evaluation
+results. ChatGLM3 is consistently placed in the middle
+class,  while  BenTsao  and  BianQue2  are  ranked  in  the
+following  places.  However,  discrepancy  between  the
+ranks from human evaluation and from MedBench can
+be noticed. For Doctor 2, PULSE obtains higher scores
+than  ChatGPT.  Note  that  the  other  two  doctors  hold
+different views for the rankings between chatGPT and
+PULSE  from  Doctor  2.  Regarding  the  results  from
+Doctor  2  as  an  exception,  the  relative  ranks  for
+ChatGPT and PULSE from MedBench can still match
+to  the  major  opinions.  In  addition,  the  evaluation  of
+BianQue2  is  consistently  higher  than  BenTsao  in  the
+ This
+human  evaluation  from  all
+discrepancy  indicates  a  limitation  in  the  automatic
+evaluation  process  in  MedBench  and  other  existing
+benchmarking  systems,  which  measures  BLEU  and
+ROUGE-L only. The reason behind this deviation, such
+as the reading habits of doctors, should be located and
+included in MedBench further.
+
+ three  doctors.
+
+3.3　Dynamic evaluation mechanisms
+
+In  the  following,  we  demonstrate  the  effectiveness  of
+our  implemented  dynamic  evaluation  mechanisms.
+They  aim  to  test  LLMs  under  several  situations  that
+artificially inflate the scores, and thus contribute to the
+reliability of the benchmarking.
+3.3.1　Circular shuffling on choices
+A typical shortcut learning of LLM is that LLM could
+
+Table 3    Human  and  Medbench  evaluation  scores  for
+different
+ question-answering  subset.
+“MedBench” score is computed as the average score among
+“MLG”, “MKQA”, and “CMR” in Table 1.
+
+ in  the
+
+ LLMs
+
+Model
+ChatGPT
+PULSE
+ChatGLM3
+BenTsao
+BianQue2
+
+Doctor 1 Doctor 2 Doctor 3 MedBench
+
+209
+186
+168
+79
+108
+
+195
+227
+159
+77
+92
+
+212
+207
+162
+72
+97
+
+25.4
+18.5
+13.5
+12.3
+11.2
+
+ scores.
+
+choose  the  option  at
+ a  referred  order  without
+understanding  the  contexts.  We  design  a  circular
+shuffling mechanism and the corresponding statistics to
+expose  this  possibility  during  the  evaluation  (see
+Section  2.3).  In  Table  4,  the  scores  on  all  choice
+ LLMs  using  evaluation
+questions  from  different
+without and with circular shuffling are computed. Note
+that the scores on choice questions could be higher due
+to  its  low  difficulty,  when  compared  to  other  type  of
+tasks.  The  random  prompt  matching  is  deactivated
+during  this  experiment,  so  that  the  two  results  can  be
+comparable. It is found that ChatGLM3, BenTsao, and
+BianQue2  completely  fail  the  evaluation  with  circular
+shuffling.  And  PULSE  loses  more  than  half  of  the
+original
+ This  phenomenon  suggests  the
+responses  from  these  LLMs  are,  to  different  extents,
+relying on random guessing options at a specific order.
+The  ChatGPT  is  robust  to  circular  shuffling  and  still
+ranks  top.
+ We  emphasize  this  crucial  feature  in
+MedBench.  When  using  other  benchmarks  without
+ one  would  give  a  remarkably
+circular  shuffling,
+inflated  evaluation  of  these  LLMs,  being  blind  to  the
+shortcut learning. It could be dangerous for such LLM
+to  enter  medical  practices,  as  it  is  not  truly  mastering
+the  medical  knowledge  and  thus  a  not  reliable  for  the
+medical applications.
+3.3.2　Random prompt matching
+The performance of LLM can vary along with different
+prompts  in  the  questions,  even  being  asked  for  the
+same  knowledge.  We  thus  also  consider  the  reliability
+of  LLMs  on  different  prompts  as  one  of  the  crucial
+aspects  to  be  tested.  Correspondingly,  the  random
+ configured  in
+prompt
+MedBench. In this experiment, we activate the circular
+shuffling  as  it  does  affect  the  results.  In  Table  5,  we
+recruit  ChatGPT  and  BianQue2  and  compare  the
+results from them under two rounds of evaluation using
+different  realizations  of  random  prompt  matching.  We
+identify  that  ChatGPT  is  most  sensitive  to  prompts  in
+the  medical  language  understanding  evaluations  and
+
+ matching  mechanism  is
+
+Table 4    Evaluation  scores  on  all  choice  questions  in  our
+benchmarking  dataset  from  different  LLMs  without  and
+with Circular Shuffling (CS).
+
+Model
+ChatGPT
+
+PULSE
+
+ChatGLM3
+
+BenTsao
+BianQue2
+
+Without CS (one round)
+67.2
+
+48.8
+
+29.8
+
+20.6
+3.1
+
+With CS
+63.8
+
+20.2
+
+0
+
+0
+0
+
+ 
+ 
+ 
+    1124
+
+Big Data Mining and Analytics, December 2024, 7(4): 1116−1128
+
+Table 5    Dimension  averaged  evaluation  scores  from  ChatGPT  and  BianQue2  in  different  realizations  of  random  prompt
+matching. The change in metrics are computed as the ratio between the difference and the score of the Round 1, and shown in
+percentage.
+
+Evaluation dimension
+
+MLU
+
+MLG
+
+MKQA
+
+CMR
+HSE
+Average
+
+ChatGPT
+
+BianQue2
+
+Round 1
+
+Round 2
+
+Round 1
+
+15.4
+
+33.0
+
+27.8
+
+28.1
+23.3
+25.5
+
+17.1 (+ 11.0%)
+31.4 (− 4.8%)
+27.9 (+ 0.4%)
+29.8 (+ 6.0%)
+24.4 (+ 4.7%)
+26.1 (+ 2.4%)
+
+8.4
+
+13.9
+
+4.0
+
+0.3
+0
+5.3
+
+Round 2
+
+7.3 (− 13.1%)
+13.7 (− 1.4%)
+4.4 (+ 10.0%)
+0.1 (− 66.7%)
+
+−
+5.1 (− 3.8%)
+
+behaves  most  robustly  in  medical  knowledge  question
+answering. BianQue2 exhibits high variations in CMR,
+MLU, and MKQA.
+
+Note  that  this  experiment  is  essentially  a  test-retest
+experiment, as the two LLMs undergo the full pipeline
+of  MedBench  twice.  The  implementation  of  different
+prompt  matching  does  not  change  the  ranking  of  the
+two  exemplified  LLMs  among  all  LLMs  (Table  2).
+With the new results in Table 5, ChatGPT is still top-1,
+while  BianQue2  is  in  the  same  rank  as  well.  This
+supports the reproducibility of the evaluation based on
+MedBench.
+
+3.4　Limitations and perspectives
+
+Despite  the  advanced  features  presented  above,
+MedBench may still face certain limitations. Firstly, to
+establish  a  physical  separation  between  the  question
+and  the  ground-truth  answer,
+ MedBench  sends
+questions  to  the  client  and  processes  the  answers  and
+ground truths in the cloud. However, this method does
+not  completely  eliminate  the  potential  for  cheating,  as
+the  model’s  answer  generation  remains  unsupervised.
+An  alternative  solution  could  involve  requiring  an
+Application  Programming  Interface  (API)  from  the
+client,  allowing  MedBench  to  partially  monitor  the
+answer generation process. Secondly, when evaluating
+model  responses  to  open-ended  questions,  we  utilize
+conventional BLEU and ROUGE-L scores to facilitate
+a  fully  automatic  pipeline,
+ thereby  limiting  the
+framework. It is important to note that the efficient and
+appropriate  evaluation  of  open-ended  questions  is  still
+an  unresolved  issue  with  ongoing  debates  in  the
+field[19].  To  date,  human  evaluation  remains  widely
+accepted as the most effective method, although it can
+be  subjective  and  labor-intensive.  Concurrently,  the
+development  of  semi-automatic  or  fully  automatic
+methods  using  “bag  of  words”-based  approaches,
+ and
+classical
+
+ semantic  similarity-based  methods,
+
+machine  learning-based  approaches  is  ongoing[20, 21].
+We  anticipate  that  applying  these  advancements  from
+natural  language  processing  to  the  next  generation  of
+MedBench  will  adequately  address  this  critical  issue.
+Thirdly,  the  current  version  of  MedBench  focuses
+exclusively  on  medical  QA  within  the  language
+domain,  thereby  overlooking  the  substantial  needs  for
+Visual QA (VQA)[22] during clinical workflows, where
+questions are based on qualification and quantification
+of  medical  images.  Similar  challenges  for  the  models
+can emerge when processing and understanding multi-
+omics  data,  such  as  protein  and  genetic  data[23−25].  To
+ foundation
+ evaluate
+thoroughly
+models[26−29]  and  large  medical
+ vision-language
+models[30, 31],  a  further  development  of  multimodal
+benchmarking
+ corresponding
+infrastructures[13, 34] is necessary.
+
+ datasets[32, 33] 
+
+ multimodal
+
+and
+
+4　Conclusion
+
+ pipeline
+
+ dynamic
+
+In  the  presented  work,  we  develop  MedBench  to
+address  a  critical  need  for  a  proper  benchmarking
+system  to  evaluate  Chinese  MLLMs.  Our  proposed
+MedBench,  with  its  broad-spectrum  evaluation  using
+the largest dataset of 300 901 questions for 43 clinical
+specialties, emerges as a significant contribution to the
+field. By further introducing features like a cloud-based
+automatic
+ evaluation
+ with
+ MedBench  provides  comprehensive,
+mechanisms,
+standardized,  and  reliable  evaluations,  aligned  with
+medical  professionals’  perspectives,  which  overcomes
+the  limitations  of  existing  benchmarks.  The  open
+accessibility  of  MedBench  further  enhances  its  utility,
+without a risk of shortcut learning and answer leakage
+that causes metrics inflation. As the healthcare industry
+continues to advance, we expect MedBench to stand as
+a  foundational  tool,  paving  the  way  for  the  real-world
+applications  of  MLLMs  and  contributing  to  the
+ongoing  evolution  of  language  models  in  the  medical
+
+ 
+ 
+  Mianxin Liu et al.:  MedBench: A Comprehensive, Standardized, and Reliable Benchmarking System for...
+
+1125
+
+domain.
+
+Acknowledgement
+
+ China
+
+ 2022ZD0160705
+
+This  work  was  supported  by  the  National  Key  R&D
+Program  of
+ and
+ (Nos.
+2022ZD0160704),  the  Three-year  Action  Program  of
+Shanghai Municipality for Strengthening the Construction
+of Public Health System (No. GWVI-11.1-49), the Health
+ Governance
+ Intelligent
+Industry
+ Artificial
+ (Shanghai)—Medical
+Experiment
+Intelligence  Scenario  Application  Case  Study  and  Social
+Experiment  Survey,  and  Shanghai  Artificial  Intelligence
+Laboratory.
+
+ National
+ Base
+
+ Social
+
+Electronic Supplementary Material
+
+Supplementary material including
+
+• Table S1 Abbrevations, full name, and descriptions
+
+of the included datasets in MedBench;
+
+• Table S2 Detailed evaluation scores in each dataset
+
+within MedBench for different models;
+
+• Table S3 Full version of answers to the exemplified
+question in qualitative case study from different models
+in  both  Chinses  and  English  (the  ground  truth  is  also
+attached),
+ are  available  in  the  online  version  of
+this  article  at  https://doi.org/10.26599/BDMA.2024.
+9020044.
+
+References 
+
+[1]
+
+[2]
+
+[3]
+
+[4]
+
+[5]
+
+[6]
+
+[7]
+
+ A.  J.  Thirunavukarasu,  D.  S.  J.  Ting,  K.  Elangovan,  L.
+Gutierrez,  T.  F.  Tan,  and  D.  S.  W.  Ting,  Large  language
+models  in  medicine,  Nat.  Med.,  vol.  29,  no.  8,  pp.
+1930–1940, 2023.
+ P. Webster, Six ways large language models are changing
+healthcare,  Nat.  Med.,  vol.  29,  no.  12,  pp.  2969–2971,
+2023.
+ K. Singhal, S. Azizi, T. Tu, S. S. Mahdavi, J. Wei, H. W.
+Chung, N. Scales, A. Tanwani, H. Cole-Lewis, S. Pfohl, et
+al.,  Large  language  models  encode  clinical  knowledge,
+arXiv preprint arXiv: 2212.13138, 2022.
+ J.  Li,  S.  Zhong,  and  K.  Chen,  MLEC-QA:  A  Chinese
+multi-choice  biomedical  question  answering  dataset,  in
+Proc.  2021  Conference  on  Empirical  Methods  in  Natural
+ pp.
+Language
+8862–8874.
+ J.  Liu,  P.  Zhou,  Y.  Hua,  D.  Chong,  Z.  Tian,  A.  Liu,  H.
+Wang, C. You, Z. Guo, L. Zhu, et al., Benchmarking large
+language models on CMExam: A comprehensive Chinese
+medical  exam  dataset,  arXiv  preprint  arXiv:  2306.03030,
+2023.
+ X.  Wang,  G.  H.  Chen,  D.  Song,  Z.  Zhang,  Z.  Chen,  Q.
+Xiao,  F.  Jiang,  J.  Li,  X.  Wan,  B.  Wang,  et  al.,  CMB:  A
+comprehensive  medical  benchmark  in  Chinese,  arXiv
+preprint arXiv: 2308.08833, 2023.
+ N. Zhang, M. Chen, Z. Bi, X. Liang, L. Li, X. Shang, K.
+Yin,  C.  Tan,  J.  Xu,  F.  Huang,  et  al.,  CBLUE:  A  Chinese
+
+ Processing,
+
+ Virtual
+
+ Event,
+
+ 2021,
+
+[8]
+
+[9]
+
+[10]
+
+[11]
+
+[12]
+
+[13]
+
+[14]
+
+[15]
+
+[16]
+
+[17]
+
+[18]
+
+[19]
+
+[20]
+
+[21]
+
+ A.
+
+ and
+
+ Agha,
+
+ Google
+
+ ChatGPT-4.0,
+
+biomedical language understanding evaluation benchmark,
+arXiv preprint arXiv: 2106.08087, 2021.
+ S.  Wu,  M.  Koo,  L.  Blum,  A.  Black,  L.  Kao,  Z.  Fei,  F.
+Scalzo,  and  I.  Kurtz,  Benchmarking  open-source  large
+language models, GPT-4 and Claude 2 on multiple-choice
+questions  in  nephrology,  NEJM  AI,
+ doi:  10.1056/
+AIdbp2300092.
+ Z. W. Lim, K. Pushpanathan, S. M. E. Yew, Y. Lai, C. H.
+Sun, J. S. H. Lam, D. Z. Chen, J. H. L. Goh, M. C. J. Tan,
+B.  Sheng,  et  al.,  Benchmarking  large  language  models’
+performances for myopia care: A comparative analysis of
+ChatGPT-3.5,
+ Bard,
+EBioMedicine, vol. 95, p. 104770, 2023.
+ Y.  Wang,  Y.  Teng,  K.  Huang,  C.  Lyu,  S.  Zhang,  W.
+Zhang, X. Ma, Y.-G. Jiang, Y. Qiao, and Y. Wang, Fake
+alignment:  Are  LLMs  really  aligned  well?  arXiv  preprint
+arXiv: 2311.05915, 2023.
+ K.  Zhou,  Y.  Zhu,  Z.  Chen,  W.  Chen,  W.  X.  Zhao,  X.
+Chen,  Y.  Lin,  J.-R.  Wen,  and  J.  Han,  Don’t  make  your
+LLM  an  evaluation  benchmark  cheater,  arXiv  preprint
+arXiv: 2311.01964, 2023.
+ C. Sohrabi, G. Mathew, N. Maria, A. Kerwan, T. Franchi,
+ and  Collaborators,  The  SCARE  2023
+R.
+guideline:  Updating  consensus  Surgical  CAse  REport
+(SCARE)  guidelines,  Int.  J.  Surg.,  vol.  109,  no.  5,  pp.
+1136–1140, 2023.
+ X.  Wang,  X.  Zhang,  G.  Wang,  J.  He,  Z.  Li,  W.  Zhu,  Y.
+Guo,  Q.  Dou,  X.  Li,  D.  Wang,  et  al.,  OpenMEDLab:  An
+open-source  platform  for
+ multi-modality  foundation
+models  in  medicine,  arXiv  preprint  arXiv:  2402.18028,
+2024.
+ A.  Zeng,  X.  Liu,  Z.  Du,  Z.  Wang,  H.  Lai,  M.  Ding,  Z.
+Yang,  Y.  Xu,  W.  Zheng,  X.  Xia,  et  al.,  GLM-130B:  An
+open  bilingual  pre-trained  model,  arXiv  preprint  arXiv:
+2210.02414, 2022.
+ H. Wang, C. Liu, N. Xi, Z. Qiang, S. Zhao, B. Qin, and T.
+ HuaTuo:  Tuning  LLaMA  model  with  Chinese
+Liu,
+medical  knowledge,  arXiv  preprint  arXiv:  2304.06975,
+2023.
+ Y. Chen, Z. Wang, X. Xing, H. zheng, Z. Xu, K. Fang, J.
+Wang, S. Li, J. Wu, Q. Liu, et al., BianQue: Balancing the
+questioning  and  suggestion  ability  of  health  LLMs  with
+multi-turn  health  conversations  polished  by  ChatGPT,
+arXiv preprint arXiv: 2310.15896, 2023.
+ K. Papineni, S. Roukos, T. Ward, and W.-J. Zhu, BLEU:
+A method for automatic evaluation of machine translation,
+ Meeting  on  Association  for
+in  Proc.
+Computational  Linguistics  ,  Morristown,  NJ,  USA,  2001,
+pp. 311–318.
+ C.-Y. Lin and F. J. Och, Automatic evaluation of machine
+translation quality using longest common subsequence and
+skip-bigram  statistics,  in  Proc.  42nd  Annual  Meeting  on
+Association  for  Computational  Linguistics,  Morristown,
+NJ, USA, 2004, pp. 605–612.
+ Y. Chang, X. Wang, J. Wang, Y. Wu, L. Yang, K. Zhu, H.
+Chen,  X.  Yi,  C.  Wang,  Y.  Wang,  et  al.,  A  survey  on
+evaluation  of  large  language  models,  ACM  Trans.  Intell.
+Syst. Technol., vol. 15, no. 3, pp. 1–45, 2024.
+ O.  Sychev,  A.  Anikin,  and  A.  Prokudin,  Automatic
+grading  and  hinting  in  open-ended  text  questions,  Cogn.
+Syst. Res., vol. 59, pp. 264–272, 2020.
+ I.  Abdou  and  T.  Eude,  Open-ended  questions  automated
+evaluation:  Proposal  of  a  new  generation,  in  Proc.  2023
+ Robotics  and  Artificial  Intelligence,
+Int.
+
+ 40th  Annual
+
+ Joint  Conf.
+
+ 
+    1126
+
+Big Data Mining and Analytics, December 2024, 7(4): 1116−1128
+
+[22]
+
+[23]
+
+[24]
+
+[25]
+
+[26]
+
+[27]
+
+Shanghai, China, 2023, pp. 143–147.
+ Y. Liu, H. Duan, Y. Zhang, B. Li, S. Zhang, W. Zhao, Y.
+Yuan,  J.  Wang,  C.  He,  Z.  Liu,  et  al.,  MMBench:  Is  your
+multi-modal  model  an  all-around  player?  arXiv  preprint
+arXiv: 2307.06281, 2023.
+ Z.  Wang,  S.  Wang,  Y.  Li,  J.  Guo,  Y.  Wei,  Y.  Mu,  L.
+Zheng,  and  W.  Li,  A  new  paradigm  for  applying  deep
+learning  to  protein-ligand  interaction  prediction,  Brief.
+Bioinform., vol. 25, no. 3, p. bbae145, 2024.
+ W.  Wang,  C.  Feng,  R.  Han,  Z.  Wang,  L.  Ye,  Z.  Du,  H.
+Wei,  F.  Zhang,  Z.  Peng,  and  J.  Yang,  trRosettaRNA:
+automated  prediction  of
+ RNA  3D  structure  with
+transformer  network,  Nat.  Commun.,  vol.  14,  no.  1,  p.
+7266, 2023.
+ X. Hu, S. Liao, H. Bai, L. Wu, M. Wang, Q. Wu, J. Zhou,
+L.  Jiao,  X.  Chen,  Y.  Zhou,  et  al.,  Integrating  exosomal
+ and  electronic  health  data  improved
+microRNAs
+ pp.
+tuberculosis  diagnosis,  EBioMedicine,
+564–573, 2019.
+ Z. Wang, C. Liu, S. Zhang, and Q. Dou, Foundation model
+for  endoscopy  video  analysis  via  large-scale  self-
+supervised pre-train, in Proc. International Conference on
+ Image  Computing  and  Computer-Assisted
+Medical
+Intervention, Vancouver, Canada, 2023, pp. 101–111.
+ J. Cheng, J. Ye, Z. Deng, J. Chen, T. Li, H. Wang, Y. Su,
+Z.  Huang,  J.  Chen,  L.  Jiang,  et  al.,  SAM-Med2D,  arXiv
+preprint arXiv:2308.16184.
+
+ vol.  40,
+
+Mianxin Liu received the BEng degree in
+computer
+ science  from  University  of
+Electronic  Science  and  Technology  of
+China  in  2016,  and  the  PhD  degree  in
+physics
+ Baptist
+ from  Hongkong
+University, China in 2020. He is currently
+a  research  scientist  at  Shanghai  Artificial
+Intelligence  Laboratory,  China.  His  major
+research  interests  focus  on  developing  and  applying  artificial
+intelligence  to  brain  imaging  data  to  address  neuroscience  and
+neurology problems.
+
+Jinru  Ding  received  the  MEng  degree  in
+software  engineering  from  Southeast
+University, China in 2020. She is currently
+an  intermediate  engineer  at
+ Shanghai
+Artificial  Intelligence  Laboratory,  China.
+Her  research  interests  include  natural
+language
+ processing  and  knowledge
+graphs.
+
+Weiguo  Hu  is  a  professor  and  chief
+physician  of  surgery.  He  received  the
+master degree in clinical medicine in 2005
+and  the  PhD  degree  in  surgery  in  2014
+from  Shanghai
+ Jiao  Tong  University,
+China. He is currently the vice president of
+Ruijin Hospital Affiliated to Shanghai Jiao
+ of  Medicine,
+Tong  University  School
+China.  His  areas  of  research  interests  include  clinical  medicine
+ and  the  digital
+in  general  surgery,
+transformation  of  hospitals.  He  has  published  over  40  related
+papers.
+
+ hospital  management,
+
+[28]
+
+[29]
+
+[30]
+
+[31]
+
+[32]
+
+[33]
+
+[34]
+
+ Zhang  and  D.
+
+ S.
+ Metaxas,  On  the  challenges  and
+perspectives  of  foundation  models  for  medical  image
+analysis, Med. Image Anal., vol. 91, p. 102996, 2024.
+ Y. Zhang, J. Gao, Z. Tan, L. Zhou, K. Ding, M. Zhou, S.
+Zhang,  and  D.  Wang,  Data-centric  foundation  models  in
+computational healthcare: A survey, arXiv preprint arXiv:
+2401.02458, 2024.
+ C. Li, C. Wong, S. Zhang, N. Usuyama, H. Liu, J. Yang,
+T. Naumann, H. Poon, and J. Gao, LLaVA-med: Training
+a  large  language-and-vision  assistant  for  biomedicine  in
+one day, arXiv preprint arXiv: 2306.00890, 2023.
+ K.  Saab,  T.  Tu,  W.-H.  Weng,  R.  Tanno,  D.  Stutz,  E.
+Wulczyn, F. Zhang, T. Strother, C. Park, E. Vedadi, et al.,
+Capabilities of gemini models in medicine, arXiv preprint
+arXiv: 2404.18416, 2024.
+ D.  Wang,  X.  Wang,  L.  Wang,  M.  Li,  Q.  Da,  X.  Liu,  X.
+Gao,  J.  Shen,  J.  He,  T.  Shen,  et  al.,  A  real-world  dataset
+and  benchmark  for  foundation  model  adaptation  in
+medical  image  classification,  Sci.  Data,  vol.  10,  no.  1,  p.
+574, 2023.
+ Y. Hu, T. Li, Q. Lu, W. Shao, J. He, Y. Qiao, and P. Luo,
+OmniMedVQA:  A  new  large-scale  comprehensive
+evaluation  benchmark  for  medical  LVLM,  arXiv  preprint
+arXiv: 2402.09181, 2024.
+ Opencompass:  A  universal
+foundation  models.
+ https: 
+opencompass, 2023.
+
+ evaluation  platform  for
+//github.com/open-compass/
+
+Xiaoyang Li received the master and PhD
+degrees in clinical medicine from Shanghai
+Jiao  Tong  University,  China  in  2011  and
+2019,  respectively.  He  is  currently  an
+associate chief physician at Department of
+Hematology,  Ruijin  Hospital  Affiliated  to
+Shanghai  Jiao  Tong  University  School  of
+Medicine, China, and serves as the deputy
+director of the Medical Education Office. His areas of research
+include  hematology  and  the  utilization  of  artificial  intelligence
+in  medical  education.  He  has  authored  over  30  SCI-indexed
+papers,  with  research  interests  on  the  application  of  artificial
+intelligence in medical education.
+
+ biotechnology
+
+ UK  in  2013,
+
+Jie  Xu  received  the  Mphill  degree  in
+ from
+pharmaceutical
+Queen’s  University,
+ the
+bachelor  degree  in  both  clinical  pharmacy
+and  Chinese  pharmacy  from  Nanjing
+University  of  Chinese  Medicine,  China  in
+ and  the  PhD  degree  in  health
+2011,
+ de
+management
+Montpellier,  French  in  2023.  and  She  is  currently  an  associate
+researcher at Shanghai Artificial Intelligence Laboratory, China.
+Her  research  agenda  focuses  on  large  language  models  in
+medical  applications  and  medical  big  data.  She  has  authored
+over  20  journal  papers,  including  contributions  to  Briefings  in
+Bioinformatics,  Bioinformatics, 
+ of
+Medical Informatics, Health Policy and Technology, Biomedical
+Signal  Processing  and  Control,  Journal  of  Clinical  Medicine,
+etc.
+
+ from  Université
+
+International
+
+ Journal
+
+ 
+  Mianxin Liu et al.:  MedBench: A Comprehensive, Standardized, and Reliable Benchmarking System for...
+
+1127
+
+Lifeng  Zhu  is  a  senior  engineer  who
+received  the  MEng  degree  in  software
+engineering  from  Shanghai
+ Jiao  Tong
+University, China in 2007. He is currently
+the  deputy  director  at  Shanghai  Digital
+Medicine
+ Ruijin
+Hospital  Affiliated  to  Shanghai  Jiao  Tong
+University School of Medicine, China. His
+ information
+ artificial
+
+ include  hospital
+
+ and  medical
+
+ Innovation
+
+ Center,
+
+ research  interest
+
+areas  of
+construction,
+ big  data,
+intelligence. To date, he has published over 50 related papers.
+
+ medical
+
+Xiaoming  Shi  received  the  PhD  degree
+from  Harbin  Institute  of  Technology,
+ He  is  currently  an  assistant
+China.
+ Artificial
+ at
+researcher
+ Shanghai
+Intelligence
+ His
+ Laboratory,
+research interests include medical dialogue
+systems
+ language
+understanding.
+
+ natural
+
+ China.
+
+ and
+
+ from  Shanghai
+
+Haitao Song received the BEng and MEng
+degrees
+ Jiao  Tong
+University, and where he received the PhD
+degree
+ information
+ electronic
+engineering.  He  is  currently  the  dean  at
+Shanghai  Artificial  Intelligence  Research
+Institute,
+ research
+ intelligence,
+interests
+embodied  intelligent  robot,  computing  infrastructure,  integrated
+energy system, and so on.
+
+ His  current
+ data
+
+ China.
+ include
+
+ in
+
+ she  spent
+
+Xiaofan Zhang is an associate professor at
+Qing  Yuan  Research  Institute,  Shanghai
+Jiao Tong University (SJTU), China. Prior
+to  SJTU,
+ in
+SenseBrain  located  in  New  Jersey,  USA,
+and  one  year  in  JD  Group  Silicon  Valley
+Research  Center,  USA.  She  received  the
+BEng  degree  from  Beihang  University,
+China,  and  the  PhD  degree  in  computer  science  from  UNC
+Charlotte, USA. Her research interests include medical imaging
+analysis and multimodal artificial intelligence.
+
+ two  years
+
+Kang  Li  is  currently  a  full  professor  at
+West  China  Biomedical  Big  Data  Center,
+West  China  Hospital,  Sichuan  University,
+China.  He  received  the  PhD  degree  from
+University
+ Urbana-
+ Illinois
+Champaign, USA. He is broadly interested
+in  medical  AI  and  medical  foundation
+models.
+
+ of
+
+ at
+
+Zhian  Bai  is  a  senior  engineer  who
+received  the  MEng  degree  in  software
+engineering  from  Donghua  University,
+China in 2013. Currently, he serves as the
+director
+ the  Technology  Research
+Department,  Shanghai  Digital  Medicine
+ Hospital
+Innovation
+ Tong
+Affiliated
+University  School  of  Medicine,  China.  His  primary  areas  of
+research  include  hospital  information  construction,  medical
+image-assisted diagnosis, and medical artificial intelligence. He
+has published more than 10 related papers.
+
+ Shanghai
+
+ Center,
+
+ Ruijin
+
+ Jiao
+
+ of
+
+ to
+
+Benyou  Wang  received  the  MEng  degree
+in  pattern  recognition  and  intelligent
+systems from Tianjin University, China in
+2017,  and  the  PhD  degree  in  information
+engineering  (information  science  and
+technology)  from  University  of  Padua,
+Italy in 2022, where he was funded by the
+Marie  Curie  Fellowship.  Currently,  he  is
+an assistant professor at The Chinese University of Hong Kong,
+China. He has been recognized with the Best Paper Nomination
+Award  at  SIGIR  2017,  the  Best  Explainable  NLP  Paper  at
+NAACL 2019, and NLPCC 2022 Best Paper. His work includes
+numerous publications in top-tier conferences, such as NeurIPS,
+ICLR,  SIGIR,  WWW,  ACL,  ENNLP,  NAACL,  culminating  in
+2000 citations and an h-index of 23. His current research focuses
+on large language models and their applications.
+
+Pengfei Liu received the PhD degree from
+Fudan  University,  China  in  2019,  and  the
+worked  as  a  postdoctorial  researcher  at
+Language
+ of
+Carnegie  Mellon  University,  USA.  He  is
+now  an  associate  professor  at  Shanghai
+Jiao Tong University, China, and the head
+of  the  Generative  Artificial  Intelligence
+Research Group. His research interests focus on the pre-training,
+generation, and evaluation of natural language.
+
+ Technologies
+
+ Institute
+
+ Chinese
+
+ Institutes
+
+is  a  professor
+
+ of
+ Academy
+
+ at
+Shanshan  Wang 
+ Advanced
+Shenzhen
+Technology,
+ of
+Sciences,  China.  She  received  a  dual  PhD
+degree  from  University  of  Sydney  and
+Shanghai  Jiaotong  University  in  2014  in
+computer
+ biomedical
+engineering.  She  has  been  an  IEEE  senior
+member  since  2019  and  an  associate  editor  for  IEEE  TMI,
+Pattern Recognition, etc. Her research interests include fast MR
+imaging with AI and medical imaging analysis.
+
+ science
+
+ and
+
+ 
+    1128
+
+Big Data Mining and Analytics, December 2024, 7(4): 1116−1128
+
+Tong  Ruan  is  currently  a  professor  at
+ of  Computer  Science  and
+Department
+ East  China  University  of
+Technology,
+Science  and  Technology,
+ She
+received  the  PhD  degree  from  Institute  of
+Software,  Chinese  Academy  of  Science,
+China.  Her  research  interests  are  focused
+ language  processing  and
+on  natural
+knowledge graphs, with a particular emphasis on the challenges
+of  these  technologies  in  clinical  information  and  decision
+support applications.
+
+ China.
+
+Xuanjing  Huang  is  currently  a  professor
+at  School  of  Computer  Science,  Fudan
+University,  China.  She  received  the  PhD
+degree  in  computer  science  from  Fudan
+University,  China  in  1998.  Her  research
+interests
+ language
+processing  and  information  retrieval,  with
+ on  sentiment
+ emphasis
+a  particular
+analysis,  information  extraction,  pre-trained  language  models,
+and robustness and interpretability of NLP.
+
+ on  natural
+
+ focus
+
+ China.
+
+ Sciences,
+
+Sun  Xin  receiveds  the  master  degree  in
+pediatrics from Sun Yat-Sen University of
+Medical
+ Currently
+serving as the director of Clinical Research
+and  Innovation  Center  and  Big  Data
+ Xinhua  Hospital  Affiliated  To
+Center,
+Shanghai  Jiaotong  University  School  Of
+Medicine,  China,  the  vice  president  at
+Xinhua  Children’s  Hospital  at  School  of  Pediatrics,  Jiao  Tong
+University  School  of  Medicine,  China,  and  the  executive  vice
+director  at  Engineering  Research  Center  for  Congenital  Heart
+Disease Diagnosis and Treatment Technology and Equipment of
+the  Ministry  of  Education,  China.  He  has  been  engaged  in
+management work for more than 30 years. His research agenda
+focuses  on  pediatrics,  public  health,  big  data,  and  AI.  He  has
+published  more  than  30  journal  papers,  including  Nature
+Medicine, Nature Neuroscience, JAMA Network Open, etc.
+
+Haofen  Wang  is  currently  a  professor  at
+School  of  Design  and  Innovation,  Tongji
+University,  China.  He  received  the  PhD
+degree in computer science from Shanghai
+Jiao  Tong  University,  China.  He  has  a
+wide  range  of  interests  in  big  data,
+knowledge  engineering,  and  multimedia
+computing,  with  a  particular  focus  on  the
+construction and application of knowledge graphs. He is one of
+the  initiators  of  OpenKG,  the  world’s  largest  Chinese  open-
+knowledge  graph  open-source  community.  He  has  published
+over  110  peer-reviewed  research  papers  in  top  international
+journals  and  conferences,
+ such  as  IEEE  Transactions  on
+Knowledge  and  Data  Engineering,  International  Conference  on
+Data  Engineering,  AAAI,  ACM  SIGIR,  WWW,  ACM  MM,
+IJCAI, with more than 40 papers in total. His research has been
+cited over 3100 times.
+
+ Jiao
+
+ from  Shanghai
+
+Shaoting Zhang received the BEng degree
+from  Zhejiang  University,  China  in  2009,
+the MEng degree in computer software and
+theory
+ Tong
+University,  China  in  2008,  and  the  PhD
+degree in computer science from The State
+University  of  New  Jersey,  USA  in  2012.
+Since 2021, He is the head of Smart Health
+and  the  principal  scientist  at  Shanghai  Artificial  Intelligence
+Laboratory, China. He has been cited more than 13000 times on
+Google  Scholar.  He  is  also  on  the  editorial  board  of  Medical
+Image  Analysis  (MedIA)  and  Neurocomputing.  He  served  as  a
+guest  editor  of  special  issues  in  MedIA,  Neurocomputing,  and
+Computerized  Medical  Imaging  and  Graphics,  and  he  is  an
+editor for a special issue on explainable and generalizable deep
+learning methods for MedIA.
+
+ 
+

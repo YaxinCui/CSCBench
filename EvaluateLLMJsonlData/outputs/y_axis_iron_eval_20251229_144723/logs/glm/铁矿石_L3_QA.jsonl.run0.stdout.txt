@@ -1,0 +1,10 @@
+开始评测：input=/home/windows/CSCBench/EvaluateLLMJsonlData/Y轴-品种/铁矿石品种/铁矿石_L3_QA.jsonl model_id=z-ai/glm-4.6 共 30 条题目...
+
+========================================
+Subject (主题)         | Accuracy (准确率) | Total (总数)
+----------------------------------------
+unknown              |     73.33% | 30   
+----------------------------------------
+Overall (总计)         |     73.33% | 30   
+========================================
+Empty outputs（空响应）: 0/30 = 0.00%  (empty_policy=ignore)

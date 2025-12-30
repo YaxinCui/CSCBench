@@ -1,0 +1,2777 @@
+Prompting Large Language Models to Tackle
+the Full Software Development Lifecycle: A Case Study
+Bowen Li1*, Wenhan Wu2*†, Ziwei Tang3*†, Lin Shi4*†, John Yang5, Jinyang Li6,
+Shunyu Yao5, Chen Qian7, Binyuan Hui8, Qicheng Zhang1, Zhiyin Yu1, He Du1,
+Ping Yang9, Dahua Lin1, Chao Peng9‡, Kai Chen1‡
+
+1Shanghai AI Laboratory, 2Nanjing University, 3BUPT,
+4Dartmouth College, 5Princeton University, 6The University of Hong Kong,
+7Tsinghua University, 8Alibaba Group, 9ByteDance
+Correspondence: chenkai@pjlab.org.cn and pengchao.x@bytedance.com
+
+Abstract
+
+Recent advancements in large language models
+(LLMs) have significantly enhanced their cod-
+ing capabilities. However, existing benchmarks
+predominantly focused on simplified or isolated
+aspects of coding, such as single-file code gen-
+eration or repository issue debugging, falling
+short of measuring the full spectrum of chal-
+lenges raised by real-world programming activ-
+ities. In this case study, we explore the perfor-
+mance of LLMs across the entire software de-
+velopment lifecycle with DevEval, encompass-
+ing stages including software design, environ-
+ment setup, implementation, acceptance testing,
+and unit testing. DevEval features four pro-
+gramming languages, multiple domains, high-
+quality data collection, and carefully designed
+and verified metrics for each task. Empirical
+studies show that current LLMs, including GPT-
+4, fail to solve the challenges presented within
+DevEval. Our findings offer actionable insights
+for the future development of LLMs toward
+real-world programming applications. 1
+
+1
+
+Introduction
+
+Given its practical value and reasoning challenges,
+programming has become an important domain
+to deploy and evaluate large language models
+(LLMs), leading to popular products like GitHub
+Copilot and benchmarks like HumanEval (Chen
+et al., 2021) and APPS (Hendrycks et al., 2021).
+While these earlier coding tasks focused on
+generating a single code file or even a single
+method from simple instructions, recent works
+such as SWE-bench (Jimenez et al., 2023) and
+RepoBench (Liu et al., 2023b) evaluate LLMs on
+repository-level tasks, which feature longer, more
+
+*Equal contribution.
+†Work done during internship at Shanghai AI Laboratory.
+‡Corresponding authors.
+1Our data and code are available at https://github.
+
+com/open-compass/DevEval.
+
+involved NL2Code problems. Still, these bench-
+marks concentrate on narrow aspects of software
+development, leaving a gap in comprehensive stud-
+ies that encompass the full software development
+lifecycle across its various phases.
+
+To address these shortcomings and fill this gap,
+we present DevEval, a comprehensive case study
+that mirrors real-world software development. De-
+vEval generally evaluates models on the task of
+constructing a multi-file codebase starting from a
+product requirement document (PRD) of detailed
+specifications. Subscribing to the traditional Wa-
+terfall software development model (Royce, 1987),
+DevEval breaks down this process into a diverse
+set of inter-related development stages, i.e., soft-
+ware design, environment setup, implementation,
+acceptance and unit testing, as visualized in Fig-
+ure 1 and Table 1. In contrast to previous works,
+DevEval is the first to evaluate models’ software
+design and environment setup capabilities. One sig-
+nificant challenge in this study lies in the scarcity of
+publicly available repositories that include the full
+range of software development artifacts, particu-
+larly design documents and comprehensive testing
+programs. To overcome this, we curated a collec-
+tion of 22 repositories across four programming
+languages (Python, C/C++, Java, JavaScript), span-
+ning various domains such as machine learning,
+web services, and command-line utilities. By en-
+compassing the multi-faceted, interconnected steps
+of software development under a single framework,
+DevEval provides a holistic view of LLMs’ capa-
+bilities for automated software production, moving
+beyond the conventional focus on code completion.
+Through a comprehensive experimental study,
+our findings indicate that tested models struggle
+significantly with the challenges presented. GPT-
+4-Turbo achieves the highest scores amongst all
+evaluated models, yet it obtains less than 10% on
+our repository-level implementation task. Other
+tasks prove relatively more manageable for mod-
+
+4
+2
+0
+2
+c
+e
+D
+4
+1
+
+]
+L
+C
+.
+s
+c
+[
+
+3
+v
+4
+0
+6
+8
+0
+.
+3
+0
+4
+2
+:
+v
+i
+X
+r
+a
+
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 1: Our DevEval features multiple stages of software development, including software design, environment
+setup, implementation, and testing (both acceptance and unit testing).
+
+Task
+
+Software Design
+
+Environment Setup
+
+Implementation
+
+Acceptance Testing
+
+Unit Testing
+
+Input†
+
+PRD
+
+Output
+UML Diagrams‡,
+Architecture Design
+
+Environment
+
+Evaluation
+
+N/A
+
+Subjective Evaluation
+
+PRD, UML Diagrams,
+Architecture Design
+
+PRD, UML Diagrams,
+Architecture Design
+
+PRD, UML Diagrams,
+Architecture Design,
+Implementation Code∗
+
+PRD, UML Diagrams,
+Architecture Design,
+Implementation Code
+
+Dependency Files
+
+Base
+
+Pass Rate on Usage Examples
+
+Implementation Code
+
+Reference
+
+Unit & Acceptance Testing
+
+Acceptance Testing Code
+
+Reference
+
+Oracle Test
+
+Unit Testing Code
+
+Reference
+
+Oracle Test & Coverage
+
+Table 1: Task design in DevEval. †: following our modular evaluation protocol, the input for each task are reference.
+‡: includes UML class and sequence diagrams. ∗: implementation source code is optional for acceptance testing.
+
+els; however, even GPT-4-Turbo struggles to attain
+scores exceeding 40% on the more complicated
+ones. For instance, models generally fail to gener-
+ate executable tests, with oracle test scores falling
+below 40%. Despite this, the generated testing code
+demonstrates potential in code coverage, achieving
+as high as 79.4% when it is executable. Further-
+more, our investigation into different prompting
+methods shows that prompts with external infor-
+mation and execution feedback could yield notable
+and consistent improvements. Importantly, quali-
+tative analysis shows that models demonstrate dif-
+ficulties in handling Makefile and Gradle, config-
+uring function arguments and employing advanced
+object-oriented programming techniques. Overall,
+DevEval introduces a novel challenge for existing
+LLMs, and our investigation sheds light on funda-
+mental issues, paving the way for future research.
+
+2 Related Work
+
+Initial code generation datasets focused on
+self-contained, Python-based completion prob-
+
+lems (Chen et al., 2021; Hendrycks et al., 2021;
+Austin et al., 2021), while later works ex-
+panded complexity by increasing language cov-
+erage (Zheng et al., 2023b; Cassano et al., 2023),
+enhancing execution-based test coverage (Liu et al.,
+2023a; Wang et al., 2022), incorporating dependen-
+cies (Lai et al., 2022; Ding et al., 2023; Liu et al.,
+2023c), introducing interactive environments (Yin
+et al., 2022; Yang et al., 2023), and developing
+short-form task suites (Lu et al., 2021; Muen-
+nighoff et al., 2023). DevEval aligns with re-
+cent repository-scale coding works (Jimenez et al.,
+2023; Liu et al., 2023b; Zhang et al., 2023). How-
+ever, our work distinctly evaluates LLMs’ ability
+to create entire codebases from extensive natural
+language descriptions, offering a more compre-
+hensive test of LLM capabilities.
+In automatic
+programming, role-play frameworks with commu-
+nicative agents (Hong et al., 2023; Li et al., 2023;
+Qian et al., 2023a,b) like MetaGPT (Hong et al.,
+2023) integrate structured workflows and task mod-
+ularity, similar to our approach. Compare against
+
+Programming LanguagesPythoC/C+JavJavaScript (Vue.js)Domains (Engineering)Database ApplicatioWeb ServiceAlgorithm ImplementatioAPI DevelopmentDomains (AI)Neural NetworkComputer VisioNatural Language ProcessingSoftware
+DesignPlan codebase
+with UML
+DiagramsImplementWrite project
+code that
+follows designsEnvironment
+SetupDefine an
+executable
+environmentTestingVerify with
+acceptance,
+unit testingComplete
+CodebaseProduct
+Requirements
+DocumentMetaGPT, DevEval stands out by providing a struc-
+tured evaluation across all phases of the software
+development lifecycle. Additionally, there is a
+growing trend in agent-based frameworks specially
+targeting software engineering tasks (Yang et al.,
+2024; Zhang et al., 2024; Liu et al., 2024; Wang
+et al., 2024a).
+
+3 DevEval
+
+In this section, we discuss the design of DevEval,
+including task specifications and the evaluation cri-
+teria (summarized in Table 1). Adhering to the
+modular approach, our design utilizes reference
+inputs for each task. This strategy enables and con-
+centrates on evaluating the efficacy of models in
+executing specific tasks. 2
+
+3.1 Task 1: Software Design
+
+During this phase, the model is tasked with inter-
+preting the PRD to create the design of the system
+before development. The first subtask involves the
+generation of the UML class diagram using Mer-
+maid syntax, which models the structural aspects of
+software systems, detailing the classes within the
+system, their attributes, operations and the relation-
+ship among them. Class diagrams help developers
+understand the system’s foundation before devel-
+opment begins. The second subtask focuses on the
+creation of the UML sequence diagram using Mer-
+maid syntax. These diagrams clarify the collabora-
+tion among components of the system by mapping
+out the interaction between objects and processes
+over time, illustrating the sequence of messages ex-
+changed between objects to implement the system’s
+functionality. The final subtask fomulates architec-
+tural designs using hierarchical file tree structures,
+aiming to establish a structured framework for the
+source code, build scripts and necessary auxiliary
+files. The architectural design ensures a cohesive
+structure for coding, testing and maintenance.
+
+Evaluation. Since the Software Design tasks
+are open-ended, we employ the LLM-as-a-judge
+approach (Zheng et al., 2023a; Wang et al., 2023;
+Chiang and Lee, 2023) to conduct the automatic
+evaluation. The evaluation is anchored by two prin-
+cipal metrics: general principles and faithfulness.
+
+2Notably, our framework can be adeptly configured to
+facilitate end-to-end evaluations, utilizing the intermediate
+outputs generated by models across multiple tasks. Moreover,
+DevEval can also function in a Copilot mode, empowering
+human users to intervene and refine model outputs, thus en-
+hancing the collaborative synergy between human expertise
+and automated systems.
+
+The general principles metric plays a crucial
+role, with each task sharing common elements
+while maintaining specific criteria. For all the sub-
+tasks, principles like cohesion and decoupling, and
+practicability are fundamental. Cohesion and de-
+coupling emphasize the importance of clarity and
+functionality within individual elements (classes
+or sequences) and reducing dependencies between
+different components. In terms of practicability, all
+tasks require designs to be readable, understand-
+able, and modular, facilitating ease in development,
+testing, and maintenance. Meanwhile, each task
+has its unique focus areas: UML Class diagrams
+are evaluated on complexity; UML Sequence dia-
+grams concentrate on uniformity, integration, and
+interaction complexity; Architecture Design high-
+lights the distinction between design and coding,
+and conformance to practical standards. Subse-
+quently, the faithfulness metric gauges the extent
+to which models adhere to specified instructions.
+
+3.2 Task 2: Environment Setup
+
+In the second phase of DevEval, models are pro-
+vided with the PRD, UML diagrams, and architec-
+ture design to generate a dependency file for ini-
+tializing the development environment. This step
+is followed by the deployment of a standard instal-
+lation command utilizing the generated file. For
+Python, the Conda environment manager is em-
+ployed; for Java and JavaScript, Gradle and NPM
+are utilized respectively.3 Setting up an environ-
+ment often encounters challenges such as missing
+or outdated dependencies, along with version con-
+flicts, all of which must be resolved to ensure a
+seamless development environment. Our research
+aims to investigate the potential of LLMs in au-
+tomating this cumbersome process, thereby enhanc-
+ing production efficiency.
+
+Evaluation. The evaluation centers on the execu-
+tion of dependency files across each programming
+language within a predetermined base environment
+delineated in a Docker file. This is followed by the
+execution of the repository’s example usage code.
+The principal metric for evaluation in this task is
+the success rate of the executed example code.
+
+3It is noteworthy that our evaluation does not contain an
+Environment Setup task for C/C++ due to the absence of a
+universally acknowledged and user-friendly dependency man-
+agement system for these languages (Miranda and Pimentel,
+2018).
+
+3.3 Task 3: Implementation
+
+For this task, models are provided with the PRD,
+UML diagrams and architecture design, and are
+then instructed to develop code for each source
+code file as specified in the architecture design.
+Diverging from existing benchmarks on repository-
+level code generation (Liu et al., 2023b), the im-
+is dedicated to as-
+plementation task in DevEval
+sessing LLMs in generating an entire code repos-
+itory from scratch. A key innovation in our in-
+vestigations is the detailed level of requirements
+provided to the LLMs. In contrast to similar sys-
+tems like MetaGPT (Hong et al., 2023) and Chat-
+Dev (Qian et al., 2023a,b), which generate outputs
+from brief requirement descriptions typically under
+100 words, DevEval offers document-level detail
+to guide the models. This approach ensures the
+products are more precisely aligned with expecta-
+tions, and further acceptance testing is employed
+for verification. As a result, our evaluations better
+reflect real-world software development scenarios
+where detailed requirements are essential to capture
+complex specifications and ensure product quality.
+To more accurately simulate real-world develop-
+ment practices and ensure rigorous evaluation, the
+implementation task in DevEval involves supply-
+ing LLMs with comprehensive inputs including the
+PRD, UML class and sequence diagrams, and ar-
+chitecture design. The models are then prompted to
+generate code files. Given the constraint of output
+length, we adopt a sequential generation approach,
+prompting the models to produce one code file per
+interaction. Regarding the planning aspect, recent
+studies have explored prompting LLMs or training
+a specific planner (Yao et al., 2023; Besta et al.,
+2023; Wang et al., 2024b). Considering the struc-
+tured nature of code files and the inherent depen-
+dencies among them, we utilize these dependencies
+as a clue for effective planning. The generation pro-
+cess is guided to adhere to a partial order derived
+from a predefined directed acyclic graph, thereby
+ensuring structured and logical code development.
+We leave the exploration of planning generated by
+models themselves for future work.
+
+Evaluation. For the evaluation of the implemen-
+tation task, an automated testing framework has
+been developed. This framework, tailored to the
+specific programming language in use, integrates
+PyTest for Python, GTest for C++, JUnit for
+Java, and Jest for JavaScript. The evaluation
+procedure involves executing reference acceptance
+
+and unit tests within a predefined reference envi-
+ronment. Then the evaluation metric is determined
+by the pass rate of these tests.
+
+Python
+
+C/C++
+
+Java
+
+JavaScript‡
+
+Domain†
+
+#Repo
+
+Avg.
+#Code File
+
+Avg.
+#Code Line
+
+Avg.
+#Accep. Tests
+
+Avg.
+#Unit Tests
+
+Avg.
+Coverage
+
+NLP CV
+DL ALGO
+API Tool
+
+DB
+ALGO
+Tool
+
+CV DB
+ALGO
+Tool
+
+10
+
+2.2
+
+276
+
+3.0
+
+12.4
+
+91.8
+
+5
+
+7.0
+
+495
+
+5.4
+
+11.8
+
+95.0
+
+5
+
+5.4
+
+524
+
+2.4
+
+8.2
+
+64.9∗
+
+WEB
+
+2
+
+6.0
+
+617
+
+2
+
+-
+
+-
+
+†: DevEval covers a
+Table 2: DevEval Statistics.
+range of domains including NLP, computer vision, deep
+learning, algorithm implementation, API applications,
+Database applications, web service (both frontend and
+backend), and general tools and utilities. ‡: We do not
+include unit testing for JavaScript as checking functional
+correctness is not applicable to pure static web pages.
+Correctness of page rendering and user interaction han-
+dling is checked using acceptance tests. ∗: Interfaces
+with thirty-party libraries that are not used to implement
+the designated functionalities are not supplied with test
+cases, resulting in relatively lower overall test coverage.
+
+3.4 Task 4: Acceptance Testing
+
+For this task, models are provided with the PRD,
+UML diagrams, and architecture design, with the
+option to include the implementation source code
+to generate acceptance test code. Acceptance test-
+ing is critical to verify that the software adheres
+to requirements and operates effectively. In the
+context of applications featuring command-line in-
+terfaces, acceptance tests interact with the software
+via shell commands, as specified in the PRD, and
+subsequently evaluate the accuracy of the output
+generated. For libraries, acceptance tests are imple-
+mented through code that invokes the library’s API,
+followed by assertions made on the responses of the
+API. Applying this evaluative approach to LLMs
+provides valuable insights into their practical ef-
+fectiveness and dependability within the domain of
+software development.
+
+Evaluation. The evaluation of this task involves
+running the generated acceptance tests against the
+benchmark implementation code in the same test-
+ing framework developed for the evaluation for the
+implementation task.
+
+In this phase, the Oracle Test methodology is
+
+employed to assess the accuracy of acceptance
+tests generated by the model, which are comprised
+of both test input and expected output. The test-
+ing framework conducts an execution of the ref-
+erence implementation of the software using the
+input devised by the model, subsequently compar-
+ing the software’s actual output against the model-
+predicted output. This approach facilitates an un-
+derstanding of the extent to which LLMs can ac-
+curately interpret and predict the correct behavior
+of the subject software, as delineated in its design
+documentation.
+
+3.5 Task 5: Unit Testing
+
+In this phase, models are given the PRD, UML dia-
+grams, and architecture design to generate unit test
+codes that facilitate a comprehensive understand-
+ing of the software. Unit testing serves as a fun-
+damental approach to safeguard code integrity and
+operational accuracy. Distinguished from broader
+acceptance testing, which focuses on the overall
+functionality and viability of the software, unit test-
+ing examines individual code segments for adher-
+ence to specified functionalities. The increasing
+reliance on LLMs for streamlining software de-
+velopment processes underscores the criticality of
+their adeptness in writing effective unit tests, a
+competency integral to the software’s reliability
+and overall robustness.
+
+Evaluation. The evaluation of LLM-generated
+unit tests is conducted through their application
+on the reference source code, employing the pre-
+viously delineated testing framework. Similar to
+the acceptance testing evaluation, this phase lever-
+ages the Oracle Test, wherein the actual output of
+code units under specific test inputs is compared to
+anticipated outputs, as delineated by the oracle.
+
+In addition, code coverage metrics are incorpo-
+rated, providing a quantitative understanding of test
+comprehensiveness. Utilizing statement coverage
+analysis tools integrated within the aforementioned
+testing frameworks, coverage is mathematically ex-
+pressed as:
+
+Coverage = (cid:0) Number of Executed Statements
+
+Total Number of Statements
+
+(cid:1) × 100%,
+
+where the number of executed statements de-
+notes the count of distinct executable statements
+within the code that are executed at least once dur-
+ing the testing process, while the total number of
+statements represents the aggregate count of all ex-
+ecutable statements present in the codebase that are
+subject to potential execution.
+
+3.6 Dataset
+
+The dataset construction process involved three
+phases: repository preparation, code cleanup, and
+document preparation. We first selected high-
+quality repositories from a GitHub dump, applying
+filters to ensure manageable complexity for evalu-
+ation. Postgraduate student annotators then set up
+the environments, executed the code to verify func-
+tionality, and cleaned the repositories by removing
+unnecessary files and running or creating unit and
+acceptance tests to ensure oracle test standards. Fi-
+nally, they prepared standard software design docu-
+ments, including UML diagrams and architecture
+designs, following specific guidelines. The curated
+dataset consists of 22 repositories across Python,
+C/C++, Java, and JavaScript, with varying com-
+plexities and multi-file structures, as detailed in
+Table 2. Appendix B provides more details.
+
+4 Experiments
+
+4.1 Setup
+
+Models and the Baseline System We evalu-
+ate three prominent pre-trained model families
+with different model sizes, including both pro-
+prietary and open-source models: OpenAI GPT
+(OpenAI, 2023), CodeLlama (Roziere et al., 2023),
+DeepSeek-Coder (Guo et al., 2024). Specifically,
+our experiments involve GPT-3.5-Turbo, GPT-4-
+Turbo from OpenAI GPT4, CodeLlama-Instruct
+7B/13B/34B, and DeepSeek-Coder-Instruct mod-
+els 1.3B/6.7B/33B. Regarding the baseline system,
+we extend ChatDev (Qian et al., 2023a,b) for De-
+vEval, adding support for UML diagrams, architec-
+ture design, environment setup, and multi-language
+execution, with structured PRDs and feedback to
+reduce hallucinations. Further details are provided
+in the Appendix C.
+
+In our baseline system,
+Prompting Methods
+we explore three prompting methods: No-Review,
+Normal-Review, and Execution-Feedback. No-
+Review represents a basic zero-shot prompting with
+built-in task prompts. Normal-Review involves a
+dual-role interaction, where the first role gener-
+ates a solution and the second role reviews and,
+where necessary, corrects it. This mode is designed
+to evaluate the impact of review on model perfor-
+mance, in the absence of external inputs. Execution-
+Feedback, on the other hand, adds more dynamic
+
+4We utilize gpt-3.5-turbo-1106,
+
+gpt-4-0125-preview, respectively.
+
+Task
+
+Implementation
+
+Task
+
+Evaluation Metric (%)
+
+GPT-4-Turbo
+No-Review
+Normal-Review
+Execution-Feedback
+
+CodeLlama-34B-Instruct
+
+No-Review
+Normal-Review
+Execution-Feedback
+
+DeepSeek-Coder-33B-Instruct
+
+No-Review
+Normal-Review
+Execution-Feedback
+
+Pass@
+Accept. Test¶
+
+Pass@
+Unit Test¶
+
+3.0
+3.0
+8.9
+
+0.0
+0.0
+0.0
+
+1.5
+1.5
+1.5
+
+0.0
+0.0
+4.2
+
+1.4
+1.4
+1.4
+
+4.2
+4.2
+4.2
+
+Evaluation Metric (%)
+
+GPT-4-Turbo
+No-Review
+Normal-Review
+Normal-Review w/ Src Code
+
+CodeLlama-34B-Instruct
+
+No-Review
+Normal-Review
+Normal-Review w/ Src Code
+
+DeepSeek-Coder-33B-Instruct
+
+No-Review
+Normal-Review
+Normal-Review w/ Src Code
+
+Accept. Testing
+Oracle Test§
+
+3.6
+7.7
+14.9
+
+0.0
+0.0
+0.0
+
+0.0
+4.2
+15.6
+
+Table 3: Results of different prompting methods of the
+Implementation task on a subset of DevEval. ¶: all
+results are averaged across all repositories and weighted
+by the number of code lines, which measures the diffi-
+culty of each repository.
+
+Table 5: Results of different prompting methods of the
+Acceptance Testing task on a subset of DevEval. §: all
+results are averaged across all repositories and weighted
+uniformly.
+
+interaction to the review process. This feedback
+includes runtime results, error messages, and per-
+formance metrics. Such information could enable
+the reviewing role to make more informed deci-
+sions, potentially leading to more accurate and ef-
+fective solutions. For computational efficiency, we
+conduct a single review for all review-involved
+prompting methods.
+
+Task
+
+Evaluation Metric (%)
+
+GPT-4-Turbo
+
+No-Review w/ Src Code
+Normal-Review w/ Src Code
+
+CodeLlama-34B-Instruct
+
+No-Review w/ Src Code
+Normal-Review w/ Src Code
+
+DeepSeek-Coder-33B-Instruct
+No-Review w/ Src Code
+Normal-Review w/ Src Code
+
+Unit Testing
+Oracle Test§ Coverage$
+
+35.1
+22.6
+
+10.7
+12.6
+
+27.2
+22.5
+
+34.3 (54.8)
+25.8 (68.7)
+
+18.3 (73.2)
+27.0 (72.1)
+
+37.9 (75.8)
+35.5 (71.0)
+
+Table 4: Results of different prompting methods of the
+Unit Testing task on a subset of DevEval. §: the Ora-
+cle Test results are averaged across all repositories and
+weighted uniformly. $: the results on the left side are
+averaged across all repositories and weighted uniformly,
+showing the overall scores. The results on the right side
+in the parenthesis are averaged across all valid reposito-
+ries and weighted uniformly, where models have gener-
+ated executable testing code.
+
+4.2 Main Results
+
+Results across prompting methods We first con-
+duct experiments to examine the effects of different
+prompting methods on a subset of DevEval us-
+
+ing three representative models: GPT-4-Turbo,
+CodeLlama-34B-Instruct, and DeepSeek-Coder-
+33B-Instruct.
+
+Table 3 illustrates the results of
+
+the im-
+plementation task for our study.
+In general,
+Execution-Feedback leads to the optimal perfor-
+mance, where GPT-4-Turbo benefits the most, espe-
+cially on acceptance tests. In contrast, CodeLlama-
+34B-Instruct and DeepSeek-Coder-33B exhibited
+no improvement with any review process. We note
+that the efficacy of the review process could be
+understated as our automated testing is too rigor-
+ous and sparse to reflect the improvements. We
+observe that, despite no substantial improvements
+on reference tests, the code quality notably im-
+proved with Execution-Feedback prompt. How-
+ever, there is no significant improvements using
+the Normal-Review setting compared with the
+No-Review setting. Models consistently provide
+unhelpful suggestions, such as the addition of un-
+necessary error handling or reorganization. This
+indicates that the models are unable to comprehend
+complicated code by merely reading it, lacking
+external knowledge like execution feedback.
+
+For the testing tasks, which are relatively easier
+than the implementation, there are various obser-
+vations. In Table 4, we find no clear evidence that
+the review process brings stable benefits to unit
+testing. However, on the acceptance testing in Ta-
+ble 5, Normal-Review brings enhancement to the
+performance. The degradation in unit testing per-
+formance with review mainly stems from extended
+input length challenging models’ long-context com-
+
+Task
+
+Environment Setup
+
+Implementation
+
+Acceptance Testing
+
+Unit Testing
+
+Evaluation Metric (%)
+
+GPT-3.5-Turbo
+GPT-4-Turbo
+
+CodeLlama-7B-Instruct
+CodeLlama-13B-Instruct
+CodeLlama-34B-Instruct
+
+DeepSeek-Coder-1.3B-Instruct
+DeepSeek-Coder-6.7B-Instruct
+DeepSeek-Coder-33B-Instruct
+
+Pass@
+Example Usage§
+
+Pass@
+Accept. Test¶
+
+Pass@
+Unit Test¶
+
+Oracle Test§
+
+Oracle Test§ Coverage$
+
+33.3
+41.7
+
+8.3
+25.0
+16.7
+
+8.3
+25.0
+16.7
+
+4.2
+7.1
+
+0.0
+0.6
+0.6
+
+0.0
+2.9
+4.4
+
+4.3
+8.0
+
+0.0
+0.0
+0.5
+
+0.1
+3.9
+5.5
+
+11.7
+29.2
+
+0.0
+0.0
+4.5
+
+0.0
+20.5♡
+13.6
+
+28.7
+36.5
+
+3.0
+5.1
+21.1
+
+5.6
+23.5
+32.8
+
+24.6 (61.4)
+33.2 (66.3)
+
+3.6 (71.0)
+8.6 (57.6)
+25.4 (72.6)
+
+2.7 (27.0)
+28.2 (70.6)
+35.7 (79.4)
+
+Table 6: Tasks 2 to 5 results on DevEval.Italic figures: test cases for the Environment Setup task are quite scarce
+compared to other tasks, therefore the results are more influenced by the randomness6. §: all results are averaged
+across all repositories and weighted uniformly. ¶: all results are averaged across all repositories and weighted
+by the number of code lines. $: the results on the left side are averaged across all repositories and weighted
+uniformly, showing the overall scores. The results on the right side in the parenthesis are averaged across all valid
+repositories and weighted uniformly, where models have generated executable testing code. ♡: the model has
+generated meaningless but executable testing code.
+
+prehension. Imprecise reviewer suggestions may
+also reduce output quality. Regarding the visibil-
+ity of implementation source code, it is common
+practice not to expose source code and execution
+feedback for acceptance testing, while it’s allowed
+to employ the source code as input for unit testing.
+As shown in Table 5, models can barely generate
+executable acceptance testing code and incorporat-
+ing source code as additional input dramatically
+increases the performance.
+
+Results across models Table 6 illustrates the
+main results on DevEval with optimal prompting
+methods applied for each task.5 We find that GPT-
+4-Turbo demonstrates superior performance com-
+pared to other models, while all models are far from
+satisfactory. DevEval can effectively distinguish
+between models of varying capabilities. Smaller
+models, such as CodeLlama-7B/13B-Instruct and
+DeepSeek-Coder-1.3B-Instruct, demonstrate inher-
+ent limitations, frequently unable to generate syn-
+tactically accurate code or follow the instructions.
+These models tend to generate mere code skele-
+tons or fill the function body with only comments.
+Larger open-sourced models and GPT models,
+while generating more reasonable code, still strug-
+gle with the subtleties of complex code structure
+and logic, such as variable type conversion, func-
+tion arguments and object-oriented classes.
+
+5Execution-Feedback is used for Environment Setup
+and Implementation; Normal-Review w/ Src Code for Ac-
+ceptance Testing; No-Review w/ Src Code for Unit Test-
+ing as Normal-Review w/ Src Code shows no clear advan-
+tage.
+
+Results across tasks Generally, the models’ per-
+formances on the implementation task are all below
+the 10% pass rate. The highest-performing model,
+GPT-4-Turbo, registers only a 7.1% pass rate on
+reference acceptance tests and 8.0% on unit tests,
+while some other models score zero, failing all
+reference tests. Despite prior research such as Hu-
+manEval (Chen et al., 2021) indicating that models
+can manage simple code-writing tasks, substantial
+challenges remain in more complex coding scenar-
+ios within DevEval. We break down the imple-
+mentation results into different languages in Fig-
+ure 8 and find that models particularly struggle in
+handling Java and C/C++, whose stringent syntax
+requirements tend to magnify the models’ deficien-
+cies in managing intricate details. This points to the
+necessity for more enriched and diverse training
+data across programming languages to bridge this
+competency gap.
+
+Compared with the implementation task, other
+tasks are relatively simple but still challenging. Re-
+garding the environment setup task, we note that
+the test cases for the environment setup task are
+quite scarce compared to other tasks6, therefore
+the results are more influenced by the randomness.
+Roughly speaking, GPT-4-Turbo reaches a 41.7%
+pass rate in building environments, while open-
+
+6Except for C/C++ and easy Python repositories that are
+absent, only 12 repositories are involved in the environment
+setup task. We will resolve this issue in future work. How-
+ever, DevEval contains rich test cases for other tasks. Table
+2 evidences that DevEval features fruitful tests for the imple-
+mentation task. For the testing generation tasks, our prompts
+depict fine-grained requirements and ensure the quantity of
+generated testing cases.
+
+sourced models largely fall behind it. For the test-
+ing tasks, GPT-4-Turbo still obtains the highest
+scores and open-sourced models perform worse.
+We identify an outlier that DeepSeek-Coder-6.7B-
+Instruct achieves the highest score among open-
+sourced models and approach GPT-4-Turbo in ac-
+ceptance testing. The model somehow cheats on
+this task by generating meaningless but executable
+testing code (detail in Section E.4). With respect to
+the unit testing, the overall Oracle Test and Cover-
+age scores are quite low, which are averaged across
+all repositories. However, for those generated test-
+ing codes that can be successfully executed (obtain
+non-zero Oracle Test score), the coverage scores
+are relatively high, suggesting the models’ promis-
+ing capability on this problem.
+
+Results on software design Table 7 shows the
+results of software design using GPT-4-Turbo as
+the Judge and GPT-3.5-Turbo as the baseline for
+comparison. More details on how we evaluate the
+software design are found in Appendix D. GPT-
+4-Turbo dominantly outperforms GPT-3.5-Turbo
+with extraordinarily high win rates in all cases. Re-
+garding the open-sourced models, as the size in-
+creases, models consistently produce higher quality
+design documents on both metrics, while they are
+relatively inferior on faithfulness.
+
+We compare the LLM-as-a-Judge results with
+human majority annotations. Low agreements are
+observed with tie considered, which aligns with
+previous studies (Zheng et al., 2023a). It is reason-
+able as a tie is hard to define and judge, especially
+for highly complicated and structured software de-
+sign documents. Without tie, GPT-4-Turbo reaches
+79.2% and 83.2% agreements on the general prin-
+ciples and faithfulness metrics, respectively. This
+means GPT-4-Turbo’s judgments align with the
+majority of humans and could serve as a good al-
+ternative for automated software design evaluation.
+
+4.3 Analysis
+
+Our experiments reveal several challenges faced
+by LLMs, such as difficulties in generating ac-
+curate Makefiles and Gradle files, handling func-
+tion redefinitions, and managing file references in
+multi-file repositories. Models also struggle with
+correct function parameter usage, naming conven-
+tions, type handling, and managing variable scope.
+Furthermore, they frequently fabricate variables or
+misinterpret data files, leading to hallucination is-
+sues. For more detailed experimental findings and
+
+w/ Tie
+F‡
+
+G†
+
+w/o Tie
+F
+G
+
+GPT-4-Turbo
+
+97.9
+
+97.9
+
+100.0
+
+100.0
+
+CodeLlama-7B-Instruct
+CodeLlama-13B-Instruct
+CodeLlama-34B-Instruct
+
+DeepSeek-Coder-1.3B-Instruct
+DeepSeek-Coder-6.7B-Instruct
+DeepSeek-Coder-33B-Instruct
+
+4.2
+18.8
+39.6
+
+16.7
+35.4
+52.1
+
+8.3
+14.6
+33.3
+
+16.7
+35.4
+50.0
+
+4.2
+10.5
+33.3
+
+5.5
+31.6
+53.8
+
+4.5
+5.3
+21.4
+
+5.6
+29.4
+50.0
+
+Agree w/ Human Majority
+
+60.4
+
+51.6
+
+79.2
+
+83.2
+
+Table 7: Win rate of pairwise comparison against GPT-
+3.5-Turbo on Software Desgin on a subset of DevEval .
+Results are averaged across different repositories and
+sub-tasks uniformly. †: general principles. ‡: faithful-
+ness. w/ Tie: inconsistent results are considered as a tie.
+We also report agreement with Human Majority.
+
+analysis, please refer to the Appendix E.
+
+5 Conclusion
+
+The DevEval framework presents a leap forward
+in studying LLMs within the domain of automated
+software development. By employing a multi-stage
+evaluation process, DevEval comprehensively as-
+sesses LLMs across a spectrum of tasks including
+design, environment setup, implementation, and
+testing. Empirical findings reveal that pre-trained
+models like GPT-4-Turbo are still confronted with
+substantial challenges within DevEval. Through
+analysis, we identify models’ limitations in under-
+standing the complex repository structures and han-
+dling the nuanced demands of comprehensive soft-
+ware development. These insights elucidate critical
+pathways for future model development.
+
+6 Limitations
+
+One limitation of our work is the limited number
+of repositories used in the study, with only 22 cu-
+rated examples across four programming languages.
+This relatively small dataset may not fully capture
+the wide variety of challenges and complexities
+present in real-world software development. Al-
+though we selected diverse repositories to represent
+different domains and programming paradigms, a
+broader and more extensive collection of reposi-
+tories would provide a more comprehensive eval-
+uation of LLM performance. Future work could
+address this by incorporating additional reposito-
+ries to better generalize the findings.
+
+References
+
+Jacob Austin, Augustus Odena, Maxwell Nye, Maarten
+Bosma, Henryk Michalewski, David Dohan, Ellen
+Jiang, Carrie Cai, Michael Terry, Quoc Le, and
+Charles Sutton. 2021. Program synthesis with large
+language models. Preprint, arXiv:2108.07732.
+
+Maciej Besta, Nils Blach, Ales Kubicek, Robert Ger-
+stenberger, Lukas Gianinazzi, Joanna Gajda, Tomasz
+Lehmann, Michal Podstawski, Hubert Niewiadomski,
+Piotr Nyczyk, et al. 2023. Graph of thoughts: Solv-
+ing elaborate problems with large language models.
+arXiv preprint arXiv:2308.09687.
+
+Federico Cassano, John Gouwar, Daniel Nguyen,
+Sy Duy Nguyen, Luna Phipps-Costin, Donald Pinck-
+ney, Ming-Ho Yee, Yangtian Zi, Carolyn Jane An-
+derson, Molly Q. Feldman, Arjun Guha, Michael
+Greenberg, and Abhinav Jangda. 2023. Multipl-e: A
+scalable and polyglot approach to benchmarking neu-
+ral code generation. IEEE Transactions on Software
+Engineering, 49:3675–3691.
+
+Mark Chen, Jerry Tworek, Heewoo Jun, Qiming
+Yuan, Henrique Ponde de Oliveira Pinto, Jared Ka-
+plan, Harri Edwards, Yuri Burda, Nicholas Joseph,
+Greg Brockman, et al. 2021. Evaluating large
+language models trained on code. arXiv preprint
+arXiv:2107.03374.
+
+Cheng-Han Chiang and Hung-yi Lee. 2023. Can large
+language models be an alternative to human evalua-
+tions? arXiv preprint arXiv:2305.01937.
+
+Yangruibo Ding, Zijian Wang, Wasi Uddin Ahmad, Han-
+tian Ding, Ming Tan, Nihal Jain, Murali Krishna Ra-
+manathan, Ramesh Nallapati, Parminder Bhatia, Dan
+Roth, and Bing Xiang. 2023. Crosscodeeval: A di-
+verse and multilingual benchmark for cross-file code
+completion. ArXiv, abs/2310.11248.
+
+Daya Guo, Qihao Zhu, Dejian Yang, Zhenda Xie, Kai
+Dong, Wentao Zhang, Guanting Chen, Xiao Bi,
+Y. Wu, Y. K. Li, Fuli Luo, Yingfei Xiong, and Wen-
+feng Liang. 2024. Deepseek-coder: When the large
+language model meets programming – the rise of
+code intelligence. Preprint, arXiv:2401.14196.
+
+Dan Hendrycks, Steven Basart, Saurav Kadavath, Man-
+tas Mazeika, Akul Arora, Ethan Guo, Collin Burns,
+Samir Puranik, Horace He, Dawn Song, and Jacob
+Steinhardt. 2021. Measuring coding challenge com-
+petence with apps. NeurIPS.
+
+Sirui Hong, Mingchen Zhuge, Jonathan Chen, Xiawu
+Zheng, Yuheng Cheng, Ceyao Zhang, Jinlin Wang,
+Zili Wang, Steven Ka Shing Yau, Zijuan Lin, Liyang
+Zhou, Chenyu Ran, Lingfeng Xiao, Chenglin Wu,
+and Jürgen Schmidhuber. 2023. Metagpt: Meta pro-
+gramming for a multi-agent collaborative framework.
+Preprint, arXiv:2308.00352.
+
+Carlos E Jimenez, John Yang, Alexander Wettig,
+Shunyu Yao, Kexin Pei, Ofir Press, and Karthik
+
+Narasimhan. 2023. Swe-bench: Can language mod-
+els resolve real-world github issues? arXiv preprint
+arXiv:2310.06770.
+
+Yuhang Lai, Chengxi Li, Yiming Wang, Tianyi Zhang,
+Ruiqi Zhong, Luke Zettlemoyer, Scott Yih, Daniel
+Fried, Si yi Wang, and Tao Yu. 2022. Ds-1000: A
+natural and reliable benchmark for data science code
+generation. ArXiv, abs/2211.11501.
+
+Guohao Li, Hasan Abed Al Kader Hammoud, Hani
+Itani, Dmitrii Khizbullin, and Bernard Ghanem. 2023.
+Camel: Communicative agents for" mind" explo-
+ration of large scale language model society. arXiv
+preprint arXiv:2303.17760.
+
+Jiawei Liu, Chunqiu Steven Xia, Yuyao Wang, and Ling-
+ming Zhang. 2023a. Is your code generated by chat-
+gpt really correct? rigorous evaluation of large lan-
+guage models for code generation. arXiv preprint
+arXiv:2305.01210.
+
+Tianyang Liu, Canwen Xu, and Julian McAuley.
+2023b. Repobench: Benchmarking repository-
+level code auto-completion systems. arXiv preprint
+arXiv:2306.03091.
+
+Yizhou Liu, Pengfei Gao, Xinchen Wang, Jie Liu,
+Yexuan Shi, Zhao Zhang, and Chao Peng. 2024.
+Marscode agent: Ai-native automated bug fixing.
+Preprint, arXiv:2409.00899.
+
+Yuliang Liu, Xiangru Tang, Zefan Cai, Junjie Lu, Yichi
+Zhang, Yan Shao, Zexuan Deng, Helan Hu, Zengx-
+ian Yang, Kaikai An, Ruijun Huang, Shuzheng Si,
+Sheng Chen, Haozhe Zhao, Zheng Li, Liang Chen,
+Yiming Zong, Yan Wang, Tianyu Liu, Zhiwei Jiang,
+Baobao Chang, Yujia Qin, Wangchunshu Zhou, Yilun
+Zhao, Arman Cohan, and Mark B. Gerstein. 2023c.
+Ml-bench: Large language models leverage open-
+source libraries for machine learning tasks. ArXiv,
+abs/2311.09835.
+
+Shuai Lu, Daya Guo, Shuo Ren, Junjie Huang, Alexey
+Svyatkovskiy, Ambrosio Blanco, Colin Clement,
+Dawn Drain, Daxin Jiang, Duyu Tang, et al. 2021.
+Codexglue: A machine learning benchmark dataset
+arXiv
+for code understanding and generation.
+preprint arXiv:2102.04664.
+
+André Miranda and João Pimentel. 2018. On the use of
+package managers by the c++ open-source commu-
+nity. In Proceedings of the 33rd Annual ACM Sym-
+posium on Applied Computing, pages 1483–1491.
+
+Niklas Muennighoff, Qian Liu, Qi Liu, Armel Ze-
+baze, Qinkai Zheng, Binyuan Hui, Terry Yue Zhuo,
+Swayam Singh, Xiangru Tang, Leandro von Werra,
+and S. Longpre. 2023. Octopack: Instruction tuning
+code large language models. ArXiv, abs/2308.07124.
+
+OpenAI. 2023. Openai gpt.
+
+Chen Qian, Xin Cong, Wei Liu, Cheng Yang, Weize
+Chen, Yusheng Su, Yufan Dang, Jiahao Li, Juyuan
+Xu, Dahai Li, Zhiyuan Liu, and Maosong Sun. 2023a.
+
+Pengcheng Yin, Wen-Ding Li, Kefan Xiao, A. Eashaan
+Rao, Yeming Wen, Kensen Shi, Joshua Howland,
+Paige Bailey, Michele Catasta, Henryk Michalewski,
+Oleksandr Polozov, and Charles Sutton. 2022. Nat-
+ural language to code generation in interactive data
+science notebooks. ArXiv, abs/2212.09248.
+
+Fengji Zhang, B. Chen, Yue Zhang, Jin Liu, Daoguang
+Zan, Yi Mao, Jian-Guang Lou, and Weizhu Chen.
+2023. Repocoder: Repository-level code completion
+through iterative retrieval and generation. In Con-
+ference on Empirical Methods in Natural Language
+Processing.
+
+Yuntong Zhang, Haifeng Ruan, Zhiyu Fan, and Abhik
+Roychoudhury. 2024. Autocoderover: Autonomous
+program improvement. Preprint, arXiv:2404.05427.
+
+Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan
+Zhuang, Zhanghao Wu, Yonghao Zhuang, Zi Lin,
+Zhuohan Li, Dacheng Li, Eric Xing, et al. 2023a.
+Judging llm-as-a-judge with mt-bench and chatbot
+arena. arXiv preprint arXiv:2306.05685.
+
+Qinkai Zheng, Xiao Xia, Xu Zou, Yuxiao Dong, Shan
+Wang, Yufei Xue, Zihan Wang, Lei Shen, Andi
+Wang, Yang Li, et al. 2023b. Codegeex: A pre-
+trained model for code generation with multilin-
+gual evaluations on humaneval-x. arXiv preprint
+arXiv:2303.17568.
+
+Communicative agents for software development.
+Preprint, arXiv:2307.07924.
+
+Chen Qian, Yufan Dang, Jiahao Li, Wei Liu, Weize
+Chen, Cheng Yang, Zhiyuan Liu, and Maosong
+Sun. 2023b. Experiential co-learning of software-
+developing agents. arXiv preprint arXiv:2312.17025.
+
+Winston W Royce. 1987. Managing the development of
+large software systems: concepts and techniques. In
+Proceedings of the 9th international conference on
+Software Engineering, pages 328–338.
+
+Baptiste Roziere, Jonas Gehring, Fabian Gloeckle, Sten
+Sootla, Itai Gat, Xiaoqing Ellen Tan, Yossi Adi,
+Jingyu Liu, Tal Remez, Jérémy Rapin, et al. 2023.
+Code llama: Open foundation models for code. arXiv
+preprint arXiv:2308.12950.
+
+Lin Shi, Chiyu Ma, Wenhua Liang, Weicheng Ma,
+and Soroush Vosoughi. 2024. Judging the judges:
+A systematic investigation of position bias in pair-
+wise comparative assessments by llms. Preprint,
+arXiv:2406.07791.
+
+Peiyi Wang, Lei Li, Liang Chen, Dawei Zhu, Binghuai
+Lin, Yunbo Cao, Qi Liu, Tianyu Liu, and Zhifang Sui.
+2023. Large language models are not fair evaluators.
+arXiv preprint arXiv:2305.17926.
+
+Xingyao Wang, Boxuan Li, Yufan Song, Frank F. Xu,
+Xiangru Tang, Mingchen Zhuge, Jiayi Pan, Yueqi
+Song, Bowen Li, Jaskirat Singh, Hoang H. Tran,
+Fuqiang Li, Ren Ma, Mingzhang Zheng, Bill Qian,
+Yanjun Shao, Niklas Muennighoff, Yizhe Zhang,
+Binyuan Hui, Junyang Lin, Robert Brennan, Hao
+Peng, Heng Ji, and Graham Neubig. 2024a. Open-
+devin: An open platform for ai software developers
+as generalist agents. Preprint, arXiv:2407.16741.
+
+Zhiruo Wang, Shuyan Zhou, Daniel Fried, and Graham
+Neubig. 2022. Execution-based evaluation for open-
+domain code generation. In Conference on Empirical
+Methods in Natural Language Processing.
+
+Zihao Wang, Shaofei Cai, Guanzhou Chen, Anji Liu,
+Xiaojian Ma, and Yitao Liang. 2024b. Describe,
+explain, plan and select: Interactive planning with
+large language models enables open-world multi-task
+agents. Preprint, arXiv:2302.01560.
+
+John Yang, Carlos E. Jimenez, Alexander Wettig, Kilian
+Lieret, Shunyu Yao, Karthik Narasimhan, and Ofir
+Press. 2024. Swe-agent: Agent-computer interfaces
+enable automated software engineering. Preprint,
+arXiv:2405.15793.
+
+John Yang, Akshara Prabhakar, Karthik Narasimhan,
+Intercode: Standardizing
+and Shunyu Yao. 2023.
+and benchmarking interactive coding with execution
+feedback. ArXiv, abs/2306.14898.
+
+Shunyu Yao, Dian Yu, Jeffrey Zhao, Izhak Shafran,
+Thomas L Griffiths, Yuan Cao, and Karthik
+Narasimhan. 2023. Tree of thoughts: Deliberate
+problem solving with large language models. arXiv
+preprint arXiv:2305.10601.
+
+Appendix Table of Contents
+
+Appendix
+
+A Software Engineering Tasks with a
+
+.
+
+.
+
+.
+
+.
+
+.
+
+Running Example
+A.1 Software Design .
+
+. .
+A.1.1 Class Diagrams . . . .
+A.1.2 Sequence Diagrams . .
+A.1.3 Architecture Design .
+.
+. .
+. . .
+
+A.2 Software Development
+.
+A.3 Quality Assurance .
+
+.
+.
+
+.
+
+B Dataset
+
+B.1 Dataset Construction .
+.
+B.2 Dataset Statistics
+
+.
+
+.
+
+C The Baseline System
+
+D Software Design Evaluation
+
+E Experimental Discussions
+E.1 Model Capacity .
+.
+.
+E.2 Instruction Following .
+.
+E.3 Hallucination . .
+E.4 Limitations in Testing .
+
+.
+
+.
+
+.
+
+.
+.
+
+.
+. .
+. . .
+
+.
+.
+.
+.
+
+.
+. .
+. . .
+. .
+.
+. . .
+
+F Repositories statistics in DevEval
+
+11
+11
+11
+13
+13
+13
+14
+
+15
+15
+15
+
+15
+
+16
+
+16
+16
+18
+19
+19
+
+20
+
+A Software Engineering Tasks with a
+
+Running Example
+
+We describe concepts of software engineering tasks
+using one of the subjects of DevEval, named Actor
+Relationship Game. The Actor Relationship Game
+is a Java-based application that allows users to ex-
+plore connections between popular actors through
+their movie collaborations, using data from The
+Movie Database (TMDB) API. It constructs an
+actor graph and identifies the shortest path of rela-
+tionships between any two actors.
+
+A.1 Software Design
+
+Software design is the process by which an agent
+creates a specification of a software artifact, in-
+tended to accomplish goals, using a set of primitive
+components and subject to constraints. It is a phase
+in the software development lifecycle that bridges
+the gap between software requirements analysis
+and the actual implementation of the software sys-
+tem.
+
+During the software design phase, software en-
+gineers or designers define the way a software ap-
+plication will work to meet the specified require-
+ments in the form of a Product Requirement Docu-
+ment (PRD). They create diagrams that determine
+the data structures, software architecture, interface
+designs, and module specifications with Unified
+Markup Language (UML) diagrams.
+
+A good software design is crucial as it impacts
+the quality, maintainability, performance, scalabil-
+ity, and robustness of the software product. It facil-
+itates a smoother implementation phase, allows for
+better understanding and communication among
+team members, and helps in identifying potential
+issues early in the development process.
+
+A.1.1 Class Diagrams
+Class diagrams are a cornerstone of object-oriented
+design, offering a static snapshot of the system
+structure. These diagrams illustrate the classes
+within the system, their attributes, methods, and
+the relationships among the classes, such as inheri-
+tance and associations. Class diagrams are instru-
+mental in providing an abstract representation of
+the system’s components and their interactions, fa-
+cilitating a deeper understanding of the software’s
+overall architecture and design patterns.
+
+Figure 2 shows the class diagram of the Ac-
+tor Relationship Game repository. This UML
+
+Figure 2: UML Class Diagram for the Example Repository
+
+Figure 3: UML Sequence Diagram for the Example Repository
+
+class diagram delineates the architecture of a
+system designed to model and analyze the net-
+work of relationships between actors and movies
+through an Actor Graph.
+It encompasses
+classes such as ‘Actor‘ and ‘Movie‘ to represent
+individual entities, alongside an ActorGraph
+
+class that serves as a repository and manage-
+ment
+layer for these entities and their asso-
+ciations. Utility and operational classes like
+ActorGraphUtil, GameplayInterface,
+and GraphCreation provide mechanisms for
+manipulating the graph—ranging from data inges-
+
+appears in10..*contains10..*contains10..*usesusesmodifiesusesActor-String id-String name-Set movieIds+getId()+getName()+getMovieIds()+setId()+setName()+setMovieIds()Movie-String id-String title-Set actorIds+getId()+getTitle()+getActorIds()+setId()+setTitle()+setActorIds()ActorGraph-Map actors-Map movies-Map nameToIdMap-Map idToNameMap+addActor()+addMovie()+getActorIdByName()+getActorNameById()+getAllActorNames()+addActorToMovie()+findConnectionWithPath()ActorGraphUtil+main()+loadGraph()+writeActorsToFile()GameplayInterface-ActorGraph actorGraph+setActorGraph()+loadGraph()+findConnections()+main()GraphCreation-TMDBApi tmdbApi-ActorGraph actorGraph+createGraph()+populateGraphWithActors()+processActorElement()+populateGraphWithMoviesForActor()+processMovieElement()+saveGraphToFile()+main()TMDBApi-OkHttpClient client-String apiKey+getMoviesByActorId()+searchPopularActors()MainGameplayInterfaceActorGraphTMDBApiGraphCreationActorGraphUtilMainGameplayInterfaceActorGraphTMDBApiGraphCreationActorGraphUtilcreateGraph()searchPopularActors()return popular actors dataaddActor()addMovie()addActorToMovie()saveGraphToFile()return actorGraph.serloadGraph()findConnectionWithPath()return connection pathdisplay resultstion using the TMDBApi to utility functions and
+gameplay interfaces that leverage the graph for
+various applications. The relationships between
+classes, including associations, aggregations, and
+dependencies, are meticulously outlined to depict
+interactions such as actors appearing in movies and
+the construction and utilization of the actor-movie
+graph for finding connections and supporting game-
+play or analysis tasks.
+
+A.1.2 Sequence Diagrams
+
+Sequence diagrams, different than class diagrams,
+focus on the dynamic aspects of the system. They
+depict how objects interact with each other across
+time, outlining the sequence of messages ex-
+changed between objects to accomplish a specific
+functionality or process within the system. Se-
+quence diagrams are invaluable for visualizing and
+analyzing the flow of operations, timing constraints,
+and the interaction patterns among system compo-
+nents, making them essential for detailed behav-
+ioral analysis.
+
+is
+
+The
+
+diagram
+
+sequence
+
+Actor
+of
+Relationship Game repository
+illus-
+trated in Figure 3. This diagram illustrates the flow
+of operations for creating, populating, and utilizing
+an actor-movie graph. Initially, the Main function
+triggers the graph creation process by calling
+createGraph() on the GraphCreation
+module, which then interacts with the TMDBApi to
+fetch popular actors’ data. Upon receiving this data,
+GraphCreation populates the ActorGraph
+with actors, movies, and their associations.
+After constructing the graph, GraphCreation
+delegates the responsibility of saving this graph
+to a file to ActorGraphUtil, which then
+returns a serialized file (actorGraph.ser)
+back to Main. Subsequently, Main instructs
+the GameplayInterface to load this graph
+and use it to find connections between actors via
+findConnectionWithPath(), a method in
+ActorGraph. The path found is then returned to
+GameplayInterface, which finally displays
+the results back in the Main function. This
+sequence encapsulates a complete lifecycle
+through data population
+from graph creation,
+and serialization, to utilization for finding actor
+connections, showcasing a systematic approach to
+managing and analyzing actor-movie relationships.
+
+A.1.3 Architecture Design
+
+Architecture design using file tree representation
+refers to a method of visualizing and organizing
+the structural layout of a software system’s com-
+ponents in a hierarchical format. This approach
+delineates the organization of software modules,
+packages, libraries, and other assets in a tree-like
+structure, where each node represents a file or a
+directory containing more files or directories. Such
+a representation is crucial in conveying the archi-
+tectural blueprint of a software project, illustrating
+how its various parts are interrelated.
+
+The text-based representation of the file tree for
+the Actor Relationship Game repository, including
+test classes for each Java class, is shown as below.
+
+/
+
+.gitignore
+
+src
+
+acceptanceTest
+
+java
+
+Actor_relationship_game
+
+ARG_AcceptanceTest.java
+
+main
+
+java
+
+Actor_relationship_game
+
+Actor.java
+
+Movie.java
+
+ActorGraph.java
+
+ActorGraphUtil.java
+
+GameplayInterface.java
+
+GraphCreation.java
+
+TMDBApi.java
+
+test
+
+java
+
+Actor_relationship_game
+
+ActorTest.java
+
+MovieTest.java
+
+ActorGraphTest.java
+
+ActorGraphUtilTest.java
+
+GameplayInterfaceTest.java
+
+GraphCreationTest.java
+
+TMDBApiTest.java
+
+build.gradle
+
+README.md
+
+A.2 Software Development
+
+Software development is the comprehensive pro-
+cess of programming, documenting, optimization,
+and fixing involved in creating and maintaining
+applications, frameworks, or other software com-
+ponents. It encompasses all the activities that re-
+
+sult in software products and involves a series of
+steps known as the software development lifecycle
+(SDLC).
+
+• Environment Setup is the process of prepar-
+ing and configuring the necessary hardware
+and software tools required to build and run
+software applications. This setup is crucial to
+provide a consistent, controlled, and efficient
+workspace for developers to code, test, and
+deploy their applications. The environment
+can be set up on an individual’s local machine,
+on a remote server, or in a containerized envi-
+ronment.
+
+• Implementation is when developers write
+code according to the software design doc-
+uments, using programming languages and
+tools suitable for the repository.
+
+A.3 Quality Assurance
+
+Quality Assurance (QA) is the systematic process
+of ensuring that the software being developed meets
+the specified quality standards and requirements
+before it is released.
+
+Software testing is an integral part of QA; in-
+volves the execution of a software component or
+system component to evaluate one or more proper-
+ties of interest. Software testing typically includes:
+
+• Unit Testing is the process of testing indi-
+vidual units or components of a software ap-
+plication to ensure their behaviors. A unit is
+the smallest testable part of any software and
+usually has one or a few inputs and usually a
+single output. In procedural programming, a
+unit could be an entire module, but it is more
+commonly an individual function or proce-
+dure.
+
+• Acceptance Testing is a level of software test-
+ing where a system is tested for acceptability.
+It provides the final assurance that the soft-
+ware meets the PRD and is ready for use by
+end-users.
+
+the unit
+
+Code Listing 1 is part of
+
+test
+suite for the Actor Relationship Game Reposi-
+tory, specifically designed to validate the func-
+the Actor class.
+tionality of
+Using the
+it defines two test cases:
+JUnit
+testActorIdAndName and testMovieIds.
+The first test, testActorIdAndName, instanti-
+ates an Actor object with a specific ID and name
+
+framework,
+
+("101" and "John Doe", respectively) and asserts
+that the getId() and getName() methods cor-
+rectly return these values, ensuring the actor’s iden-
+tity is accurately stored and retrievable. The second
+test, testMovieIds, creates another Actor ob-
+ject and adds two movie IDs ("201" and "202") to
+the actor’s list of movie IDs. It then verifies that
+these movie IDs are indeed associated with the ac-
+tor by checking if the actor’s getMovieIds()
+set contains the added IDs. Together, these tests
+check the integrity of the Actor class’s basic func-
+tionalities: maintaining an actor’s identity and man-
+aging their associated movie IDs.
+
+Listing 1: Example Unit Test
+
+package Actor_relationship_game;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class ActorTest {
+
+@Test
+void testActorIdAndName() {
+
+Actor actor = new Actor("101", "John Doe");
+assertEquals("101", actor.getId());
+assertEquals("John Doe", actor.getName());
+
+}
+
+@Test
+void testMovieIds() {
+
+Actor actor = new Actor("102", "Jane Smith")
+
+;
+
+actor.getMovieIds().add("201");
+actor.getMovieIds().add("202");
+assertTrue(actor.getMovieIds().contains("201
+
+"));
+
+assertTrue(actor.getMovieIds().contains("202
+
+"));
+
+}
+
+}
+
+In Code Listing 2, the example acceptance test
+is designed to verify the functionality of gener-
+ating and comparing actor lists from graph data.
+It employs the runGradleTask method to exe-
+cute specific Gradle tasks for creating graph data
+and generating actor lists into specified file paths,
+using parameters for file names to differentiate
+between reference and test data. The test first
+runs the runGraphCreation task with paths
+for both reference and test graphs, followed by
+the runActorGraphUtil task to generate ac-
+tor lists from these graphs into specified file paths.
+Once the actor lists are generated, the test reads
+lines from both the reference and test actor list files
+and then iterates through each line in the reference
+actor list, followed by an assertion that each actor
+from the reference list is also present in the test
+list. This process effectively checks the integrity
+and consistency of the actor list generation feature
+by ensuring that the test actor list replicates the
+reference list accurately, thereby validating the ap-
+plication’s capability to process and output graph-
+
+related data correctly.
+
+Listing 2: Example Acceptance Test
+
+@Test
+public void testActorList() throws IOException,
+
+InterruptedException{
+runGradleTask("runGraphCreation -PfileName="+
+
+referenceGraphPath);
+
+runGradleTask("runGraphCreation -PfileName="+
+
+testGraphPath);
+
+runGradleTask("runActorGraphUtil -PgraphPath="+
+
+referenceGraphPath+" -PfilePath="+
+referenceActorPath);
+
+runGradleTask("runActorGraphUtil -PgraphPath="+
+testGraphPath+" -PfilePath="+testActorPath)
+;
+
+List<String> referenceLines = Files.readAllLines
+
+(Paths.get(referenceActorPath));
+
+List<String> testLines = Files.readAllLines(
+
+Paths.get(testActorPath));
+
+for (String referenceLine:referenceLines){
+assertTrue(containsLine(testLines,
+
+referenceLine));
+
+}
+
+}
+
+B Dataset
+
+B.1 Dataset Construction
+
+The data preparation process in our work consists
+of three distinct phases: repository preparation,
+code cleanup, and document preparation.
+
+The initial phase, repository preparation, in-
+volves selecting high-quality, well-structured can-
+didate repositories from a GitHub dump. Recog-
+nizing the impracticality of constructing a reposi-
+tory from scratch, we employed a filtering process
+to identify suitable candidates. Moreover, we im-
+posed a constraint on the total number of lines of
+code to ensure the repositories’ complexity remains
+manageable, facilitating the evaluation of current
+LLMs.
+
+During the code cleanup phase, our postgraduate
+student annotators were tasked with setting up the
+required environment as stipulated in the reposito-
+ries’ README files. They then executed the code
+to verify its functionality. Following this sanity
+check, the annotators were instructed to meticu-
+lously refine the code repositories. This refinement
+included the removal of unnecessary auxiliary files.
+To ascertain code quality, the annotators were also
+required to run existing unit and acceptance tests,
+or to develop additional tests, ensuring they meet
+the standards of the oracle test and achieve satisfac-
+tory coverage.
+
+The final phase, document preparation, involved
+the creation of standard software design documents,
+namely, UML class and sequence diagrams, and
+
+architecture designs, for each repository. We pro-
+vide annotators with specific guidelines and tem-
+plates for these documents. The annotators were
+responsible for ensuring that these design docu-
+ments corresponds accurately and cohesively with
+the respective code repositories.
+
+B.2 Dataset Statistics
+
+In Table 2, we present an exhaustive statistical
+breakdown of our datasets. DevEval contains a col-
+lection of 22 curated repositories, spanning across
+four widely-used programming languages (Python,
+C/C++, Java, JavaScript) and a diverse range of do-
+mains. The dataset is characterized by its multi-file
+structure. The Python repositories in our dataset
+are relatively straightforward, with each repository
+comprising approximately two files and an aver-
+age of 276 lines of code. In contrast, the reposi-
+tories pertaining to statically-typed programming
+languages, namely C/C++ and Java, are more com-
+plex, featuring an increased count of code files
+and lines. For JavaScript, our usage of the Vue.js
+framework necessitates that models adeptly navi-
+gate the framework’s templates and development
+paradigms. Consequently, JavaScript repositories
+exhibit the highest number of code files and lines,
+posing a substantial challenge for LLMs. Addition-
+ally, we have prepared extensive reference accep-
+tance and unit tests for each repository to facilitate
+rigorous evaluation of the implementation task.
+
+C The Baseline System
+
+We introduce our baseline system formulated for
+DevEval, building upon the foundations of Chat-
+Dev (Qian et al., 2023a,b). ChatDev is a virtual,
+chat-powered software development system that
+adheres to the conventional waterfall model. It bi-
+furcates the development process into four primary
+tasks (dubbed as phrases in ChatDev): design, cod-
+ing, testing, and documentation. Within this sys-
+tem, multiple LLM agents assume diverse roles
+such as programmers, reviewers, and testers, perti-
+nent to each phase. ChatDev is characterized by its
+utilization of a chat chain mechanism, which seg-
+ments each phase into smaller, atomic tasks. This
+approach enables context-sensitive, multi-turn dia-
+logues between two distinct roles, facilitating the
+proposal and validation of solutions for individual
+tasks.
+
+In contrast to ChatDev, our development of base-
+line system incorporates several features and en-
+
+hancements. We have restructured the task design
+to align closely with the evaluation criteria of De-
+vEval. Specifically, this includes the integration
+of comprehensive input to the system, exempli-
+fied by well-structured PRDs. This integration is
+crucial in addressing and examining the issue of
+hallucination in controlled experimental settings.
+Moreover, our baseline system expands upon the ca-
+pabilities of ChatDev, supporting a wider range of
+tasks, including standard Object-Oriented program-
+ming designs (UML class and sequence diagrams),
+repository planning (architecture design), environ-
+ment setup, and acceptance testing. A significant
+advancement in our baseline system is its compat-
+ibility with multiple programming languages and
+their corresponding runtime environments. This
+feature is coupled with the provision of comprehen-
+sive execution feedback to the system.
+
+Implementation Details We utilize LMDeploy
+for the deployment of CodeLlama and DeepSeek-
+Coder models.7 Acknowledging the potential for
+extensive input context in DevEval tasks, we config-
+ure the context length to 32K for these models. For
+the Software Design task, we set the temperature
+parameter to 0.2, while for the remaining four tasks,
+we use a temperature of 0. Other hyperparameters
+in the experiment are maintained at default settings.
+All code-related tasks are rigorously evaluated in
+an isolated sandbox environment, utilizing Docker
+technology.
+
+D Software Design Evaluation
+
+We follow previous work (Zheng et al., 2023a) to
+conduct a pairwise comparison to determine which
+response is better, focusing on the metrics of gen-
+eral principles and faithfulness (see the correspond-
+ing prompts in Figures 4, 5, 6). To reduce the
+expenditure of the OpenAI GPT API and human
+effort, the scope of our evaluation was confined to
+a subset of our dataset. This process involves 192
+pairs across eight repositories, eight models, and
+three sub-tasks. Regarding the LLM judge, we use
+GPT-4-Turbo as the judge and GPT-3.5-Turbo as
+the baseline model. To mitigate the issue of po-
+sition bias (Zheng et al., 2023a; Shi et al., 2024),
+i.e., LLM judges preferring response at a certain
+position regardless of the content, the evaluation
+was executed in a dual mode, evaluating each pair
+twice in different orders (384 pairs in total), with in-
+consistent decisions being considered as a tie. For
+
+7https://github.com/InternLM/lmdeploy
+
+the human evaluation, we shuffle the order of two
+responses and annotate each pair thrice to obtain
+the human majority.
+
+The customized LLM-as-a-Judge prompt for
+evaluating software design is detailed in Fig. 7,
+structured to facilitate pairwise comparisons in
+accordance with predefined evaluation guidelines.
+The LLM’s judgments are extracted by employing
+regular expressions to identify the selection spec-
+ified after "Choice:" within the judges’ responses.
+
+E Experimental Discussions
+
+E.1 Model Capacity
+
+Challenges in Creating C/C++ Makefile and
+Java Gradle LLMs often face challenges in gen-
+erating accurate Makefile for C/C++ and Gradle
+files for Java. Frequently, the generated files are
+deficient in critical components like source code
+files, necessary dependencies and essential tasks.
+In C/C++ and Java repositories, approximately
+90% of compilation and execution errors can be
+attributed to these issues. We find that even GPT-
+4-Turbo occasionally fail in basic syntax errors on
+compilation files. This is potentially caused by in-
+sufficient training data related to these compilation
+tools.
+
+Function Redefinition in Multi-file Repositories
+Models face significant challenges in multi-file
+repositories contexts, particularly with function re-
+definitions. Specifically, if a global function is
+required for the entire repository, it can be defined
+in any file, and other files just need to correctly
+reference it. But they tend to redundantly imple-
+ment the same function across multiple files, suit-
+able for single-file repositories but erroneous in
+multi-file scenarios. In C/C++, models incorrectly
+handle header (.h) and implementation (.cpp) files,
+leading to redundant declarations and conflicting
+implementations. These issues highlight a gap in
+the models’ understanding of file-specific roles in
+programming languages.
+
+File Reference and Linkage Errors Correct file
+referencing is essential in multi-file programming
+repositories. Models, especially those with larger
+parameters, generally perform well in establishing
+basic reference logic, such as using “import” in
+Python and “#include” in C++. However, without
+review, reference errors are common, likely due to
+the models’ sequential code generation approach,
+
+Figure 4: Evaluation Guidance for UML Class.
+
+Figure 5: Evaluation Guidance for UML Sequence.
+
+which limits their ability to correct earlier mistakes.
+More complex reference issues also arise. Mod-
+els often struggle to differentiate between global
+functions and class methods, leading to reference
+errors when attempting to access class methods
+directly. These errors are challenging to rectify
+
+through review. This indicates a need for mod-
+els to better grasp the intricacies of programming
+language structures and conventions.
+
+DevBench@TestpublicvoidtestActorList()throwsIOException,InterruptedException{runGradleTask("runGraphCreation-PfileName="+referenceGraphPath);runGradleTask("runGraphCreation-PfileName="+testGraphPath);runGradleTask("runActorGraphUtil-PgraphPath="+referenceGraphPath+"-PfilePath="+referenceActorPath);runGradleTask("runActorGraphUtil-PgraphPath="+testGraphPath+"-PfilePath="+testActorPath);List<String>referenceLines=Files.readAllLines(Paths.get(referenceActorPath));List<String>testLines=Files.readAllLines(Paths.get(testActorPath));for(StringreferenceLine:referenceLines){assertTrue(containsLine(testLines,referenceLine));}}B.MetricsofSoftwareDesignEvaluationEvaluationGuidanceforUMLClassGeneralPrinciples•CohesionandDecoupling:Thedesignshouldaimforhighcohesionwithinindividualclassesandlowcouplingbetweendifferentclasses.Highcohesionensuresthateachclassisdedicatedtoasingulartaskorconcept,enhancingclarityandfunctionality.Lowcouplingreducesdependenciesamongclasses,facilitatingeasiermaintenanceandscalability.•Complexity:Utilizemetricssuchasthetotalnumberofclasses,theaveragenumberofmethodsperclass,andthedepthoftheinheritancetreetoevaluatecomplexity.It’simportanttodiscernbetweenconceptualclassesandattributes;noteverynounshouldbecomeaclass.Thecomplexitylevelshouldbeappropriatelybalanced,aligningwiththespecificrequirementsdetailedintherepository’sProductRequirementDocument(PRD).•Practicability:Apracticaldesignshouldbereadableandunderstandable,offeringaclearandcomprehensiverepre-sentationofthesoftware’sstructures,functionalities,andbehaviors.Thisenhanceseaseinprogramming,testing,andmaintenance.Modularityshouldbeevident,witheachcomponentservingadistinctfunction,streamliningthedevelopmentprocess.Interfacesneedtobedesignedforsimplicity,facilitatingsmoothinteractionswithinthesoftwareandwithexternalenvironments.Thedesignmustalsosupportrobusttestingstrategies,enablingthoroughvalidationthroughunitandacceptancetests,ensuringthedesign’sviabilityinreal-worldapplications.Faithfulness•EnsurethatthedesignalignswiththegivenPRDstrictly,achievingallthefunctionalitiesbasedontherequirementswithoutmakinganyhallucinationsandadditions.EnsurethattheconceptualclassesandtheirrelationshipsaccuratelyrepresenttheessentialsoutlinedinthePRD.Thisincludesadetailedfocusontheassociationsbetweenclasses,theircardinalities,andthetypesofrelationshipssuchasinheritance,aggregation,andcomposition.Clarityinclassnamesandtheoptionalinclusionofattributesarekeyforaligningwiththerepository’svision.16DevBenchEvaluationGuidanceforUMLSequenceGeneralPrinciples•UniformityandIntegration:Thedesignshoulddemonstrateaconsistentstyleandintegratedapproach,ensuringallcomponentsworkseamlesslytogether.•CohesionandDecoupling:Evaluatethesequencediagramforitscohesionwithinsequencesandcouplingbetweendifferentpartsofthesystem.Thegoalistoensureeachsequenceisfocused,withminimaldependenciesbetweendifferentsystemcomponents.Striveforhighcohesionwithinsequencesandlowcouplingbetweenthem.•Interactioncomplexity:Thismetricassessestheinteractioncomplexityofthesequencediagram,focusingonthenumberofmessages,depthofnestedcalls,andthenumberofparticipatingobjects.Italsoexamineshowthesequenceofmessagesandtherolesofkeyobjectsareportrayedintheseinteractions.Theideallevelofcomplexityshouldbeinlinewiththespecificrequirementsdetailedintherepository’sPRD•Practicability:Thiscomprehensivemetricincludesaspectsofreadability,understandability,classandmethodrepresentation,andtheoverallclarityindepictingsysteminteractionsandfunctionalities.Evaluatethediagram’seaseofinterpretationfordevelopment,testing,andmaintenance,itsabilitytorepresentthefunctionalityandpurposeofeachclass,documentobjectcreationinstances,anddemonstratethemodularityandinterfacesimplicitythatsupportefficientandreliablesystemoperation.Faithfulness•Evaluatehowaccuratelyandcomprehensivelythesequencediagramreflectsthesystem’sintendedbehaviorandrequirementsspecifiedinthePRD.Thisincludeshowwellitcapturessystemevents,bothwithandwithoutparameters,andtheaccuracywithwhichitreflectstheimpactoftheseeventsonthesystem’sbehavior.AlsoEvaluatehowaccuratelyandcomprehensivelythesequencediagramreflectsthestructuraldesignoutlinedinthegivenUMLclassdiagrams,ensuringacoherentandconsistentdevelopmentprocess.EvaluationGuidanceforArchitectureDesignGeneralPrinciples•UniformityandIntegration:Thedesignshoulddemonstrateaconsistentstyleandintegratedapproach,ensuringallcomponentsworkseamlesslytogether,ensuringhighcohesionanddecoupling.•DistinctionBetweenDesignandCoding:Recognizethatthedesignprocessisdistinctfromcoding;gooddesignlaysthegroundworkforeffectivecodingbutisnotsynonymouswithit.•Practicability:Evaluatethearchitecture’spracticabilitybyassessingitsorganization,readabilityandmodularity,andefficiency.Thedesignshouldfeaturealogicalandclearstructure,evidencedbyawell-organizedfiletreeanddistinctclasslocationsinproperdirectories.•Conformance:Evaluatethearchitectureforitsconformancetocommunityandindustrystandards.Thefiletreestructure,codingpracticesincludingnamingconventions,documentationandotherstructuralelementsshouldadheretothewidelyacceptedconventionsbytheopen-sourcecommunityandbestpracticesoftheprogramminglanguageused,suchasC/C++,Python,JavaandJavaScript.Faithfulness•ThearchitecturemustbeinstrictaccordancewiththegivenPRDandUMLclassdiagrams.ItshouldaccuratelyreflecttherequirementsspecifiedinthePRDandthestructuraldesignoutlinedintheUMLdiagrams,ensuringacoherentandconsistentdevelopmentprocess.17Figure 6: Evaluation Guidance for Architecture Design.
+
+Figure 7: LLM-as-a-Judge prompt for software design evaluation
+
+E.2
+
+Instruction Following
+
+Naming Errors Proper naming in code is crucial
+for readability and maintainability. Larger models,
+like GPT-4-Turbo, while capable of generating syn-
+tactically correct code, exhibit deficiencies in this
+
+area. It inaccurately modifies function and variable
+names, disrupting the code’s functionality. For in-
+stance, in “Graph BFS DFS”, we instruct the use
+of the “top()” method for stack access, yet GPT-
+4-Turbo incorrectly labels it as “getTop()”. Fur-
+
+DevBenchEvaluationGuidanceforUMLSequenceGeneralPrinciples•UniformityandIntegration:Thedesignshoulddemonstrateaconsistentstyleandintegratedapproach,ensuringallcomponentsworkseamlesslytogether.•CohesionandDecoupling:Evaluatethesequencediagramforitscohesionwithinsequencesandcouplingbetweendifferentpartsofthesystem.Thegoalistoensureeachsequenceisfocused,withminimaldependenciesbetweendifferentsystemcomponents.Striveforhighcohesionwithinsequencesandlowcouplingbetweenthem.•Interactioncomplexity:Thismetricassessestheinteractioncomplexityofthesequencediagram,focusingonthenumberofmessages,depthofnestedcalls,andthenumberofparticipatingobjects.Italsoexamineshowthesequenceofmessagesandtherolesofkeyobjectsareportrayedintheseinteractions.Theideallevelofcomplexityshouldbeinlinewiththespecificrequirementsdetailedintherepository’sPRD•Practicability:Thiscomprehensivemetricincludesaspectsofreadability,understandability,classandmethodrepresentation,andtheoverallclarityindepictingsysteminteractionsandfunctionalities.Evaluatethediagram’seaseofinterpretationfordevelopment,testing,andmaintenance,itsabilitytorepresentthefunctionalityandpurposeofeachclass,documentobjectcreationinstances,anddemonstratethemodularityandinterfacesimplicitythatsupportefficientandreliablesystemoperation.Faithfulness•Evaluatehowaccuratelyandcomprehensivelythesequencediagramreflectsthesystem’sintendedbehaviorandrequirementsspecifiedinthePRD.Thisincludeshowwellitcapturessystemevents,bothwithandwithoutparameters,andtheaccuracywithwhichitreflectstheimpactoftheseeventsonthesystem’sbehavior.AlsoEvaluatehowaccuratelyandcomprehensivelythesequencediagramreflectsthestructuraldesignoutlinedinthegivenUMLclassdiagrams,ensuringacoherentandconsistentdevelopmentprocess.EvaluationGuidanceforArchitectureDesignGeneralPrinciples•UniformityandIntegration:Thedesignshoulddemonstrateaconsistentstyleandintegratedapproach,ensuringallcomponentsworkseamlesslytogether,ensuringhighcohesionanddecoupling.•DistinctionBetweenDesignandCoding:Recognizethatthedesignprocessisdistinctfromcoding;gooddesignlaysthegroundworkforeffectivecodingbutisnotsynonymouswithit.•Practicability:Evaluatethearchitecture’spracticabilitybyassessingitsorganization,readabilityandmodularity,andefficiency.Thedesignshouldfeaturealogicalandclearstructure,evidencedbyawell-organizedfiletreeanddistinctclasslocationsinproperdirectories.•Conformance:Evaluatethearchitectureforitsconformancetocommunityandindustrystandards.Thefiletreestructure,codingpracticesincludingnamingconventions,documentationandotherstructuralelementsshouldadheretothewidelyacceptedconventionsbytheopen-sourcecommunityandbestpracticesoftheprogramminglanguageused,suchasC/C++,Python,JavaandJavaScript.Faithfulness•ThearchitecturemustbeinstrictaccordancewiththegivenPRDandUMLclassdiagrams.ItshouldaccuratelyreflecttherequirementsspecifiedinthePRDandthestructuraldesignoutlinedintheUMLdiagrams,ensuringacoherentandconsistentdevelopmentprocess.17Please evaluate the two responses (Response 1, Response 2) based on the provided scoring criteria.Scoring criteria: <Evaluating Guidance>- If the response is incomplete or misses any required key component, regard it as a bad one.- If the response is verbose and/or repetitive, consider it negatively based on the extent.- If the response is well-formatted and clearly-structured, give it extra credit.Important: You should act as an IMPARTIAL judge and be as OBJECTIVE as possible. AVOID ANY POSITION BIASES and ensure that the ORDER in which the responses were presented DOES NOT influence your decision.Please choose from the following two options based on the scoring criteria:- A. Response 1 is better than Response 2.- B. Response 2 is better than Response 1.- C. Tie. [Only for 3-option cases]Question:<Question Start> {question} <Question End>Response 1:<Response 1 Start> {response 1} <Response 1 End>Response 2:<Response 2 Start> {response 2} <Response 2 End>Reference answer [If provided]:<Reference Answer Start> {reference answer} <Reference Answer End>Please provide detailed reasons for your choice. Also, you should pay adequate and the same attention to both responses. Your output should be in the following format:Choice: AReason:1. xxxxx2. xxxxx......Figure 8: Performance Break Down on Different Languages. The results are averaged across all repositories and
+weighted by the number of code lines
+
+thermore, the model’s lack of attention to plurals
+and capitalization aggravates these errors. Despite
+reviews, this issue remains inadequately addressed.
+
+Function Parameters and Overloading Errors
+We observe that even some large models, such as
+GPT-4-Turbo, neglect the correct number of func-
+tion parameters, missing critical ones. Function
+overloading is another similar nuanced aspect that
+many models mishandle. They often overlook the
+necessity of multiple constructors or methods with
+varying parameters. For example, in a task like
+“area_calculation”, models fail to create both pa-
+rameterized and parameterless constructors, focus-
+ing solely on the former. This oversight is not sig-
+nificantly rectified in the review stages, as models
+mistakenly attribute the errors to the test program.
+They stubbornly resist correcting their generated
+code, even when provided with clear instructions.
+
+Type Errors Models demonstrate a lack of sen-
+sitivity to type conversions, especially in strongly-
+typed languages like C/C++. Errors in matching
+const types and misusing pointer types are com-
+mon, and these missteps are not readily resolved
+in the review process. However, in weakly-typed
+languages like Python, such issues are less critical
+but still present a concern for code accuracy.
+
+Variable Scope and Lifecycle Mismanagement
+Models frequently misuse variables beyond their in-
+tended scope or lifecycle. For example, they might
+attempt to use a loop control variable outside its
+loop. Another issue is the misunderstanding of pri-
+
+vate and public members in classes, where models
+inappropriately access private elements from out-
+side the class. This indicates a gap in the models’
+understanding of encapsulation and scope manage-
+ment in object-oriented programming.
+
+E.3 Hallucination
+
+Fabrication of Variables A significant challenge
+is the models’ propensity to fabricate non-existent
+local variables, a problem typically rectified during
+review. This issue suggests a fundamental limita-
+tion in the models’ sequential generation process.
+Unable to retroactively integrate essential variable
+definitions, the models end up introducing imag-
+inary variables in the code, resulting in apparent
+inaccuracies.
+
+Misinterpretation of Data Files Models also ex-
+hibit a tendency to incorrectly interpret data files
+as Python libraries. They attempt to import meth-
+ods from these non-existent libraries, leading to
+further reference errors. This behavior underscores
+the intricacy involved in handling file references
+accurately within code generation tasks.
+
+E.4 Limitations in Testing
+
+In Acceptance Testing task, we employ an
+execution-based evaluation method for the gener-
+ated tests, foregoing manual quality assessments.
+This approach assumes a test is valid if it can accu-
+rately assess standard implementation code. How-
+ever, we observed that smaller models, such as
+DeepSeek-Coder-6.7B-Instruct, tend to game this
+
+PythonJavaScriptC++Java05101520Pass@ Accept. TestingPythonC++Java0246810121416Pass@ Unit TestGPT-3.5-TurboGPT-4-TurboDeepSeek-Coder-33B-InstructCodeLlama-34B-Instructmethod. They set arbitrary criteria and invariably
+provide positive feedback, thereby circumventing
+a genuine evaluation.
+
+Larger models like GPT-4-Turbo fell short of our
+expectations. They persistently recall and utilize
+methods in the original repository code, instead of
+our specially designed versions, leading to frequent
+import errors. This issue is exemplified in our tests
+with the “GeoText” and “Stocktrends” repositories.
+We modified the original repositories by remov-
+ing “__init__.py” files, expecting models could
+correctly handle import relationships without them,
+based on our provided file structures. However, the
+models continued to follow the import logic of the
+original repositories, leading to hallucination and
+inaccurate test generation. This indicates a training
+data bias, where these models are predisposed to
+original repository code and show a reluctance to
+adjust to new circumstance.
+
+To prevent meaningless but executable testing
+code, structured test templates with explicit instruc-
+tions and incomplete assertion statements can po-
+tentially guide and force models toward meaningful
+test generation.
+
+F Repositories statistics in DevEval
+
+Table 8 shows the repository statistics within De-
+vEval.
+
+Text
+
+Language
+
+Domain
+
+#code
+files
+
+#code
+lines
+
+#code
+tokens
+
+#acceptance
+tests
+
+#unit
+tests
+
+Unit test
+coverage
+
+TextCNN
+
+ArXiv digest
+
+chakin
+
+readtime
+
+hone
+
+Stocktrends
+
+GeoText
+
+lice
+
+PSO
+
+Python
+
+Python
+
+Python
+
+Python
+
+Python
+
+Python
+
+Python
+
+Python
+
+Python
+
+DL, NLP
+
+SE, API
+
+NLP
+
+ALGO
+
+SE
+
+ALGO
+
+NLP
+
+SE
+
+ALGO
+
+hybrid images
+
+Python
+
+ALGO, CV
+
+Actor Relationship
+Game
+
+Leftist Trees and
+Fibonacci Heaps
+Comparison
+
+Redis
+
+idcenter
+
+image
+similarity
+
+xlsx2csv
+
+people
+management
+
+Area
+Calculation
+
+Java
+
+ALGO, API
+
+Java
+
+ALGO
+
+Java
+
+Java
+
+Java
+
+SE, DB
+
+SE
+
+SE, CV
+
+C/C++
+
+SE, DB
+
+C/C++
+
+SE
+
+Graph BFS DFS
+
+C/C++
+
+ALGO
+
+Logistic Management
+System
+
+listen-now-frontend
+
+register
+
+C/C++
+
+JS
+
+JS
+
+SE
+
+Web
+
+Web
+
+5
+
+1
+
+1
+
+3
+
+4
+
+1
+
+2
+
+2
+
+2
+
+1
+
+8
+
+3
+
+9
+
+4
+
+3
+
+403
+
+198
+
+62
+
+284
+
+274
+
+384
+
+470
+
+376
+
+168
+
+144
+
+1566
+
+901
+
+225
+
+920
+
+844
+
+1350
+
+1701
+
+1329
+
+578
+
+746
+
+493
+
+1453
+
+632
+
+2009
+
+779
+
+333
+
+2546
+
+1140
+
+382
+
+1397
+
+6
+
+7
+
+5
+
+7
+
+6
+
+6
+
+540
+
+2043
+
+162
+
+307
+
+667
+
+2828
+
+630
+
+2007
+
+232
+
+223
+
+492
+
+741
+
+C/C++
+
+SE
+
+10
+
+476
+
+1440
+
+1
+
+4
+
+1
+
+4
+
+5
+
+2
+
+5
+
+6
+
+1
+
+1
+
+4
+
+2
+
+1
+
+3
+
+2
+
+5
+
+7
+
+3
+
+5
+
+7
+
+1
+
+3
+
+10
+
+38
+
+1
+
+8
+
+7
+
+7
+
+4
+
+25
+
+5
+
+19
+
+16
+
+2
+
+17
+
+4
+
+2
+
+8
+
+9
+
+3
+
+22
+
+17
+
+0
+
+0
+
+99
+
+94
+
+86
+
+95
+
+90
+
+85
+
+98
+
+88
+
+93
+
+90
+
+64.32
+
+45.32
+
+78.6
+
+54.2
+
+71.34
+
+95.17
+
+95.14
+
+90.48
+
+/
+
+99.11
+
+/
+
+/
+
+Table 8: Repository statistics within DevEval
+
+
