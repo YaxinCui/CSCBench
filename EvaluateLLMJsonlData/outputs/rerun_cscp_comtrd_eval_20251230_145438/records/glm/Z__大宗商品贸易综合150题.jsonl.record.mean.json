@@ -1,0 +1,53 @@
+{
+  "axis": "Z",
+  "subject": "大宗商品贸易综合150题",
+  "file": "/home/windows/CSCBench/EvaluateLLMJsonlData/Z轴-基础学科能力测试/大宗商品贸易综合150题.jsonl",
+  "model": "glm",
+  "prompt_lang": "auto",
+  "n_runs": 2,
+  "n_ok": 2,
+  "exit_code": 0,
+  "elapsed_s_mean": 2811.641,
+  "elapsed_s_stdev": 243.68,
+  "overall_acc_mean": 0.99,
+  "overall_acc_stdev": 0.004666904755831171,
+  "overall_total": 150,
+  "log_stdout": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/logs/glm/Z__大宗商品贸易综合150题.jsonl.run0.stdout.txt",
+  "log_stderr": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/logs/glm/Z__大宗商品贸易综合150题.jsonl.run0.stderr.txt",
+  "record_json": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/records/glm/Z__大宗商品贸易综合150题.jsonl.record.mean.json",
+  "created_at": "2025-12-30T19:08:31",
+  "runs": [
+    {
+      "axis": "Z",
+      "subject": "大宗商品贸易综合150题",
+      "file": "/home/windows/CSCBench/EvaluateLLMJsonlData/Z轴-基础学科能力测试/大宗商品贸易综合150题.jsonl",
+      "model": "glm",
+      "prompt_lang": "auto",
+      "run_idx": 0,
+      "exit_code": 0,
+      "elapsed_s": 2983.949,
+      "overall_acc": 0.9867,
+      "overall_total": 150,
+      "pred_out": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/preds/glm/Z__大宗商品贸易综合150题.jsonl.run0.pred.jsonl",
+      "log_stdout": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/logs/glm/Z__大宗商品贸易综合150题.jsonl.run0.stdout.txt",
+      "log_stderr": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/logs/glm/Z__大宗商品贸易综合150题.jsonl.run0.stderr.txt",
+      "record_json": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/records/glm/Z__大宗商品贸易综合150题.jsonl.run0.record.json"
+    },
+    {
+      "axis": "Z",
+      "subject": "大宗商品贸易综合150题",
+      "file": "/home/windows/CSCBench/EvaluateLLMJsonlData/Z轴-基础学科能力测试/大宗商品贸易综合150题.jsonl",
+      "model": "glm",
+      "prompt_lang": "auto",
+      "run_idx": 1,
+      "exit_code": 0,
+      "elapsed_s": 2639.334,
+      "overall_acc": 0.9933,
+      "overall_total": 150,
+      "pred_out": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/preds/glm/Z__大宗商品贸易综合150题.jsonl.run1.pred.jsonl",
+      "log_stdout": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/logs/glm/Z__大宗商品贸易综合150题.jsonl.run1.stdout.txt",
+      "log_stderr": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/logs/glm/Z__大宗商品贸易综合150题.jsonl.run1.stderr.txt",
+      "record_json": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/records/glm/Z__大宗商品贸易综合150题.jsonl.run1.record.json"
+    }
+  ]
+}
