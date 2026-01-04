@@ -1,0 +1,51 @@
+{
+  "axis": "Z",
+  "subject": "大宗商品贸易综合150题",
+  "file": "/home/windows/CSCBench/EvaluateLLMJsonlData/Z轴-基础学科能力测试/大宗商品贸易综合150题.jsonl",
+  "model": "gemini",
+  "prompt_lang": "auto",
+  "n_runs": 2,
+  "n_ok": 2,
+  "exit_code": 0,
+  "elapsed_s_mean": 1999.9155,
+  "elapsed_s_stdev": 34.09032502778465,
+  "overall_acc_mean": 0.9867,
+  "overall_acc_stdev": 0.0,
+  "overall_total": 150,
+  "record_json": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/records/gemini/Z__大宗商品贸易综合150题.jsonl.record.mean.json",
+  "created_at": "2026-01-04T15:48:00",
+  "runs": [
+    {
+      "axis": "Z",
+      "subject": "大宗商品贸易综合150题",
+      "file": "/home/windows/CSCBench/EvaluateLLMJsonlData/Z轴-基础学科能力测试/大宗商品贸易综合150题.jsonl",
+      "model": "gemini",
+      "prompt_lang": "auto",
+      "run_idx": 0,
+      "exit_code": 0,
+      "elapsed_s": 2024.021,
+      "overall_acc": 0.9867,
+      "overall_total": 150,
+      "pred_out": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/preds/gemini/Z__大宗商品贸易综合150题.jsonl.run0.pred.jsonl",
+      "log_stdout": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/logs/gemini/Z__大宗商品贸易综合150题.jsonl.run0.stdout.txt",
+      "log_stderr": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/logs/gemini/Z__大宗商品贸易综合150题.jsonl.run0.stderr.txt",
+      "record_json": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/records/gemini/Z__大宗商品贸易综合150题.jsonl.run0.record.json"
+    },
+    {
+      "axis": "Z",
+      "subject": "大宗商品贸易综合150题",
+      "file": "/home/windows/CSCBench/EvaluateLLMJsonlData/Z轴-基础学科能力测试/大宗商品贸易综合150题.jsonl",
+      "model": "gemini",
+      "prompt_lang": "auto",
+      "run_idx": 1,
+      "exit_code": 0,
+      "elapsed_s": 1975.81,
+      "overall_acc": 0.9867,
+      "overall_total": 150,
+      "pred_out": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/preds/gemini/Z__大宗商品贸易综合150题.jsonl.run1.pred.jsonl",
+      "log_stdout": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/logs/gemini/Z__大宗商品贸易综合150题.jsonl.run1.stdout.txt",
+      "log_stderr": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/logs/gemini/Z__大宗商品贸易综合150题.jsonl.run1.stderr.txt",
+      "record_json": "/home/windows/CSCBench/EvaluateLLMJsonlData/outputs/rerun_cscp_comtrd_eval_20251230_145438/records/gemini/Z__大宗商品贸易综合150题.jsonl.run1.record.json"
+    }
+  ]
+}

@@ -48,7 +48,7 @@
 %
 % and set <dim> to something 5cm or larger.
 
-\title{CSCBench: A Process--Variety--Cognition Benchmark for Commodity Supply Chain Reasoning}
+\title{CSCBench: A PVC Diagnostic Benchmark for Commodity Supply Chain Reasoning}
 
 % Author information can be set in various styles:
 % For several authors from the same institution:
@@ -137,31 +137,30 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Large Language Models (LLMs) have achieved remarkable success in static knowledge domains, yet their capability in \textbf{commodity supply chains (CSCs)}---a domain governed by commodity-specific specifications, institutional rules, and time-sensitive logistics constraints---remains under-explored. Unlike general supply chains, CSC decision-making often requires integrating industrial logic (e.g., quality grades and blending) with market institutions (e.g., exchange rules and contract terms) across highly heterogeneous varieties. We introduce \textbf{CSCBench}, a benchmark for evaluating LLMs in commodity supply chains, structured by a \textbf{PVC 3D Evaluation Framework}---\textbf{P}rocess, \textbf{V}ariety, and \textbf{C}ognition. The Process axis aligns tasks with the SCOR lifecycle \citep{noauthor_scor_2010}; the Variety axis spans multiple commodity universes with authoritative exchange guidebooks; and the Cognition axis follows Bloom's revised taxonomy \citep{anderson_taxonomy_2001} from knowledge retrieval to strategic decision-making. We benchmark representative frontier and open-source LLMs under a direct prompting setting and provide PVC-aligned analyses. We observe strong performance on the Process and Cognition axes but substantial degradation on the Variety axis, especially on Freight Agreements. CSCBench serves as a foundational yardstick for measuring and improving LLM capabilities in the trillion-dollar commodity sector.
+Large Language Models (LLMs) have achieved remarkable success in general benchmarks, yet their competence in commodity supply chains (CSCs)---a domain governed by institutional rule systems and feasibility constraints---remains under-explored. CSC decisions are shaped jointly by process stages (e.g., planning, procurement, delivery), variety-specific rules (e.g., contract specifications and delivery grades), and reasoning depth (from retrieval to multi-step analysis and decision selection). We introduce \textbf{CSCBench}, a 2.3K+ single-choice benchmark for CSC reasoning, instantiated through our PVC 3D Evaluation Framework (Process, Variety, and Cognition). The Process axis aligns tasks with SCOR+Enable \citep{noauthor_scor_2010}; the Variety axis operationalizes commodity-specific rule systems under coupled \emph{material--information--financial} constraints \citep{cooper_supply_1997}, grounded in authoritative exchange guidebooks/rulebooks and industry reports; and the Cognition axis follows Bloom's revised taxonomy \citep{anderson_taxonomy_2001}. Evaluating representative LLMs under a direct prompting setting, we observe strong performance on the Process and Cognition axes but substantial degradation on the Variety axis, especially on Freight Agreements. CSCBench provides a diagnostic yardstick for measuring and improving LLM capabilities in this high-stakes domain.
 \end{abstract}
 
 \section{Introduction}
 
-Commodity supply chains (CSCs) move trillions of dollars of energy, metals, and agricultural products each year and underpin many downstream industries. Unlike many consumer-product supply chains, CSC decisions are tightly constrained by \textbf{institutional and compliance rules} and \textbf{variety-specific specifications}: exchange contract terms and delivery rules, quality grades and penalties, port and vessel constraints, and time-sensitive logistics. In practice, answering seemingly simple questions---e.g., identifying \textbf{quality penalties} in a delivery specification, determining whether a cargo is deliverable under a given contract, which shipping route is feasible under vessel/port constraints, or how a disruption shifts sourcing choices---requires reading and reasoning over technical rule texts. As Large Language Models (LLMs) become decision-support tools, reliably measuring their competence in this domain is increasingly important.
+Commodity supply chains (CSCs) move trillions of dollars of energy, metals, and agricultural products each year and underpin many downstream industries. Unlike many consumer-product supply chains, CSC decisions are jointly shaped by institutional and compliance rules and physical feasibility constraints (e.g., contract specifications and delivery grades, port/vessel constraints, and time-sensitive logistics), and often couple physical operations with financial pricing and risk management. In practice, answering seemingly simple questions---e.g., identifying quality penalties in a delivery specification, determining whether a cargo is deliverable under a given contract, which shipping route is feasible under vessel/port constraints, or how a disruption shifts sourcing choices---requires reading and reasoning over technical rule texts. As Large Language Models (LLMs) become decision-support tools, reliably measuring their competence in this domain and localizing failure modes is increasingly important.
 
 Despite rapid progress in LLM benchmarking, there is no rigorous, diagnostic evaluation standard tailored to commodity supply chains. Existing benchmarks generally fall into three categories, none of which adequately cover CSC reasoning under institutional rules and feasibility constraints:
 \begin{enumerate}[leftmargin=*,noitemsep]
-  \item \textbf{General knowledge benchmarks} (e.g., MMLU \citep{hendrycks_measuring_2020}, C-Eval \citep{huang_c-eval_2023}) are broad, but are not designed to diagnose \textbf{process-grounded} competence (e.g., Plan--Source--Make--Deliver) or rule-intensive, variety-specific decision constraints.
-  \item \textbf{Financial benchmarks} (e.g., FinEval \citep{guo_fineval_2025}, BizBench \citep{krumdick_bizbench_2024}) probe financial literacy, yet typically abstract away \textbf{operational feasibility} and \textbf{contractual rule texts} (contract specs, delivery grades, shipping terms) that govern commodity operations.
-  \item \textbf{Operations research datasets} excel at optimization over structured inputs, but rarely evaluate language-based interpretation of \textbf{real-world rules and narratives} or provide diagnostic slices aligned with industrial workflows.
+  \item \textbf{General knowledge benchmarks} (e.g., MMLU \citep{hendrycks_measuring_2020}, C-Eval \citep{huang_c-eval_2023}) are broad, but are not designed to diagnose process-grounded competence (e.g., SCOR+Enable stages) or rule-intensive, variety-specific decision constraints.
+  \item \textbf{Financial benchmarks} (e.g., FinEval \citep{guo_fineval_2025}, BizBench \citep{krumdick_bizbench_2024}) probe financial literacy, yet typically abstract away operational feasibility and contractual rule texts (contract specs, delivery grades, shipping terms) that govern commodity operations.
+  \item \textbf{Operations research datasets} excel at optimization over structured inputs, but rarely evaluate language-based interpretation of real-world rules and narratives or provide diagnostic slices aligned with industrial workflows.
 \end{enumerate}
 
-To bridge this gap, we introduce \textbf{CSCBench}, a benchmark dedicated to commodity supply chain reasoning. CSCBench is designed as a diagnostic framework instantiated through our \textbf{PVC (Process--Variety--Cognition) 3D Evaluation Framework}: (i) \textbf{Process} aligns tasks to an end-to-end operational lifecycle (SCOR \citep{noauthor_scor_2010}); (ii) \textbf{Variety} evaluates commodity-specific institutional and contractual constraints derived from authoritative documents (e.g., exchange guidebooks and contract specifications); and (iii) \textbf{Cognition} stratifies required reasoning depth following Bloom's revised taxonomy \citep{anderson_taxonomy_2001}. Using a unified multiple-choice interface, CSCBench supports interpretable slice-based reporting rather than a single opaque score.
+To bridge this gap, we introduce \textbf{CSCBench}, a benchmark dedicated to commodity supply chain reasoning. CSCBench is designed as a diagnostic framework instantiated through our PVC (Process--Variety--Cognition) 3D Evaluation Framework: (i) Process aligns tasks to an end-to-end operational lifecycle (SCOR+Enable \citep{noauthor_scor_2010}); (ii) Variety evaluates commodity-specific institutional and contractual constraints derived from authoritative documents (e.g., exchange guidebooks, contract specifications, and industry reports); and (iii) Cognition stratifies required reasoning depth following Bloom's revised taxonomy \citep{anderson_taxonomy_2001}. Using a unified single-choice format, CSCBench supports interpretable slice-based reporting rather than a single opaque score.
 
 \paragraph{Main finding.}
-Evaluating representative frontier and open-source LLMs under a direct prompting setting, we find that models perform strongly on \textbf{Process} and \textbf{Cognition} slices, but degrade substantially on the \textbf{Variety} axis. In particular, \textbf{Freight Agreements} is consistently the hardest sub-benchmark. This suggests that \textbf{commodity-specific institutional rules}---rather than generic language fluency---remain a primary bottleneck for practical deployment.
+Evaluating representative frontier and open-source LLMs under a direct prompting setting, we find that models perform strongly on the Process and Cognition slices, but degrade substantially on the Variety axis. In particular, Freight Agreements is consistently the hardest sub-benchmark. This suggests that commodity-specific institutional rules---rather than generic language fluency---remain a primary bottleneck for practical deployment.
 
 Our key contributions are:
 \begin{itemize}[leftmargin=*,noitemsep]
-  \item \textbf{PVC diagnostic framework}: We decompose CSC competence into \textbf{Process} (SCOR-aligned lifecycle \citep{noauthor_scor_2010}), \textbf{Variety} (commodity-specific institutional rule systems), and \textbf{Cognition} (Bloom-style depth \citep{anderson_taxonomy_2001}).
-  \item \textbf{A native-source benchmark}: CSCBench is curated from authoritative exchange guidebooks/rulebooks and professional exam materials, with a unified single-choice schema to enable scalable, reproducible evaluation.
-  \item \textbf{Representative commodity coverage}: We provide deep-dive anchors on \textbf{Iron Ore}, \textbf{Soybeans}, and \textbf{Freight Agreements (dry bulk shipping)} to expose variety-specific constraints.
-  \item \textbf{PVC-sliced analysis}: We report stage-, variety-, and cognition-level breakdowns, exposing that \textbf{commodity-specific institutional constraints}---rather than generic cognitive limitations---are the primary barrier for current LLMs in practical deployment.
+  \item \textbf{PVC diagnostic framework}: We decompose CSC competence into Process (SCOR+Enable-aligned lifecycle \citep{noauthor_scor_2010}), Variety (commodity-specific institutional rule systems under coupled material--information--financial constraints \citep{cooper_supply_1997}), and Cognition (Bloom-style depth \citep{anderson_taxonomy_2001}).
+  \item \textbf{A native-source benchmark}: CSCBench contains 2,300+ single-choice questions curated from authoritative exchange guidebooks/rulebooks, professional exam materials, and industry reports, enabling objective scoring under a unified schema.
+  \item \textbf{PVC-sliced analysis}: We report stage-, variety-, and cognition-level breakdowns, exposing that commodity-specific institutional constraints---rather than generic language fluency---remain a primary barrier for practical deployment.
 \end{itemize}
 
 \paragraph{Paper organization.}
@@ -172,7 +171,7 @@ Section~\ref{sec:related_work} reviews related benchmarks. Section~\ref{sec:pvc_
 
 \subsection{General and Domain-Specific LLM Evaluation}
 
-General benchmarks and evaluation suites such as MMLU \citep{hendrycks_measuring_2020}, C-Eval \citep{huang_c-eval_2023}, HELM \citep{liang2023holisticevaluationlanguagemodels}, and BIG-bench \citep{srivastava2023imitationgamequantifyingextrapolating} are widely used to track broad world knowledge and reasoning across academic subjects. Complementary platforms based on human preference or model-based judging (e.g., Chatbot Arena and MT-Bench \citep{chiang2024chatbotarenaopenplatform,zheng2023judgingllmasajudgemtbenchchatbot}) have further popularized interactive evaluations. While indispensable, these benchmarks are primarily \textbf{subject-centric} and do not align evaluation with end-to-end operational lifecycles (e.g., SCOR \citep{noauthor_scor_2010}) or report diagnostics that reflect real industrial workflows. As a result, strong performance on these suites provides limited evidence that a model can support process-grounded decisions in complex operational domains such as supply chains.
+General benchmarks and evaluation suites such as MMLU \citep{hendrycks_measuring_2020}, C-Eval \citep{huang_c-eval_2023}, HELM \citep{liang2023holisticevaluationlanguagemodels}, and BIG-bench \citep{srivastava2023imitationgamequantifyingextrapolating} are widely used to track broad world knowledge and reasoning across academic subjects. Complementary platforms based on human preference or model-based judging (e.g., Chatbot Arena and MT-Bench \citep{chiang2024chatbotarenaopenplatform,zheng2023judgingllmasajudgemtbenchchatbot}) have further popularized interactive evaluations. While indispensable, these benchmarks are primarily subject-centric and do not align evaluation with end-to-end operational lifecycles (e.g., SCOR \citep{noauthor_scor_2010}) or report diagnostics that reflect real industrial workflows. As a result, strong performance on these suites provides limited evidence that a model can support process-grounded decisions in complex operational domains such as supply chains.
 
 % NOTE / TODO (related US efforts; not necessarily "LLM benchmarks"):
 % DARPA has programs around critical materials / commodity supply chains that may be worth mentioning
@@ -181,11 +180,11 @@ General benchmarks and evaluation suites such as MMLU \citep{hendrycks_measuring
 % - CriticalMAAS (Critical Mineral Assessments with AI Support): https://www.darpa.mil/research/programs/critical-mineral-assessments-with-ai-support
 % - OPEN (Open Price Exploration for National Security): https://www.darpa.mil/news/2023/transparency-critical-materials-forecast
 
-Specialized benchmarks assess LLM competence under professional conventions in high-stakes domains. For example, MedBench \citep{cai_medbench_2024} and PubMedQA \citep{jin_pubmedqa_2019} evaluate biomedical knowledge and clinical-style QA; LawBench \citep{fei_lawbench_2024}, LegalBench \citep{guha_legalbench_2023}, and legal/contract benchmarks such as LexGLUE, ContractNLI, and CUAD \citep{chalkidis-etal-2022-lexglue,koreeda2021contractnlidatasetdocumentlevelnatural,hendrycks2021cuadexpertannotatednlpdataset} test legal language understanding and contractual reasoning; SciBench \citep{wang_scibench_2024} targets college-level scientific problem solving. Financial benchmarks such as FinEval \citep{guo_fineval_2025}, BizBench \citep{krumdick_bizbench_2024}, and FinQA \citep{chen2022finqadatasetnumericalreasoning} probe financial knowledge and quantitative reasoning. These efforts provide depth within their respective ontologies, but they do not treat \textbf{commodity-specific institutional rule systems} (e.g., exchange contract specifications, trading guides) and \textbf{operational feasibility constraints} (e.g., grades, delivery timing, logistics capacity) as first-class evaluation targets.
+Specialized benchmarks assess LLM competence under professional conventions in high-stakes domains. For example, MedBench \citep{cai_medbench_2024} and PubMedQA \citep{jin_pubmedqa_2019} evaluate biomedical knowledge and clinical-style QA; LawBench \citep{fei_lawbench_2024}, LegalBench \citep{guha_legalbench_2023}, and legal/contract benchmarks such as LexGLUE, ContractNLI, and CUAD \citep{chalkidis-etal-2022-lexglue,koreeda2021contractnlidatasetdocumentlevelnatural,hendrycks2021cuadexpertannotatednlpdataset} test legal language understanding and contractual reasoning; SciBench \citep{wang_scibench_2024} targets college-level scientific problem solving. Financial benchmarks such as FinEval \citep{guo_fineval_2025}, BizBench \citep{krumdick_bizbench_2024}, and FinQA \citep{chen2022finqadatasetnumericalreasoning} probe financial knowledge and quantitative reasoning. These efforts provide depth within their respective ontologies, but they do not treat commodity-specific institutional rule systems (e.g., exchange contract specifications, trading guides) and operational feasibility constraints (e.g., grades, delivery timing, logistics capacity) as first-class evaluation targets.
 
 \subsection{Supply Chain Decision-Making and Constraint-Grounded Reasoning}
 
-Supply chain research traditionally evaluates decision-making via optimization and quantitative models \citep{simchi-levi_managing_2004}, often over structured numerical inputs (demands, costs, capacities), which does not capture a model's ability to interpret natural-language market narratives, contracts, and exceptions. This gap is especially pronounced in \textbf{commodity} supply chains: unlike many general (consumer-product) supply chains where product attributes are relatively stable, commodity operations are tightly governed by \textbf{variety-specific institutional rule systems} (e.g., exchange contract specifications, delivery grades, chartering/freight terms) and by time-sensitive feasibility constraints (quality, timing, and logistics capacity). Conversely, generic reasoning benchmarks such as GSM8K \citep{cobbe_training_2021}, BIG-Bench Hard \citep{suzgun_challenging_2023}, and StrategyQA \citep{geva_strategyqa_2021} probe multi-step reasoning but are largely constraint-agnostic. Commodity supply chains therefore require \textbf{domain-grounded} reasoning under explicit operational and institutional constraints, where a common failure mode is producing fluent yet infeasible answers. CSCBench addresses this gap by providing a unified, PVC-decomposed evaluation that localizes failures by \emph{process stage}, \emph{commodity variety}, and \emph{cognitive depth}.
+Supply chain research traditionally evaluates decision-making via optimization and quantitative models \citep{simchi-levi_managing_2004}, often over structured numerical inputs (demands, costs, capacities), which does not capture a model's ability to interpret natural-language market narratives, contracts, and exceptions. This gap is especially pronounced in commodity supply chains: unlike many general (consumer-product) supply chains where product attributes are relatively stable, commodity operations are tightly governed by variety-specific institutional rule systems (e.g., exchange contract specifications, delivery grades, chartering/freight terms) and by time-sensitive feasibility constraints (quality, timing, and logistics capacity). Conversely, generic reasoning benchmarks such as GSM8K \citep{cobbe_training_2021}, BIG-Bench Hard \citep{suzgun_challenging_2023}, and StrategyQA \citep{geva_strategyqa_2021} probe multi-step reasoning but are largely constraint-agnostic. Commodity supply chains therefore require domain-grounded reasoning under explicit operational and institutional constraints, where a common failure mode is producing fluent yet infeasible answers. CSCBench addresses this gap by providing a unified, PVC-decomposed evaluation that localizes failures by \emph{process stage}, \emph{commodity variety}, and \emph{cognitive depth}.
 
 \begin{figure*}[t]
   \centering
@@ -270,51 +269,18 @@ Supply chain research traditionally evaluates decision-making via optimization a
 \section{The PVC 3D Evaluation Framework}
 \label{sec:pvc_framework}
 
-To evaluate LLMs in commodity supply chains---a domain with coupled \emph{physical} and \emph{financial} constraints---we propose the \textbf{PVC (Process--Variety--Cognition) 3D Evaluation Framework}. The three axes are designed to be largely orthogonal and jointly diagnostic: the \textbf{Process (X)} axis asks \emph{where} a task sits in the end-to-end workflow; the \textbf{Variety (Y)} axis asks \emph{which} commodity universe and rule system it belongs to; and the \textbf{Cognition (Z)} axis asks \emph{how deeply} the model must reason to answer it. This decomposition supports interpretable reporting: a strong overall score can still hide bottlenecks concentrated in specific process stages, varieties, or reasoning depths.
+To evaluate LLMs in commodity supply chains---a domain governed by institutional rules and feasibility constraints---we propose the \textbf{PVC (Process--Variety--Cognition) 3D Evaluation Framework}. PVC decomposes competence into three complementary and interpretable slices: the \textbf{Process (X)} axis locates a task within an end-to-end workflow, the \textbf{Variety (Y)} axis captures the commodity-specific rule and constraint regime, and the \textbf{Cognition (Z)} axis characterizes the depth of cognitive operations required to answer the question. This decomposition supports diagnostic reporting beyond a single aggregate score. Axis-level scores are macro-averages over their sub-benchmarks (Figure~\ref{fig:pvc_framework}).
 
-\paragraph{Why three dimensions?}
-In practice, failures in commodity supply chain reasoning typically stem from three non-substitutable sources: (i) \emph{process misalignment} (reasoning under the wrong SCOR stage), (ii) \emph{variety/rule mismatch} (confusing commodity-specific terminology and rule systems), and (iii) \emph{insufficient cognitive depth} (stopping at shallow retrieval or template application instead of multi-step reasoning and synthesis). PVC explicitly separates these factors to enable actionable diagnosis rather than a single opaque score.
-
-\subsection{X-Axis: SCOR-Aligned End-to-End Process}
-Most existing benchmarks organize tasks by subject or document source, but rarely by a formal process model. For the X-axis, we adopt the \textbf{Supply Chain Operations Reference (SCOR) model} \citep{noauthor_scor_2010} as the backbone and specialize each stage to commodity trading and risk management:
-\begin{itemize}[leftmargin=*,noitemsep]
-  \item \textbf{Plan}: supply--demand balancing, macro interpretation, and market planning under uncertainty.
-  \item \textbf{Source}: procurement and contracting (Incoterms, quality/grade clauses, landed-cost logic, and credit constraints).
-  \item \textbf{Make}: processing and industrial economics (yields, substitution/value-in-use, and margin/spread arithmetic).
-  \item \textbf{Deliver}: logistics and spatial arbitrage (routes, port constraints, freight indices, basis, and timing windows).
-  \item \textbf{Return/Enable}: risk/finance/compliance (hedging, trade finance, governance, and regulatory constraints).
-\end{itemize}
-By aligning tasks with SCOR, CSCBench supports \textbf{process-level diagnosis}: we can pinpoint whether an LLM fails at macro planning, procurement math, logistics reasoning, or financial risk control.
+\subsection{X-Axis: SCOR+Enable-Aligned Process}
+For the X-axis, we adopt \textbf{SCOR+Enable} \citep{noauthor_scor_2010} as an explicit process backbone and align questions to end-to-end process stages (Plan/Source/Make/Deliver/Return/Enable), enabling process-level diagnosis. We instantiate this axis with three professional qualification sub-benchmarks (CIPS/CSCP/SCMP) that provide broad coverage of supply-chain decision-making along the workflow.
 
 
-\subsection{Y-Axis: Hierarchical Variety Taxonomy}
-
-The Y-axis captures the heterogeneity of commodity varieties, which differ drastically in physical properties, market structure, and pricing logic. Exhaustively covering all traded products is infeasible, so we adopt a representative sampling strategy:
-\paragraph{Why ``variety'' implies rules and institutions.}
-Following integrated supply chain theory, effective decision-making requires end-to-end coordination across \emph{material}, \emph{information}, and \emph{financial} flows \citep{cooper_supply_1997}. In commodity markets, these flows are concretized by \emph{institutional and contractual rule systems}---e.g., exchange contract specifications and delivery/grade standards, Incoterms and payment/credit clauses, and freight agreements/chartering terms. Therefore, the Variety axis is not merely a label of the underlying good; it operationalizes the \textbf{rule system} that governs feasible operations and risk.
-\begin{itemize}[leftmargin=*,noitemsep]
-  \item \textbf{Core anchors (deep-dive domains)}: We select three anchors that embody distinct market mechanics:
-  \begin{enumerate}[leftmargin=*,noitemsep]
-    \item \textbf{Iron Ore (policy- and capex-driven)}: an industrial bulk commodity sensitive to infrastructure cycles, regulation, and grade penalties/premia.
-    \item \textbf{Soybeans (seasonality- and weather-driven)}: an agricultural commodity with strong planting/harvesting cycles and weather-driven shocks.
-    \item \textbf{Freight Agreements (dry bulk shipping; network- and capacity-constrained)}: the logistics service layer linking bulk trades; pricing depends on fleet supply, routing constraints, and derived demand from cargo flows.
-  \end{enumerate}
-  For these anchors, we aim to cover representative questions across SCOR stages and cognition levels.
-  \item \textbf{Broad coverage (generalization set)}: Beyond the anchors, we include 20+ additional varieties (e.g., crude oil, copper, coal, gold, lithium), guided by major index and exchange taxonomies (domestic exchanges and S\&P GSCI). These tasks test transfer of core concepts such as inventory, basis, term structure, and substitution across asset classes.
-\end{itemize}
-This hierarchical taxonomy differentiates models that only handle headline commodities from those that generalize to long-tail niche varieties requiring deeper domain expertise.
+\subsection{Y-Axis: Variety as Rule- and Constraint-Consistency}
+Unlike the Process axis, the Y-axis focuses on \textbf{variety-specific constraint consistency} in a given commodity context: can a model make an executable judgment by adhering to institutional rule texts and feasibility conditions (e.g., contract specifications, delivery/grade clauses, and freight/settlement terms), rather than relying on generic knowledge alone? We operationalize this axis with a five-layer ladder (L1--L5) that progresses from basic definitions to more complex market mechanisms and business scenarios. The current release anchors on three deep-dive varieties---\textbf{Iron Ore}, \textbf{Soybeans}, and \textbf{Freight Agreements}---curated from publicly verifiable sources such as exchange rulebooks/guides, contract and delivery specifications, methodology documents, and industry reports.
 
 
-\subsection{Z-Axis: Cognitive Capability Pyramid}
-
-The Z-axis measures cognitive depth, moving from rote recall to strategic decision-making. We ground this hierarchy in Bloom's revised taxonomy \citep{anderson_taxonomy_2001} and further motivate it with \textbf{integrated supply chain theory}, which emphasizes cross-functional integration and end-to-end coordination in decision-making \citep{cooper_supply_1997}:
-\begin{itemize}[leftmargin=*,noitemsep]
-  \item \textbf{L1 --- Remember \& Understand}: retrieve and interpret definitions, contract parameters, and rulebook clauses (e.g., delivery grades, lot sizes, Incoterms).
-  \item \textbf{L2 --- Apply}: apply explicit rules and calculations (e.g., import parity, crack/crush spreads) and execute short, deterministic reasoning steps.
-  \item \textbf{L3 --- Analyze \& Evaluate}: perform multi-hop, domain-grounded reasoning over events and narratives (e.g., shock $\rightarrow$ supply expectations $\rightarrow$ premia $\rightarrow$ strategy changes).
-  \item \textbf{L4 --- Create}: synthesize decision-relevant strategies under uncertainty (e.g., hedging, inventory, and sourcing strategies with constraints).
-\end{itemize}
-By scoring models along this pyramid, CSCBench distinguishes systems that merely ``pass the exam'' at L1/L2 from those that can handle domain-grounded reasoning at L3/L4.
+\subsection{Z-Axis: Bloom-Grounded Cognitive Operations}
+The Z-axis characterizes the depth of \emph{cognitive operations} required by a question. We stratify items using Bloom's revised taxonomy \citep{anderson_taxonomy_2001} (e.g., understanding concepts/rules, applying calculations, and analyzing scenarios under constraints), while keeping the same objective single-choice format across all axes. We instantiate Z with five course-style sub-benchmarks: \textbf{Supply Chain Management} (SCM; inventory/planning and operations basics), \textbf{Logistics} (transportation and warehousing basics), \textbf{International Trade} (trade terms and settlement basics), \textbf{Commodity Trade} (spot mechanisms and trading practice), and \textbf{Futures \& Options} (derivatives and hedging basics).
 
 % Figure 2: Data construction pipeline (placeholder, two-column)
 \begin{figure*}[t]
@@ -328,7 +294,7 @@ By scoring models along this pyramid, CSCBench distinguishes systems that merely
 \section{Data Construction Pipeline}
 \label{sec:data_pipeline}
 
-To support \textbf{domain validity}, \textbf{auditability}, and \textbf{standardized evaluation}, we construct CSCBench with a \textbf{native-source, prompt-driven, human-verified} pipeline. The current release is \textbf{evaluation-only}: CSCBench is provided as a single test set (no training/validation split).
+To support \textbf{domain validity}, \textbf{auditability}, and \textbf{standardized evaluation}, we construct CSCBench with a \textbf{native-source, prompt-driven, human-verified} pipeline. The current release (v1.0) is \textbf{evaluation-only}: CSCBench is provided as a single test set (no training/validation split).
 
 \paragraph{Design rationale.}
 Guided by domain experts, we discover and collect domain-authentic source materials and curate them into axis-aligned source pools to keep items verifiable against written evidence. We adopt an objective single-choice format to enable large-scale, reproducible scoring and fine-grained PVC-sliced analysis. Prompt-driven drafting improves coverage and throughput, while human verification screens for decidability and internal consistency.
@@ -339,7 +305,7 @@ Source discovery and collection are informed by domain experts. We curate three 
 \begin{itemize}[leftmargin=*,noitemsep]
   \item \textbf{X-axis (Process; SCOR+Enable coverage)}: professional supply-chain qualification materials (e.g., exams and syllabi), instantiated as CIPS/CSCP/SCMP.
   \item \textbf{Y-axis (Variety; five-layer ladder grounded in material, information, and financial flows)}: public, variety-specific documents (e.g., exchange rulebooks, contract specifications, and methodology documents), anchored on iron ore, soybeans, and dry-bulk freight agreements.
-  \item \textbf{Z-axis (Cognition; Bloom-based depth)}: foundational materials spanning supply chain/logistics, international trade, and derivatives.
+  \item \textbf{Z-axis (Cognition; Bloom-based depth)}: foundational course-style materials spanning supply chain management, logistics, international trade, commodity trade, and futures/options.
 \end{itemize}
 
 
@@ -364,11 +330,11 @@ We draft questions in a prompt-driven manner using a large language model (Douba
 
 
 \subsection{Dataset Statistics}
-The current version of CSCBench comprises \textbf{2,300+} multiple-choice questions, organized by the \textbf{3 axes $\times$ 3 sub-benchmarks} structure. The distribution is as follows:
+The current version of CSCBench (v1.0) comprises \textbf{2,300+} multiple-choice questions, organized by the \textbf{3 axes $\times$ 3 sub-benchmarks} structure. The distribution is as follows:
 \begin{itemize}[leftmargin=*,noitemsep]
   \item \textbf{X-Axis (Process)}: Includes questions from three major professional certifications (CIPS, CSCP, SCMP), comprehensively covering the six SCOR process stages: Plan, Source, Make, Deliver, Return, and Enable.
   \item \textbf{Y-Axis (Variety)}: Covers three anchor commodities: Iron Ore, Soybeans, and Freight Agreements. Each variety includes complete data across the \textbf{L1--L5} ladder, ranging from basic definitions to enterprise-level risk management.
-  \item \textbf{Z-Axis (Cognition)}: Encompasses three foundational disciplines: Supply Chain Management, International Trade, and Derivatives, stratified by Bloom's cognitive depth.
+  \item \textbf{Z-Axis (Cognition)}: Encompasses five course-style sub-benchmarks (Supply Chain Management, Logistics, International Trade, Commodity Trade, Futures \& Options), stratified by Bloom's cognitive depth.
 \end{itemize}
 
 We record generation and verification metadata for auditing; we do not remove near-duplicates, double-annotate labels, or control for potential pretraining overlap. Detailed statistics are presented in Table~\ref{tab:dataset_stats}.
@@ -423,12 +389,17 @@ We evaluate four representative LLMs (qwen, gemini, glm, deepseek). All models a
 
 
 \subsection{Evaluation Protocol}
-We use a C-Eval-style multiple-choice evaluation harness with direct prompting only. Each item is presented with its question and options, and the model is instructed to reply with \emph{only} the option letter (A/B/C/D). We normalize and extract the final choice letter from model outputs; non-parsable outputs are treated as incorrect.
+We use a C-Eval-style multiple-choice evaluation harness with direct prompting only. Each item is presented with its question and options, and the model is instructed to reply with \emph{only} the option letter. We normalize and extract the final choice letter from model outputs; non-parsable outputs are treated as incorrect.
 
 We set temperature to 0.1 and use a fixed maximum output length for generation, and repeat each (sub-benchmark, model) evaluation for 5 runs under identical settings. Empty responses are not counted toward the denominator by default.
 
 \subsection{Metrics and Axis-Level Reporting}
-We report accuracy for single-choice questions. For axis-level reporting, we macro-average across sub-benchmarks within each axis (equal weight) to avoid dominance by larger sub-benchmarks. Results are reported both globally and by axis/sub-benchmark.
+We report accuracy for single-choice questions. Let $C$ be the confusion matrix over answer choices; accuracy is computed as:
+\[
+\mathrm{Acc}=\frac{\sum_k C_{kk}}{\sum_{i,j} C_{ij}}.
+\]
+This reduces to $\mathrm{Acc}=\frac{TP+TN}{TP+TN+FP+FN}$ in the binary case. Empty responses are excluded from the denominator by default; non-parsable outputs are treated as incorrect.
+For axis-level reporting, we macro-average across sub-benchmarks within each axis (equal weight) to avoid dominance by larger sub-benchmarks. Results are reported both globally and by axis/sub-benchmark.
 
 \section{Results and Analysis}
 \label{sec:results}
@@ -451,9 +422,9 @@ Across the evaluated models, accuracy is consistently high on the \textbf{Proces
   \multirow{2}{*}{\textbf{Model}} & \multicolumn{4}{c|}{\textbf{Process (X)}} & \multicolumn{4}{c|}{\textbf{Variety (Y)}} & \multicolumn{6}{c}{\textbf{Cognition (Z)}} \\
    & \textbf{Avg} & CIPS & CSCP & SCMP & \textbf{Avg} & Soy & Iron & Frt. & \textbf{Avg} & Com.Trd & SCM & Int.Trd & Fut/Opt & Logist. \\
   \midrule
-  deepseek & \textbf{91.5} & 94.3 & -- & 88.7 & \textbf{54.5} & 71.4 & 63.1 & 28.9 & \textbf{95.7} & 98.9 & 94.3 & 94.1 & 93.3 & 97.7 \\
-  gemini & \textbf{91.9} & 95.3 & 87.0 & 93.4 & \textbf{62.0} & 68.9 & 68.8 & 48.2 & \textbf{95.8} & -- & 93.7 & 95.7 & 95.5 & 98.1 \\
-  glm & \textbf{93.5} & 95.2 & -- & 91.7 & \textbf{61.4} & 74.6 & 64.4 & 45.2 & \textbf{96.2} & -- & 94.8 & 96.0 & 95.9 & 98.3 \\
+  deepseek & \textbf{86.1} & 94.3 & 77.4 & 88.7 & \textbf{54.5} & 71.4 & 63.1 & 28.9 & \textbf{95.7} & 98.9 & 94.3 & 94.1 & 93.3 & 97.7 \\
+  gemini & \textbf{91.6} & 95.3 & 87.0 & 93.4 & \textbf{62.0} & 68.9 & 68.8 & 48.2 & \textbf{96.3} & 98.7 & 93.6 & 95.7 & 95.5 & 98.1 \\
+  glm & \textbf{88.0} & 95.2 & 77.1 & 91.7 & \textbf{61.4} & 74.6 & 64.4 & 45.2 & \textbf{96.8} & 99.0 & 94.8 & 96.0 & 95.9 & 98.3 \\
   qwen & \textbf{84.4} & 93.2 & 72.7 & 87.2 & \textbf{57.6} & 73.7 & 67.5 & 31.6 & \textbf{94.4} & 99.9 & 88.6 & 94.7 & 92.3 & 96.8 \\
   \bottomrule
   \end{tabular}
@@ -493,13 +464,17 @@ Across the evaluated models, accuracy is consistently high on the \textbf{Proces
 
 \subsection{Axis-Level Analysis}
 \subsubsection{Process Axis (X)}
-All models achieve strong average performance on the Process axis (84.4--93.5). Among the sub-benchmarks, \textbf{CIPS} is consistently high (93.2--95.3). Some \textbf{CSCP} entries are missing (``--''), indicating incomplete run coverage after excluding failed-credit runs; we therefore report axis scores as macro-averages over available sub-benchmark results and explicitly mark missing data.
+All models achieve strong average performance on the Process axis (84.4--91.9). Among the sub-benchmarks, \textbf{CIPS} is consistently high (93.2--95.3). \textbf{CSCP} is now fully covered across the evaluated models, and axis scores are reported as macro-averages over the three sub-benchmarks (CIPS/CSCP/SCMP).
 
 \subsubsection{Variety Axis (Y)}
 The Variety axis is the primary bottleneck. While \textbf{Soybeans} and \textbf{Iron Ore} are moderate (roughly mid-60s to mid-70s), performance drops sharply on \textbf{Freight Agreements (Frt.)} (28.9--48.2). This gap suggests that rule- and contract-intensive questions remain challenging and limit cross-variety generalization. Notably, this axis also uses adversarially perturbed options, which reduces shortcut cues and makes the multiple-choice setting more discriminative.
 
 \subsubsection{Cognition Axis (Z)}
-Models are uniformly strong on the Cognition axis (94.4--96.2) across the available sub-benchmarks (SCM, Int.Trd, Fut/Opt, Logist.). Missing entries (e.g., ``Com.Trd'' for some runs) highlight that the current release reports the subset with valid run data; we will expand coverage in future releases.
+Cognition performance is generally strong across models on the available sub-benchmarks. Com.Trd can show larger variance across model families, while other cognition sub-benchmarks (SCM, Int.Trd, Fut/Opt, Logist.) remain consistently high in our current results. Missing entries (``--'') indicate that no valid run data is available for the corresponding cell under the current release.
+
+\paragraph{A localized dip on SCM for qwen.}
+Interestingly, we observe a clear model-specific dip on the \textbf{SCM} slice: \textbf{qwen} underperforms other evaluated models on \textbf{SCM} (Table~\ref{tab:axis_results_outputs}) despite remaining competitive on other cognition sub-benchmarks.
+This suggests that strong axis-level averages can still mask \emph{localized} weaknesses in foundational supply-chain reasoning (e.g., inventory/operations calculations and textbook-style concepts). A finer-grained error breakdown is left for future work.
 
 % -------------------- Notes (TODO for future release) --------------------
 % The following content was removed from the v1 paper body to keep the release

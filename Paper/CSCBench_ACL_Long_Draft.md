@@ -1,7 +1,7 @@
 # CSCBench: A Large-Scale Multidimensional Benchmark for Commodity Supply Chain Knowledge
 
 ## Abstract
-Large Language Models (LLMs) have achieved remarkable success in static knowledge domains, yet their capability in the **Commodity Supply Chain (CSC)**—a dynamic system characterized by the "Physical-Financial Duality"—remains unexplored. Unlike general supply chains, CSC requires integrating industrial logic (e.g., blending ratios) with financial derivatives (e.g., hedging) across highly heterogeneous varieties. To rigorously evaluate LLMs in this specialized context, we introduce **CSCBench**, the world's first multi-dimensional benchmark for the commodity sector. CSCBench is structured around a novel **PVC 3D Evaluation Framework**—**P**rocess, **V**ariety, and **C**ognition: (1) The **Process (X-axis)** covers the whole-process lifecycle, strictly aligned with the **SCOR (Supply Chain Operations Reference)** model (Plan, Source, Make, Deliver, Return) to ensure operational completeness; (2) The **Variety (Y-axis)** spans diverse commodity universes (e.g., Energy, Metals, Agriculture), deriving ground-truth rules from authoritative exchange trading guides; and (3) The **Cognition (Z-axis)** adopts **Bloom’s Revised Taxonomy** to stratify tasks into four levels, ranging from knowledge retrieval to strategic decision-making under uncertainty. Evaluating [Insert Number] mainstream LLMs, we find that while models excel in basic retrieval, they struggle significantly with the cross-stage reasoning (SCOR logic) and variety-specific constraints (Y-axis) required for high-level decision support. CSCBench serves as a foundational benchmark for the trillion-dollar commodity industry, providing a rigorous testbed to measure and improve LLMs’ capabilities in this high-stakes domain.
+Large Language Models (LLMs) have achieved remarkable success in static knowledge domains, yet their capability in **commodity supply chains (CSCs)**---a domain governed by commodity-specific specifications, institutional rules, and time-sensitive logistics constraints---remains under-explored. Unlike general supply chains, CSC decision-making often requires integrating industrial logic (e.g., quality grades and blending) with market institutions (e.g., exchange rules and contract terms) across highly heterogeneous varieties. We introduce **CSCBench**, a benchmark for evaluating LLMs in commodity supply chains, structured by a **PVC 3D Evaluation Framework**---**P**rocess, **V**ariety, and **C**ognition. The Process axis aligns tasks with the SCOR lifecycle; the Variety axis spans multiple commodity universes with authoritative exchange guidebooks; and the Cognition axis follows Bloom's revised taxonomy from knowledge retrieval to strategic decision-making. We benchmark four representative LLMs under a direct prompting setting and provide PVC-aligned analyses. We observe strong performance on the Process and Cognition axes but substantial degradation on the Variety axis, especially on Freight Agreements. CSCBench serves as a foundational yardstick for measuring and improving LLM capabilities in the trillion-dollar commodity sector.
 
 ## 1. Introduction
 The Commodity Supply Chain (CSC) is the backbone of the global economy, orchestrating the flow of trillions of dollars in energy, metals, and agricultural products annually. Unlike consumer-facing logistics, the CSC is governed by a unique **"Physical-Financial Duality"**: a decision to ship soybeans from Brazil to China is not merely a logistical route optimization problem but a complex hedge involving futures spreads, ocean freight derivatives, and geopolitical risk assessments. As Large Language Models (LLMs) evolve from chat assistants to industrial decision-support agents, their ability to navigate this high-stakes, highly specialized domain becomes critical.
@@ -11,7 +11,7 @@ However, the development of "Industrial AI" for commodities is currently hindere
 2.  **Financial Benchmarks** (e.g., FinEval) focus on corporate finance, accounting, and securities, treating commodities merely as asset classes while ignoring the physical constraints (e.g., storage degradation, port congestion) that drive real-world pricing.
 3.  **Operations Research Datasets** focus on numerical optimization (e.g., vehicle routing) rather than the semantic reasoning required to interpret unstructured market intelligence (e.g., "How does a La Niña event affect global soybean basis?").
 
-To bridge this gap, we introduce **CSCBench**, the world's first multi-dimensional benchmark dedicated to the Commodity Supply Chain. CSCBench is designed not just as a test set, but as a diagnostic framework to measure the **breadth, specificity, and depth** of an LLM's industrial cognition, instantiated through our **PVC (Process–Variety–Cognition) 3D Evaluation Framework**.
+To bridge this gap, we introduce **CSCBench**, a benchmark dedicated to commodity supply chain reasoning. CSCBench is designed not just as a test set, but as a diagnostic framework instantiated through our **PVC (Process–Variety–Cognition) 3D Evaluation Framework**.
 
 Our key contributions are:
 *   **A Novel 3D Evaluation Framework**: We deconstruct domain competency into three orthogonal axes:
@@ -19,8 +19,9 @@ Our key contributions are:
     *   **Y-Axis (Specificity)**: Spanning diverse commodity varieties (Energy, Metals, Agriculture) with ground-truth rules derived from authoritative exchange guidebooks.
     *   **Z-Axis (Depth)**: Based on **Bloom's Revised Taxonomy**, stratifying capabilities from rote memorization to high-level strategic creation.
 *   **The "1+2" Representative Sampling**: We meticulously select **Iron Ore** (Macro Proxy), **Soybeans** (Agriculture Cycle), and **Dry Bulk** (Logistics Connector) as anchor domains to represent the heterogeneity of the sector.
-*   **High-Quality, Native Data**: Unlike web-scraped datasets, CSCBench comprises **15,000+** problems constructed from "native" industry sources—exchange rulebooks, professional qualification exams (e.g., APICS), and institutional research reports—ensuring high signal-to-noise ratio.
-*   **Foundational Impact**: As a benchmark for a trillion-dollar industry, CSCBench provides the first standardized leaderboard to guide the deployment of LLMs in real-world trading, procurement, and risk management scenarios.
+*   **High-Quality, Native Data**: CSCBench comprises **2,300+** multiple-choice questions (2,342 in our current release statistics), curated from publicly available rulebooks/guidebooks and professional exam materials under a unified single-choice schema.
+*   **PVC-sliced analysis**: We report stage-, variety-, and cognition-level breakdowns that localize failures beyond a single overall score.
+*   **Foundational impact**: CSCBench serves as a practical yardstick for measuring and improving LLM capabilities in the commodity sector.
 
 ## 2. Related Work
 
@@ -163,13 +164,18 @@ We evaluate four representative LLMs (\texttt{qwen}, \texttt{gemini}, \texttt{gl
 
 ### 5.3 Evaluation Protocol
 
-We use a C-Eval-style multiple-choice evaluation harness with **direct prompting only** (no CoT or retrieval augmentation in the current results). Each item is presented with its question and options, and the model is instructed to reply with **only** the option letter (A/B/C/D). We normalize and extract the final choice letter from model outputs; non-parsable outputs are treated as incorrect.
+We use a C-Eval-style multiple-choice evaluation harness with **direct prompting only** (no CoT or retrieval augmentation in the current results). Each item is presented with its question and options, and the model is instructed to reply with **only** the option letter. We normalize and extract the final choice letter from model outputs; non-parsable outputs are treated as incorrect.
 
 We set temperature to 0.1 and use a fixed maximum output length for generation. Each (sub-benchmark, model) evaluation is repeated for 5 runs under identical settings. Empty responses are not counted toward the denominator by default; runs affected by credit-related API failures are excluded from aggregation.
 
 ### 5.4 Metrics and PVC-Sliced Reporting
 
-We report accuracy (Acc) for single-choice questions. For axis-level reporting, we macro-average across sub-benchmarks within each axis (equal weight) to avoid dominance by larger sub-benchmarks. Results are reported both globally and PVC-sliced (by Process stage, Variety anchor, and Cognition level).
+We report accuracy (Acc) for single-choice questions. Let \(C\) be the confusion matrix, then:
+\[
+\mathrm{Acc}=\frac{\sum_k C_{kk}}{\sum_{i,j} C_{ij}}.
+\]
+This reduces to \(\mathrm{Acc}=\frac{TP+TN}{TP+TN+FP+FN}\) in the binary case. In our implementation, empty responses are excluded from the denominator by default; non-parsable outputs are treated as incorrect.
+For axis-level reporting, we macro-average across sub-benchmarks within each axis (equal weight) to avoid dominance by larger sub-benchmarks. Results are reported both globally and PVC-sliced (by Process stage, Variety anchor, and Cognition level).
 
 ## 6. Results and Analysis
 
@@ -201,12 +207,11 @@ Along the Y-axis, we observe:
 *   **Anchor Domains vs. Long-Tail Varieties**: Performance is highest on soybeans, likely due to better coverage of agricultural commodities in general web corpora, and lowest on iron ore and dry bulk shipping, where high-quality public text is sparser and more technical.
 *   **Transfer Across Varieties**: Some models exhibit reasonable transfer of generic concepts (e.g., inventory, seasonality) from anchors to other commodities, but struggle with idiosyncratic logic (e.g., coal quality categories, non-ferrous smelting by-products). This supports the need for a structured Variety taxonomy in evaluating domain generalization.
 
-#### 6.2.3 Cognition Axis (C: L1–L4)
+#### 6.2.3 Cognition Axis (Z)
 
-The most striking pattern emerges along the Z-axis:
+Cognition performance is generally strong across models on the available cognition sub-benchmarks. We observe larger variance on Com.Trd (commodity trade fundamentals) across model families, while other cognition sub-benchmarks remain consistently high in our current results.
 
-*   **L1/L2 vs. L3/L4**: All models show a steep drop from L2 to L3 and L4. For some systems, L3 accuracy is barely above random guessing despite strong L1 performance, indicating that they **“pass the exam”** but do not internalize the underlying causal mechanisms of the market.
-*   **Error Typology**: On L3 tasks, models often identify the *first* hop in a causal chain (e.g., supply reduction) but miss second- or third-order effects (e.g., grade premiums, cross-commodity substitution). On L4, they tend to produce verbose but **risk-incomplete** strategies (e.g., ignoring liquidity or basis risk), as confirmed by expert reviewers.
+Interestingly, we also observe a localized model-specific dip on the SCM slice: **qwen** underperforms other evaluated models on **SCM** despite remaining competitive on other cognition sub-benchmarks. This suggests that strong axis-level averages can mask localized weaknesses in foundational supply-chain reasoning (e.g., inventory/operations calculations and textbook-style concepts). A finer-grained error breakdown is left for future work.
 
 ### 6.3 Effect of Chain-of-Thought and Retrieval
 
@@ -229,9 +234,9 @@ Overall, the results on CSCBench indicate that while LLMs have made substantial 
 
 ## 7. Conclusion
 
-In this work, we introduced **CSCBench**, the first large-scale benchmark specifically tailored to the **Commodity Supply Chain (CSC)** domain. Building on the **PVC (Process–Variety–Cognition) 3D Evaluation Framework**, we systematically decompose industrial competence along end-to-end process stages, heterogeneous commodity universes, and cognitive depth. Our dataset of 2,300+ high-quality questions, sourced exclusively from native industry materials, enables fine-grained diagnosis far beyond what general or purely financial benchmarks can offer.
+In this work, we introduced **CSCBench**, a benchmark tailored to the **Commodity Supply Chain (CSC)** domain. Building on the **PVC (Process–Variety–Cognition) 3D Evaluation Framework**, we systematically decompose industrial competence along end-to-end process stages, heterogeneous commodity universes, and cognitive depth. Our dataset of 2,300+ questions sourced from native industry materials enables fine-grained diagnosis beyond general or purely financial benchmarks.
 
-Our experiments reveal that current LLMs, including frontier commercial systems, remain far from reliable tools for autonomous decision support in CSC. While they perform strongly on L1/L2 tasks that resemble traditional exams, their performance degrades sharply on L3/L4 tasks requiring domain-grounded causal reasoning and strategy design. PVC-sliced analysis further shows that models struggle especially in logistics (Deliver), processing economics (Make), and risk/finance (Return/Enable), as well as in technically demanding varieties such as iron ore and dry bulk shipping. These findings highlight a substantial gap between today’s LLM capabilities and the requirements of real-world commodity decision-making.
+Under a direct prompting evaluation protocol, our experiments show that current LLMs achieve high accuracy on the **Process** and **Cognition** axes, yet lag substantially on the **Variety** axis. The hardest sub-benchmark is **Freight Agreements** (dry bulk shipping), where performance drops sharply despite strong results elsewhere. Overall, CSCBench provides a practical yardstick for quantifying cross-variety robustness in commodity supply chain reasoning and pinpoints heterogeneous rule systems as a core bottleneck for deployment.
 
 CSCBench is not without limitations. Our current focus is on text-only, single-turn question answering, whereas real trading and risk management involve **multi-turn interactions**, streaming data, and direct coupling to execution systems. Additionally, although we cover a broad set of varieties, many niche commodities and regional markets remain unexplored. We hope that future work will extend CSCBench along three directions: (i) incorporating multi-turn and interactive tasks that more closely resemble industrial workflows, (ii) integrating numerical time series and scenario simulation into the evaluation, and (iii) using CSCBench as a standardized yardstick to guide the development and safe deployment of future Industrial AI systems in the trillion-dollar commodity sector.
 

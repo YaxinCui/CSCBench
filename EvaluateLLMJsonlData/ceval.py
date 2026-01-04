@@ -37,7 +37,7 @@ MODEL_PRESETS = {
     "deepseek": "deepseek/deepseek-chat",
 }
 
-def build_client(base_url: str, api_key: str) -> Any:
+def build_client(base_url: str, api_key: str, request_timeout_s: float) -> Any:
     """
     延迟导入 openai：保证在没装依赖时 `--help` 也能正常输出。
     """
@@ -48,7 +48,8 @@ def build_client(base_url: str, api_key: str) -> Any:
             "未安装 openai 依赖，无法真正发起模型调用。请先安装：pip install openai\n"
             f"原始错误：{e}"
         ) from e
-    return OpenAI(base_url=base_url, api_key=api_key)
+    # 给 SDK 设置默认超时，避免 provider/网络挂起导致整场评测“永远卡住”
+    return OpenAI(base_url=base_url, api_key=api_key, timeout=request_timeout_s)
 
 
 def _coalesce_option(item: dict, upper_key: str) -> Optional[str]:
@@ -266,6 +267,12 @@ def parse_args():
     p.add_argument("--retry", type=int, default=2, help="失败重试次数")
     p.add_argument("--retry-sleep", type=float, default=1.5, help="重试间隔秒数")
     p.add_argument(
+        "--request-timeout-s",
+        type=float,
+        default=120.0,
+        help="单次请求超时秒数（默认120s）。用于避免 provider/网络挂起导致评测卡住。",
+    )
+    p.add_argument(
         "--concurrency",
         type=int,
         default=1,
@@ -313,7 +320,7 @@ def evaluate(args):
             true_answer = normalize_true_answer(item.get("answer"))
             prompt = build_prompt(question_item=item, prompt_lang=args.prompt_lang)
             # 每个 worker 单独建 client，避免线程安全/连接池问题
-            client = build_client(args.base_url, args.api_key)
+            client = build_client(args.base_url, args.api_key, args.request_timeout_s)
             model_output, finish_reason, refusal = get_model_answer(
                 client=client,
                 model_id=model_id,
