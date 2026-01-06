@@ -4,7 +4,7 @@
 % Change to "preprint" to generate a non-anonymous version with page numbers.
 % \usepackage[review]{acl}
 
-\usepackage{acl}
+\usepackage[review]{latex/acl}
 
 % Standard package includes
 \usepackage{times}
@@ -36,9 +36,11 @@
 \usepackage{multirow}
 \usepackage{tabularx}
 \usepackage{enumitem}
+% For placing a caption without floating (used for appendix tables)
+\usepackage{capt-of}
 % For plotting (v1: axis/sub-benchmark bar charts)
 \usepackage{tikz}
-\usetikzlibrary{positioning,calc,arrows.meta}
+\usetikzlibrary{positioning,calc,arrows}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 
@@ -137,7 +139,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Large Language Models (LLMs) have achieved remarkable success in general benchmarks, yet their competence in commodity supply chains (CSCs)---a domain governed by institutional rule systems and feasibility constraints---remains under-explored. CSC decisions are shaped jointly by process stages (e.g., planning, procurement, delivery), variety-specific rules (e.g., contract specifications and delivery grades), and reasoning depth (from retrieval to multi-step analysis and decision selection). We introduce \textbf{CSCBench}, a 2.3K+ single-choice benchmark for CSC reasoning, instantiated through our PVC 3D Evaluation Framework (Process, Variety, and Cognition). The Process axis aligns tasks with SCOR+Enable \citep{noauthor_scor_2010}; the Variety axis operationalizes commodity-specific rule systems under coupled \emph{material--information--financial} constraints \citep{cooper_supply_1997}, grounded in authoritative exchange guidebooks/rulebooks and industry reports; and the Cognition axis follows Bloom's revised taxonomy \citep{anderson_taxonomy_2001}. Evaluating representative LLMs under a direct prompting setting, we observe strong performance on the Process and Cognition axes but substantial degradation on the Variety axis, especially on Freight Agreements. CSCBench provides a diagnostic yardstick for measuring and improving LLM capabilities in this high-stakes domain.
+Large Language Models (LLMs) have achieved remarkable success in general benchmarks, yet their competence in commodity supply chains (CSCs)---a domain governed by institutional rule systems and feasibility constraints---remains under-explored. CSC decisions are shaped jointly by process stages (e.g., planning, procurement, delivery), variety-specific rules (e.g., contract specifications and delivery grades), and reasoning depth (from retrieval to multi-step analysis and decision selection). We introduce \textbf{CSCBench}, a 2.3K+ single-choice benchmark for CSC reasoning, instantiated through our PVC 3D Evaluation Framework (Process, Variety, and Cognition). The Process axis aligns tasks with SCOR+Enable \citep{noauthor_scor_2010}; the Variety axis operationalizes commodity-specific rule systems under coupled \emph{multi-flow} constraints (e.g., material, information, financial, and risk/governance dimensions) \citep{cooper_supply_1997}, grounded in authoritative exchange guidebooks/rulebooks and industry reports; and the Cognition axis follows Bloom's revised taxonomy \citep{anderson_taxonomy_2001}. Evaluating representative LLMs under a direct prompting setting, we observe strong performance on the Process and Cognition axes but substantial degradation on the Variety axis, especially on Freight Agreements. CSCBench provides a diagnostic yardstick for measuring and improving LLM capabilities in this high-stakes domain.
 \end{abstract}
 
 \section{Introduction}
@@ -158,7 +160,7 @@ Evaluating representative frontier and open-source LLMs under a direct prompting
 
 Our key contributions are:
 \begin{itemize}[leftmargin=*,noitemsep]
-  \item \textbf{PVC diagnostic framework}: We decompose CSC competence into Process (SCOR+Enable-aligned lifecycle \citep{noauthor_scor_2010}), Variety (commodity-specific institutional rule systems under coupled material--information--financial constraints \citep{cooper_supply_1997}), and Cognition (Bloom-style depth \citep{anderson_taxonomy_2001}).
+  \item \textbf{PVC diagnostic framework}: We decompose CSC competence into Process (SCOR+Enable-aligned lifecycle \citep{noauthor_scor_2010}), Variety (commodity-specific institutional rule systems under coupled multi-flow constraints \citep{cooper_supply_1997}), and Cognition (Bloom-style depth \citep{anderson_taxonomy_2001}).
   \item \textbf{A native-source benchmark}: CSCBench contains 2,300+ single-choice questions curated from authoritative exchange guidebooks/rulebooks, professional exam materials, and industry reports, enabling objective scoring under a unified schema.
   \item \textbf{PVC-sliced analysis}: We report stage-, variety-, and cognition-level breakdowns, exposing that commodity-specific institutional constraints---rather than generic language fluency---remain a primary barrier for practical deployment.
 \end{itemize}
@@ -192,7 +194,7 @@ Supply chain research traditionally evaluates decision-making via optimization a
   \resizebox{0.98\textwidth}{!}{%
   \begin{tikzpicture}[
     font=\scriptsize,
-    >=Latex,
+    >=latex,
     callout/.style={rounded corners=3pt, thick, inner sep=6pt, align=left, text width=7.0cm},
   ]
     % palette
@@ -242,7 +244,7 @@ Supply chain research traditionally evaluates decision-making via optimization a
     };
 
     \node[callout, draw=pvcOrange!60, fill=pvcOrange!6] (ybox) at (-6.25,-2.20) {%
-      \textbf{Variety (Y)} \hfill \textcolor{black!55}{material--information--financial rules}\\[-2pt]
+      \textbf{Variety (Y)} \hfill \textcolor{black!55}{multi-flow constraints}\\[-2pt]
       \textbf{Anchors:} Soybeans; Iron Ore; Freight Agreements\\
       \textcolor{black!55}{(+20+ additional varieties for generalization)}
     };
@@ -280,7 +282,7 @@ Unlike the Process axis, the Y-axis focuses on \textbf{variety-specific constrai
 
 
 \subsection{Z-Axis: Bloom-Grounded Cognitive Operations}
-The Z-axis characterizes the depth of \emph{cognitive operations} required by a question. We stratify items using Bloom's revised taxonomy \citep{anderson_taxonomy_2001} (e.g., understanding concepts/rules, applying calculations, and analyzing scenarios under constraints), while keeping the same objective single-choice format across all axes. We instantiate Z with five course-style sub-benchmarks: \textbf{Supply Chain Management} (SCM; inventory/planning and operations basics), \textbf{Logistics} (transportation and warehousing basics), \textbf{International Trade} (trade terms and settlement basics), \textbf{Commodity Trade} (spot mechanisms and trading practice), and \textbf{Futures \& Options} (derivatives and hedging basics).
+The Z-axis characterizes the depth of \emph{cognitive operations} required by a question. We draw on Bloom's revised taxonomy \citep{anderson_taxonomy_2001} as a descriptive lens (e.g., understanding concepts/rules, applying calculations, and analyzing scenarios under constraints), while keeping the same objective single-choice format across all axes. We instantiate Z with five course-style sub-benchmarks: \textbf{Supply Chain Management} (SCM; inventory/planning and operations basics), \textbf{Logistics} (transportation and warehousing basics), \textbf{International Trade} (trade terms and settlement basics), \textbf{Commodity Trade} (spot mechanisms and trading practice), and \textbf{Futures \& Options} (derivatives and hedging basics).
 
 % Figure 2: Data construction pipeline (placeholder, two-column)
 \begin{figure*}[t]
@@ -299,9 +301,12 @@ To support \textbf{domain validity}, \textbf{auditability}, and \textbf{standard
 \paragraph{Design rationale.}
 Guided by domain experts, we discover and collect domain-authentic source materials and curate them into axis-aligned source pools to keep items verifiable against written evidence. We adopt an objective single-choice format to enable large-scale, reproducible scoring and fine-grained PVC-sliced analysis. Prompt-driven drafting improves coverage and throughput, while human verification screens for decidability and internal consistency.
 
+\paragraph{Adversarial option perturbation (Y-axis only).}
+To reduce shortcut cues in multiple-choice evaluation and make the \textbf{Variety (Y)} axis more discriminative, we apply an \textbf{adversarial option perturbation} procedure during item construction: given a verified correct option, we rewrite distractors to be \emph{semantically closer} to the correct option while remaining inconsistent with the governing rule texts (e.g., contract clauses, grade specifications, freight/settlement terms). Domain experts then re-check that each item has a single unambiguous correct answer under the curated sources. This perturbation is used for the Y-axis varieties in the current release, and is not applied to the X/Z axes.
+
 
 \subsection{Source Curation}
-Source discovery and collection are informed by domain experts. We curate three source categories aligned with the PVC framework and instantiate each axis with three sub-benchmarks selected for complementary coverage rather than exhaustive representation:
+Source discovery and collection are informed by domain experts. We curate three source categories aligned with the PVC framework and instantiate each axis with sub-benchmarks selected for complementary coverage rather than exhaustive representation:
 \begin{itemize}[leftmargin=*,noitemsep]
   \item \textbf{X-axis (Process; SCOR+Enable coverage)}: professional supply-chain qualification materials (e.g., exams and syllabi), instantiated as CIPS/CSCP/SCMP.
   \item \textbf{Y-axis (Variety; five-layer ladder grounded in material, information, and financial flows)}: public, variety-specific documents (e.g., exchange rulebooks, contract specifications, and methodology documents), anchored on iron ore, soybeans, and dry-bulk freight agreements.
@@ -330,11 +335,11 @@ We draft questions in a prompt-driven manner using a large language model (Douba
 
 
 \subsection{Dataset Statistics}
-The current version of CSCBench (v1.0) comprises \textbf{2,300+} multiple-choice questions, organized by the \textbf{3 axes $\times$ 3 sub-benchmarks} structure. The distribution is as follows:
+The current version of CSCBench (v1.0) comprises \textbf{2,300+} single-choice questions, organized by the \textbf{3 axes $\times$ (3/3/5) sub-benchmarks} structure. The distribution is as follows:
 \begin{itemize}[leftmargin=*,noitemsep]
   \item \textbf{X-Axis (Process)}: Includes questions from three major professional certifications (CIPS, CSCP, SCMP), comprehensively covering the six SCOR process stages: Plan, Source, Make, Deliver, Return, and Enable.
   \item \textbf{Y-Axis (Variety)}: Covers three anchor commodities: Iron Ore, Soybeans, and Freight Agreements. Each variety includes complete data across the \textbf{L1--L5} ladder, ranging from basic definitions to enterprise-level risk management.
-  \item \textbf{Z-Axis (Cognition)}: Encompasses five course-style sub-benchmarks (Supply Chain Management, Logistics, International Trade, Commodity Trade, Futures \& Options), stratified by Bloom's cognitive depth.
+  \item \textbf{Z-Axis (Cognition)}: Encompasses five course-style sub-benchmarks (Supply Chain Management, Logistics, International Trade, Commodity Trade, Futures \& Options), described through a Bloom-informed cognitive-operations lens.
 \end{itemize}
 
 We record generation and verification metadata for auditing; we do not remove near-duplicates, double-annotate labels, or control for potential pretraining overlap. Detailed statistics are presented in Table~\ref{tab:dataset_stats}.
@@ -349,21 +354,23 @@ We record generation and verification metadata for auditing; we do not remove ne
     \textbf{Sub-benchmark} & \textbf{Count} & \textbf{Coverage} \\
     \midrule
     \multicolumn{3}{l}{\textbf{X (Process)}} \\
-    CIPS & 311 & Focus: Source, Enable \\
+    CIPS & 306 & Focus: Source, Enable \\
     CSCP & 146 & End-to-End (Plan--Return) \\
-    SCMP & 598 & Modular (Plan, Source, Make, Deliver) \\
+    SCMP & 601 & Modular (Plan, Source, Make, Deliver) \\
     \midrule
     \multicolumn{3}{l}{\textbf{Y (Variety)}} \\
     Iron Ore & 160 & L1--L5 (Full Ladder) \\
-    Soybeans & 147 & L1--L5 (Full Ladder) \\
+    Soybeans & 148 & L1--L5 (Full Ladder) \\
     Freight Agreements & 223 & L1--L5 (Full Ladder) \\
     \midrule
     \multicolumn{3}{l}{\textbf{Z (Cognition)}} \\
-    SCM \& Logistics & 304 & Bloom L1--L4 \\
-    Trade Fundamentals & 303 & Bloom L1--L4 \\
-    Derivatives & 150 & Bloom L1--L4 \\
+    SCM & 155 & Course-style (Supply Chain Management) \\
+    Logist. & 150 & Course-style (Logistics) \\
+    Int.Trd & 153 & Course-style (International Trade) \\
+    Com.Trd & 150 & Course-style (Commodity Trade) \\
+    Fut/Opt & 150 & Course-style (Futures \& Options) \\
     \midrule
-    \textbf{Total} & \textbf{2,342} & \textbf{3 Axes $\times$ 3 Sub-benchmarks} \\
+    \textbf{Total} & \textbf{2,342} & \textbf{3 Axes $\times$ (3/3/5) Sub-benchmarks} \\
     \bottomrule
     \end{tabularx}
     \caption{Detailed statistics of the CSCBench dataset, organized by the PVC framework.}
@@ -380,7 +387,7 @@ We organize our experiments around three guiding questions:
 \begin{itemize}[leftmargin=*,noitemsep]
   \item \textbf{RQ1 (overall competence)}: How well do mainstream LLMs perform on CSCBench overall?
   \item \textbf{RQ2 (PVC decomposition)}: Along which Process stages, Variety anchors, and Cognition levels do models succeed or fail?
-  \item \textbf{RQ3 (run stability)}: How stable are results across repeated runs under the same evaluation setting?
+  \item \textbf{RQ3 (CSC insight)}: Do model failures concentrate on CSC-specific executable reasoning under institutional rules and physical feasibility constraints, especially where these couple with pricing and risk-management mechanisms?
 \end{itemize}
 
 \subsection{Models}
@@ -389,7 +396,7 @@ We evaluate four representative LLMs (qwen, gemini, glm, deepseek). All models a
 
 
 \subsection{Evaluation Protocol}
-We use a C-Eval-style multiple-choice evaluation harness with direct prompting only. Each item is presented with its question and options, and the model is instructed to reply with \emph{only} the option letter. We normalize and extract the final choice letter from model outputs; non-parsable outputs are treated as incorrect.
+We use a C-Eval-style single-choice evaluation harness with direct prompting only. Each item is presented with its question and options, and the model is instructed to reply with \emph{only} the option letter. We apply a robust post-processing rule to extract the final letter (preferring explicit ``Answer:'' patterns when present, otherwise taking the last standalone option letter); non-parsable outputs are treated as incorrect.
 
 We set temperature to 0.1 and use a fixed maximum output length for generation, and repeat each (sub-benchmark, model) evaluation for 5 runs under identical settings. Empty responses are not counted toward the denominator by default.
 
@@ -410,7 +417,7 @@ In this section, we report empirical results on CSCBench and analyze them along 
 Table~\ref{tab:axis_results_outputs} summarizes performance by axis and sub-benchmark, computed from evaluation outputs. Axis scores (Avg) are the macro-average of their respective sub-benchmarks; missing entries indicate that no valid run data is available.
 
 \paragraph{Main finding.}
-Across the evaluated models, accuracy is consistently high on the \textbf{Process (X)} and \textbf{Cognition (Z)} axes, but substantially lower on the \textbf{Variety (Y)} axis. In particular, Freight Agreements (Frt.) is the hardest sub-benchmark, indicating that contract- and logistics-service-heavy questions remain challenging even when models perform strongly on other parts of the benchmark. We attribute part of the difficulty to our \textbf{adversarial option perturbation} during dataset construction, which increases the similarity between distractors and the correct option and thus raises the bar for fine-grained, variety-specific discrimination.
+Across the evaluated models, accuracy is consistently high on the \textbf{Process (X)} and \textbf{Cognition (Z)} axes, but substantially lower on the \textbf{Variety (Y)} axis. In particular, \textbf{Freight Agreements (Frt.)} is the hardest sub-benchmark (28.9--48.2 in Table~\ref{tab:axis_results_outputs}), indicating that rule- and contract-intensive, constraint-coupled questions remain challenging even when models perform strongly on other slices. We also observe a small number of \emph{input-incomplete} items in Frt.\ (missing option fields; see Table~\ref{tab:case_table}), so interpretation of Frt.\ should be paired with stricter data-quality checks.
 
 \begin{table*}[t]
   \centering
@@ -467,14 +474,13 @@ Across the evaluated models, accuracy is consistently high on the \textbf{Proces
 All models achieve strong average performance on the Process axis (84.4--91.9). Among the sub-benchmarks, \textbf{CIPS} is consistently high (93.2--95.3). \textbf{CSCP} is now fully covered across the evaluated models, and axis scores are reported as macro-averages over the three sub-benchmarks (CIPS/CSCP/SCMP).
 
 \subsubsection{Variety Axis (Y)}
-The Variety axis is the primary bottleneck. While \textbf{Soybeans} and \textbf{Iron Ore} are moderate (roughly mid-60s to mid-70s), performance drops sharply on \textbf{Freight Agreements (Frt.)} (28.9--48.2). This gap suggests that rule- and contract-intensive questions remain challenging and limit cross-variety generalization. Notably, this axis also uses adversarially perturbed options, which reduces shortcut cues and makes the multiple-choice setting more discriminative.
+The Variety axis is the primary bottleneck. While \textbf{Soybeans} and \textbf{Iron Ore} are moderate (roughly mid-60s to mid-70s), performance drops sharply on \textbf{Freight Agreements (Frt.)} (28.9--48.2). This gap suggests that executable judgments under commodity-specific institutional rules and feasibility constraints remain challenging and limit practical deployment. We also flag a small number of input-incomplete items in Frt.\ (Table~\ref{tab:case_table}), motivating stronger quality controls for future releases.
 
 \subsubsection{Cognition Axis (Z)}
-Cognition performance is generally strong across models on the available sub-benchmarks. Com.Trd can show larger variance across model families, while other cognition sub-benchmarks (SCM, Int.Trd, Fut/Opt, Logist.) remain consistently high in our current results. Missing entries (``--'') indicate that no valid run data is available for the corresponding cell under the current release.
+Cognition performance is generally strong across models on the available sub-benchmarks (94.4--96.8 on Z-Avg). In this paper, we do not further break down localized variations on individual course-style slices.
 
-\paragraph{A localized dip on SCM for qwen.}
-Interestingly, we observe a clear model-specific dip on the \textbf{SCM} slice: \textbf{qwen} underperforms other evaluated models on \textbf{SCM} (Table~\ref{tab:axis_results_outputs}) despite remaining competitive on other cognition sub-benchmarks.
-This suggests that strong axis-level averages can still mask \emph{localized} weaknesses in foundational supply-chain reasoning (e.g., inventory/operations calculations and textbook-style concepts). A finer-grained error breakdown is left for future work.
+\subsection{Case Studies and Error Taxonomy}
+To make failure modes actionable, we summarize three recurring categories of \emph{executable-reasoning breaks}: (i) \textbf{rule misreading / threshold confusion}; (ii) \textbf{feasibility or boundary-condition misjudgment}; and (iii) \textbf{ignoring financial/risk-mechanism constraints}. Representative cases (plus one Frt.\ data-quality flag) are provided in Appendix~\ref{sec:appendix_cases} (Table~\ref{tab:case_table}).
 
 % -------------------- Notes (TODO for future release) --------------------
 % The following content was removed from the v1 paper body to keep the release
@@ -502,21 +508,43 @@ This suggests that strong axis-level averages can still mask \emph{localized} we
 % ------------------------------------------------------------------------
 
 \section{Conclusion}
-In this work, we introduced \textbf{CSCBench}, a benchmark tailored to the \textbf{Commodity Supply Chain (CSC)} domain. Building on the \textbf{PVC (Process--Variety--Cognition) 3D Evaluation Framework}, we decompose industrial competence along end-to-end process stages, heterogeneous commodity universes, and cognitive depth. Our dataset of 2,300+ questions sourced from native industry materials enables fine-grained diagnosis beyond general or purely financial benchmarks.
+We introduce \textbf{CSCBench} and the \textbf{PVC (Process--Variety--Cognition) 3D diagnostic framework} to evaluate LLM competence in commodity supply chains under a unified single-choice protocol, with axis/sub-benchmark reporting designed for actionable diagnostics.
 
-Under a direct prompting evaluation protocol, our experiments show that current LLMs achieve high accuracy on the \textbf{Process (X)} and \textbf{Cognition (Z)} axes, yet lag substantially on the \textbf{Variety (Y)} axis. The hardest sub-benchmark is \textbf{Freight Agreements (Frt.)}, where performance drops sharply despite strong results elsewhere. We attribute part of this gap to the intrinsic complexity of contract- and logistics-service-heavy texts, and part to our \textbf{adversarial option perturbation}, which reduces shortcut cues by making distractors closer to the correct option. Overall, CSCBench provides a practical yardstick for quantifying cross-variety robustness in commodity supply chain reasoning and pinpoints heterogeneous rule systems as a core bottleneck for deployment.
+Across representative LLMs under direct prompting, we observe a deployment-relevant pattern: performance remains strong on process- and course-style slices, but degrades substantially on variety-specific tasks governed by institutional rules and feasibility constraints (Table~\ref{tab:axis_results_outputs}). This suggests that, for industrial adoption, the core risk is not answer fluency but whether a model can produce \emph{executable} judgments that remain consistent with contract clauses, delivery feasibility, and (when applicable) pricing and risk-management mechanisms.
+
+CSCBench is intended to support \emph{pre-deployment acceptance} and \emph{post-deployment regression} via PVC slices: Process helps localize failures by workflow stage, Variety exposes rule/boundary errors, and curated cases (Table~\ref{tab:case_table}) facilitate audit and remediation. Future work will strengthen data-quality controls and extend evaluation toward workflow-like tasks (e.g., clarification turns and stepwise procedures) to improve external validity in real deployments.
 
 \section*{Limitations}
-CSCBench evaluates language-based understanding and reasoning in commodity supply chains; it is not an end-to-end trading or execution system. Our current release is \textbf{text-only} and largely \textbf{single-turn}, and focuses on an objective multiple-choice protocol. In addition, due to occasional credit-related API failures, some model--sub-benchmark runs may be missing and are excluded from aggregation. Extending CSCBench to interactive, multi-turn settings and incorporating time-series simulation and multimodal inputs (e.g., freight curves and charts) are important directions for future work.
+CSCBench evaluates language-based reasoning in commodity supply chains; it is not an end-to-end trading or execution system. Our current release is \textbf{text-only} and largely \textbf{single-turn}, and focuses on an objective single-choice protocol. We also identified a small number of input-incomplete items in the Freight Agreements sub-benchmark (Table~\ref{tab:case_table}), motivating stricter option-completeness checks in future releases. In addition, due to occasional credit-related API failures, some model--sub-benchmark runs may be missing and are excluded from aggregation. Extending CSCBench to interactive, multi-turn settings and incorporating time-series simulation and multimodal inputs (e.g., freight curves and charts) are important directions for future work.
 
 \section*{Data Availability}
-We will release the benchmark data, PVC schema, prompts, and evaluation scripts, together with documentation for reproducing the axis/sub-benchmark results reported in this paper. For anonymous review, we will provide an anonymized link; for the final version, we will provide a permanent public repository link.
+We will release CSCBench data, the PVC schema, prompts, and evaluation scripts, together with documentation to reproduce the axis/sub-benchmark results reported in this paper. For anonymous review we will provide an anonymized link; for the final version we will provide a permanent public repository link.
 
 \section*{Ethics Statement}
 CSCBench is constructed from publicly available rulebooks, professional curricula, and institutional reports. We do not include personal data. Since evaluation datasets can be used for test-specific optimization, we encourage reporting results by axis/sub-benchmark (not only an overall score) and conducting qualitative audits of failure cases to discourage metric overfitting and to surface unsafe overconfidence in high-stakes settings.
-
-\section*{Acknowledgments}
-We thank domain experts from commodity trading, logistics, and risk management for feedback on task design and quality assurance.
 \bibliography{custom}
+
+\appendix
+\section{Case Table}
+\label{sec:appendix_cases}
+
+\begin{center}
+  \small
+  \setlength{\tabcolsep}{2pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \textbf{Slice} & \textbf{Prompt summary} & \textbf{Gold/Pred.} & \textbf{Key failure / take-away} \\
+  \midrule
+  Y--Soybeans (delivery rules) & Moisture upper bound for deliverable grade & B / C & \textbf{Rule confusion}: adjacent thresholds are easily conflated, yielding non-executable judgments. \\
+  Y--Iron Ore (delivery regime) & Contract storage capacity vs.\ deliverability decision & B / A & \textbf{Boundary misjudgment}: misreading boundary conditions as physical capacity constraints breaks feasibility reasoning. \\
+  Y--Soybeans (hedging/risk) & Hedge contract choice under liquidity vs.\ tenor match & B / C & \textbf{Risk-mechanism omission}: ignoring liquidity/tenor trade-offs distorts executable hedging decisions. \\
+  X--CSCP (process systems) & Typical use of APS in an end-to-end workflow & D / C & \textbf{Concept boundary}: confusing neighboring system roles shifts process-stage decisions. \\
+  Y--Frt.\ (freight agreements) & Turnaround scenario with missing option text & B / N/A & \textbf{Data quality}: missing option fields can affect Frt.\ scoring; enforce option-completeness checks in future releases. \\
+  \bottomrule
+  \end{tabularx}
+  \captionof{table}{Representative failure cases from evaluation outputs (IDs omitted for readability). ``N/A'' indicates that the output is non-parsable under our letter-extraction rule.}
+  \label{tab:case_table}
+\end{center}
 
 \end{document}

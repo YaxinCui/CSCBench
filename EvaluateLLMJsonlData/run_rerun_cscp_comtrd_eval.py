@@ -113,18 +113,18 @@ def run_one(
     t0 = time.time()
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s)
-        elapsed = time.time() - t0
-        stdout = p.stdout or ""
-        stderr = p.stderr or ""
-        overall_acc, overall_total = parse_overall(stdout)
-        return {
-            "cmd": cmd,
-            "exit_code": p.returncode,
-            "elapsed_s": elapsed,
-            "stdout": stdout,
-            "stderr": stderr,
-            "overall_acc": overall_acc,
-            "overall_total": overall_total,
+    elapsed = time.time() - t0
+    stdout = p.stdout or ""
+    stderr = p.stderr or ""
+    overall_acc, overall_total = parse_overall(stdout)
+    return {
+        "cmd": cmd,
+        "exit_code": p.returncode,
+        "elapsed_s": elapsed,
+        "stdout": stdout,
+        "stderr": stderr,
+        "overall_acc": overall_acc,
+        "overall_total": overall_total,
             "timed_out": False,
         }
     except TimeoutExpired as e:
@@ -142,7 +142,7 @@ def run_one(
             "overall_acc": None,
             "overall_total": None,
             "timed_out": True,
-        }
+    }
 
 
 def _mean(xs: list[float]) -> float | None:
